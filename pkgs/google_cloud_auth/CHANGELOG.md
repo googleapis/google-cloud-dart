@@ -9,3 +9,4 @@
   `defaultCredentials` returns `UserCredentials` for `authorized_user`
   credential files.
 * Support for unauthenticated requests, using `NoCredentials`.
+* Support for authorizing requests with an API key, using `ApiKeyCredentials`.
