@@ -19,7 +19,7 @@
 /// - https://github.com/googleapis/google-cloud-python/blob/main/packages/google-auth/google/auth/credentials.py
 ///
 /// Unlike Java, [NoCredentials] does not subclass [OAuth2Credentials]. This
-/// allows it to satisfy Liskov-substitutability (which it could not as an
+/// allows it to satisfy Liskov substitutability (which it could not do as an
 /// [OAuth2Credentials] because it can not support
 /// [OAuth2Credentials.accessToken]).
 library;
