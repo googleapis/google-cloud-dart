@@ -35,9 +35,8 @@ const _apiKeyHeader = 'x-goog-api-key';
 final class ApiKeyCredentials extends Credentials {
   final String _apiKey;
 
-  /// Creates [ApiKeyCredentials] that authorize requests using [apiKey].
-  ///
-  /// Throws an [ArgumentError] if [apiKey] is empty.
+  /// Creates [ApiKeyCredentials] that authorize requests using [apiKey], which
+  /// must not be empty.
   ApiKeyCredentials(String apiKey) : _apiKey = apiKey {
     if (apiKey.isEmpty) {
       throw ArgumentError.value(apiKey, 'apiKey', 'Must not be empty');
