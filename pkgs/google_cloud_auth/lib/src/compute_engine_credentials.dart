@@ -252,9 +252,7 @@ final class ComputeEngineCredentials extends GoogleCredentials
     // metadata server rejects CORS preflights to prevent browser-based SSRF /
     // DNS-rebinding attacks. Short-circuit so browser callers do not fire
     // doomed retries.
-    if (!isPlatformIo) {
-      return false;
-    }
+    if (!isPlatformIo) return false;
     return internalIsOnComputeEngine(client: client);
   }
 
