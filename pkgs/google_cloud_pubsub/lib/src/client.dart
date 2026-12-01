@@ -113,12 +113,6 @@ final class PubSub {
     );
   }
 
-  static final _defaultCallOptions = CallOptions(
-    metadata: {
-      'x-goog-api-client': 'gl-dart/$clientDartVersion gccl/$packageVersion',
-    },
-  );
-
   PubSub._(
     this.projectId,
     this._channel, {
@@ -228,6 +222,12 @@ final class PubSub {
       authenticator: resolvedAuthenticator,
     );
   }
+
+  static final _defaultCallOptions = CallOptions(
+    metadata: {
+      'x-goog-api-client': 'gl-dart/$clientDartVersion gccl/$packageVersion',
+    },
+  );
 
   grpc.PublisherClient get _publisher =>
       _publisherClient ??= grpc.PublisherClient(_channel);
