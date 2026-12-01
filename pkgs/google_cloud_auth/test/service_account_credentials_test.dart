@@ -36,10 +36,10 @@ const _minimalInfo = {
 
 final _defaultTokenUri = Uri.https('oauth2.googleapis.com', '/token');
 
-/// A client factory whose clients add each request to [requests] and respond
-/// with a new access token.
-http.Client Function() _recordingClientFactory(List<http.Request> requests) =>
-    () => MockClient((request) async {
+/// A client that adds each request to [requests] and responds with a new access
+/// token.
+http.Client _recordingClient(List<http.Request> requests) =>
+    MockClient((request) async {
       requests.add(request);
       return http.Response(
         jsonEncode({
@@ -277,10 +277,13 @@ void main() {
         final creds = await ServiceAccountCredentials.fromServiceAccountInfo({
           ..._minimalInfo,
           'token_uri': '',
-        }, clientFactory: _recordingClientFactory(requests));
+        });
 
         expect(creds.tokenUri, _defaultTokenUri);
-        expect(await creds.accessToken(), 'access-token-1');
+        expect(
+          await creds.accessToken(client: _recordingClient(requests)),
+          'access-token-1',
+        );
         expect(requests.single.url, _defaultTokenUri);
       });
 
@@ -289,10 +292,13 @@ void main() {
         final creds = await ServiceAccountCredentials.fromServiceAccountInfo({
           ..._minimalInfo,
           'token_uri': '  \t\n ',
-        }, clientFactory: _recordingClientFactory(requests));
+        });
 
         expect(creds.tokenUri, _defaultTokenUri);
-        expect(await creds.accessToken(), 'access-token-1');
+        expect(
+          await creds.accessToken(client: _recordingClient(requests)),
+          'access-token-1',
+        );
         expect(requests.single.url, _defaultTokenUri);
       });
 
@@ -301,11 +307,14 @@ void main() {
         final creds = await ServiceAccountCredentials.fromServiceAccountInfo({
           ..._minimalInfo,
           'universe_domain': '',
-        }, clientFactory: _recordingClientFactory(requests));
+        });
 
         expect(creds.universeDomain, 'googleapis.com');
         expect(creds.tokenUri, _defaultTokenUri);
-        expect(await creds.accessToken(), 'access-token-1');
+        expect(
+          await creds.accessToken(client: _recordingClient(requests)),
+          'access-token-1',
+        );
         expect(requests.single.url, _defaultTokenUri);
       });
 
@@ -314,10 +323,13 @@ void main() {
         final creds = await ServiceAccountCredentials.fromServiceAccountInfo({
           ..._minimalInfo,
           'private_key_id': '',
-        }, clientFactory: _recordingClientFactory(requests));
+        });
 
         expect(creds.privateKeyId, isNull);
-        expect(await creds.accessToken(), 'access-token-1');
+        expect(
+          await creds.accessToken(client: _recordingClient(requests)),
+          'access-token-1',
+        );
         expect(requests.single.url, _defaultTokenUri);
       });
 
@@ -350,16 +362,18 @@ void main() {
         expect(creds.projectId, equals('string-project'));
       });
 
-      test('string with scopes and clientFactory', () async {
+      test('string with scopes', () async {
         final requests = <http.Request>[];
         final creds = await ServiceAccountCredentials.fromServiceAccountString(
           jsonEncode(_minimalInfo),
           scopes: ['https://www.googleapis.com/auth/pubsub'],
-          clientFactory: _recordingClientFactory(requests),
         );
 
         expect(creds.scopes, ['https://www.googleapis.com/auth/pubsub']);
-        expect(await creds.accessToken(), 'access-token-1');
+        expect(
+          await creds.accessToken(client: _recordingClient(requests)),
+          'access-token-1',
+        );
         expect(requests, hasLength(1));
       });
 
@@ -376,13 +390,15 @@ void main() {
 
     group('fromServiceAccountFile', () {
       test('loads credentials from file', () async {
-        // This string was taken from a real key dump.
-        const jsonString = r'''
+        // This string was taken from a real key dump (except for the private
+        // key).
+        final jsonString =
+            '''
 {
   "type": "service_account",
   "project_id": "test-project",
   "private_key_id": "b6405252fba05768ca6b5f57a80ee58aad2dd354",
-  "private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQDybXE/bJWPH1ct\nWWZw1SJaJYGv6KzS/Zunvr0Oepz4TCqW5CyboISm2yHBr6Qv8oPAYPaFg357HTD8\nooMvbeLSnBO1HyYCMdCiQvFAl2moWfJfE+KmujYYe91zOnl2eLTacGzChKqYh4nX\naZjycQ8YYEM/Tde1zwxEAXTOJ6PI2HfXtqIvXU4KUKN3AShOq/KdPG5Qs0sRY7fT\nievhW3/e+D6upLV//zgJjSP79qsRT8Xb7DRfVhB833p6hrV693Y/iwFlLo8uHa/L\n0khXdCPJVJrX9ch31IXkwIUygwUTs3t0b/yDHTTgPO3aoMjV2q3SRpzEjne0vp7X\nxUg2ZQjtAgMBAAECggEAERtA6QFQAmPrQmNzE5YukN7hqliITXEg2TLf41QqnGi/\nfptGPIsUoTOIS8MJmmqJ+nq9Gom/VI+oQ8Nx71hZL5Rc3aR/iZsbRj/kBzNH/N2v\n+R6NmUc9hvfClh1zsbTtyhYxzn4PDalOxDkK1ly8/HLae+6RwJ4GFwxlQiDQ8VyV\n25TKcxhfxEhnkd/JiB6d3M9Bj0jCqsM3nP8OpJjmQTFFG8et/zZeDHIAxFRaA438\nDKvS8ASO279YDG/G4M24ZRZjqOSYhKaT1ll5bjImYQqm58TrKsfyfUM1PiT3moJ2\nBnVjv3Mtoig2GPEe3Zk/n79t0b+i20lUOXT8PhzDcQKBgQD69dYOkMxlkKkOtrgc\nHvVZVJlyMSj4LqiUw2lwEzxVy1aQ2y78sIMPSkqcr7Yird6/IfL9Ukw0rU9yXoey\nVR5TyuTiTi7jk6aJp8qjfs9ipNBNy0hrIJov9UIYf9Z1wB9Ie8YBjN/2ckDecDQa\na0hZ6dUq7sJ0dJPsDRFVHG/BGQKBgQD3S71sS1iW8+3yya0jjWW5AfBTh7uYMRiB\nBS8zcc+fwuQ6w1W824hg8fbe9ylKllCi761Xf8RPGmwWoAh2AoZWMp6bWfeJp9tK\ng7m2hgSvQGpJNOBaLJ/DVnKT7UIYD3VHtQWkAR78iSx0xDrQpIY/XuCSIFaJ4kxT\nz3rPTrac9QKBgF7e5n/1Hz/Z8v779hezYF7Xy3ZOvUUtJk+um8JhkzJ/vwbdxSKD\ne9gg5pnbFwh/IDCzHc/D98kGJ3193OB+qwtULTicA7/GhnONed5axv1sfs6Z5ZOR\n7JfqqIToduNmsKzPFahqYBQjVwB//EJsghpzekFTpzEtDOp0ejPpnxmpAoGBAKzR\nIjwW338GUogzxiotOyQyJafKGCAAV1Z6sASsiWLlSKeEMFt9s23ESjiA0ztLlmh3\nRFT8dcyt81FQXvlRRF3inBKGqcVqJ4aITXUvbQCn7F7ic9KwkqlotUOJL4Iu80+8\nQofdPLFQj1++bje2chbBEAEuViufmKWNPg63vEgtAoGBAJMA1g6oL20nldq6Hwuj\ntprNKGz7fQ1yKhaM6WlUglwrbSPmtVdUFTeODstr1xTxtuahI4qI9aDXY0s9YmBm\nV/UfqBoY3zIblJnpqDU2LS0d3Aa4USXYd6yfnlYqwV6d3Yx+PoIuWFLTWRSoKaxN\nDRSZjlF1dDs1nFF17kV1B6Cf\n-----END PRIVATE KEY-----\n",
+  "private_key": ${jsonEncode('$testPrivateKey\n')},
   "client_email": "testkey@test-project.iam.gserviceaccount.com",
   "client_id": "114569939335839849739",
   "auth_uri": "https://accounts.google.com/o/oauth2/auth",
@@ -418,7 +434,7 @@ void main() {
         expect(creds.universeDomain, equals('googleapis.com'));
       }, testOn: 'vm');
 
-      test('uses scopes and clientFactory', () async {
+      test('uses scopes', () async {
         final tempFilePath = await writeTempFile(
           'service_account.json',
           jsonEncode(_minimalInfo),
@@ -428,11 +444,13 @@ void main() {
         final creds = await ServiceAccountCredentials.fromServiceAccountFile(
           tempFilePath,
           scopes: ['https://www.googleapis.com/auth/pubsub'],
-          clientFactory: _recordingClientFactory(requests),
         );
 
         expect(creds.scopes, ['https://www.googleapis.com/auth/pubsub']);
-        expect(await creds.accessToken(), 'access-token-1');
+        expect(
+          await creds.accessToken(client: _recordingClient(requests)),
+          'access-token-1',
+        );
         expect(requests, hasLength(1));
       }, testOn: 'vm');
 
@@ -507,27 +525,31 @@ void main() {
           privateKeyPkcs8: testPrivateKey,
           privateKeyId: '',
           universeDomain: '',
-          clientFactory: _recordingClientFactory(requests),
         );
 
         expect(creds.privateKeyId, isNull);
         expect(creds.universeDomain, 'googleapis.com');
         expect(creds.tokenUri, _defaultTokenUri);
-        expect(await creds.accessToken(), 'access-token-1');
+        expect(
+          await creds.accessToken(client: _recordingClient(requests)),
+          'access-token-1',
+        );
         expect(requests.single.url, _defaultTokenUri);
       });
 
-      test('uses scopes and clientFactory', () async {
+      test('uses scopes', () async {
         final requests = <http.Request>[];
         final creds = await ServiceAccountCredentials.fromPkcs8(
           clientEmail: 'pkcs8@project.iam.gserviceaccount.com',
           privateKeyPkcs8: testPrivateKey,
           scopes: ['https://www.googleapis.com/auth/pubsub'],
-          clientFactory: _recordingClientFactory(requests),
         );
 
         expect(creds.scopes, ['https://www.googleapis.com/auth/pubsub']);
-        expect(await creds.accessToken(), 'access-token-1');
+        expect(
+          await creds.accessToken(client: _recordingClient(requests)),
+          'access-token-1',
+        );
         expect(requests, hasLength(1));
       });
 
@@ -606,10 +628,13 @@ void main() {
         final creds = await ServiceAccountCredentials.fromServiceAccountInfo({
           ..._minimalInfo,
           'private_key_id': 'key-id-123',
-        }, clientFactory: _recordingClientFactory(requests));
+        });
 
         final before = _nowInSeconds();
-        expect(await creds.accessToken(), 'access-token-1');
+        expect(
+          await creds.accessToken(client: _recordingClient(requests)),
+          'access-token-1',
+        );
         final after = _nowInSeconds();
 
         final request = requests.single;
@@ -646,10 +671,9 @@ void main() {
             'https://www.googleapis.com/auth/devstorage.read_only',
             'https://www.googleapis.com/auth/pubsub',
           ],
-          clientFactory: _recordingClientFactory(requests),
         );
 
-        await creds.accessToken();
+        await creds.accessToken(client: _recordingClient(requests));
 
         final claims = JwsParts.parse(requests.single.bodyFields['assertion']!)
             .decodeClaims();
@@ -664,10 +688,9 @@ void main() {
         final requests = <http.Request>[];
         final creds = await ServiceAccountCredentials.fromServiceAccountInfo(
           _minimalInfo,
-          clientFactory: _recordingClientFactory(requests),
         );
 
-        await creds.accessToken();
+        await creds.accessToken(client: _recordingClient(requests));
 
         final assertion = JwsParts.parse(
           requests.single.bodyFields['assertion']!,
@@ -680,9 +703,9 @@ void main() {
         final creds = await ServiceAccountCredentials.fromServiceAccountInfo({
           ..._minimalInfo,
           'private_key_id': '',
-        }, clientFactory: _recordingClientFactory(requests));
+        });
 
-        await creds.accessToken();
+        await creds.accessToken(client: _recordingClient(requests));
 
         final assertion = JwsParts.parse(
           requests.single.bodyFields['assertion']!,
@@ -695,9 +718,9 @@ void main() {
         final creds = await ServiceAccountCredentials.fromServiceAccountInfo({
           ..._minimalInfo,
           'token_uri': 'https://oauth2.example.com/token',
-        }, clientFactory: _recordingClientFactory(requests));
+        });
 
-        await creds.accessToken();
+        await creds.accessToken(client: _recordingClient(requests));
 
         expect(requests.single.url, Uri.https('oauth2.example.com', '/token'));
         // The audience is the Google OAuth 2.0 token endpoint regardless of
@@ -715,11 +738,13 @@ void main() {
             'universe_domain': 'custom.domain.com',
           },
           scopes: ['https://www.googleapis.com/auth/pubsub'],
-          clientFactory: () => fail('Unexpected HTTP request'),
+        );
+        final unexpectedClient = MockClient(
+          (_) async => fail('Unexpected HTTP request'),
         );
 
         final before = _nowInSeconds();
-        final token = await creds.accessToken();
+        final token = await creds.accessToken(client: unexpectedClient);
         final after = _nowInSeconds();
 
         final jwt = await parseVerifiedJwt(token);
@@ -733,7 +758,7 @@ void main() {
           'exp': (claims['iat'] as int) + 3600,
         });
 
-        expect(await creds.accessToken(), token);
+        expect(await creds.accessToken(client: unexpectedClient), token);
       });
 
       test(
@@ -757,8 +782,11 @@ void main() {
             privateKeyId: 'key-id-123',
           );
 
+          final client = http.Client();
+          addTearDown(client.close);
+
           await expectLater(
-            creds.accessToken(),
+            creds.accessToken(client: client),
             throwsA(
               isA<CredentialException>().having(
                 (e) => e.message,
