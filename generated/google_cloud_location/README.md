@@ -22,6 +22,10 @@ The Google Cloud client library for the Cloud Metadata API.
 
 The Google Cloud client library for the Cloud Metadata API.
 
+This API provides static metadata about Google Cloud Platform. Currently,
+it only provides basic information about Google Cloud locations, such as
+zones, regions, and countries.
+
 ## Agent Skills
 
 This package supports [Agent Skills](https://agentskills.io/home).
@@ -34,7 +38,3 @@ dart pub add google_cloud_location
 dart pub get
 dart run skills@ get
 ```
-
-This API provides static metadata about Google Cloud Platform. Currently,
-it only provides basic information about Google Cloud locations, such as
-zones, regions, and countries.

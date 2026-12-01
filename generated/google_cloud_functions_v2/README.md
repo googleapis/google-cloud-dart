@@ -22,6 +22,8 @@ The Google Cloud client library for the Cloud Functions API.
 
 The Google Cloud client library for the Cloud Functions API.
 
+Manages lightweight user-provided functions executed in response to events.
+
 ## Agent Skills
 
 This package supports [Agent Skills](https://agentskills.io/home).
@@ -34,5 +36,3 @@ dart pub add google_cloud_functions_v2
 dart pub get
 dart run skills@ get
 ```
-
-Manages lightweight user-provided functions executed in response to events.

@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: dart
-version: v0.46.1-0.20261005173254-dbbeba2b289f
+version: v0.53.1-0.20261201165420-88f914c47e6a
 sources:
   conformance:
     commit: 216b587a1240d9a70f2d6876939a55f7ecf187a4
@@ -58,6 +58,7 @@ default:
       proto:google.protobuf: package:google_cloud_protobuf/protobuf.dart
       proto:google.rpc: package:google_cloud_rpc/rpc.dart
       proto:google.type: package:google_cloud_type/type.dart
+    sdk_version: ^3.9.0
 libraries:
   - name: google_cloud_ai_generativelanguage_v1beta
     version: 0.5.6

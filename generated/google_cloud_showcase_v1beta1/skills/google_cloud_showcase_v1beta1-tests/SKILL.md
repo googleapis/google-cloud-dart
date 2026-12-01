@@ -41,7 +41,7 @@ import 'package:google_cloud_showcase_v1beta1/showcase.dart';
 import 'package:google_cloud_showcase_v1beta1/testing.dart';
 
 final fake = FakeSequenceService(
-  createSequence: (request) async {
+  createSequence: (request, {retry}) async {
     // Assert request contents here if needed.
     return Sequence();
   },
@@ -55,14 +55,16 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_showcase_v1beta1/showcase.dart';
 import 'package:google_cloud_showcase_v1beta1/testing.dart';
 
 final class MyFakeSequenceService extends FakeSequenceService {
   @override
   Future<Sequence> createSequence(
-    CreateSequenceRequest request,
-  ) async {
+    CreateSequenceRequest request, {
+    RetryRunner? retry,
+  }) async {
     // Assert request contents here if needed.
     return Sequence();
   }
@@ -85,7 +87,7 @@ Future<void> functionUnderTest(SequenceService service) async {
 void main() {
   test('test', () async {
     final fake = FakeSequenceService(
-      createSequence: (request) async {
+      createSequence: (request, {retry}) async {
           // Assert request contents here.
           return Sequence();
       },

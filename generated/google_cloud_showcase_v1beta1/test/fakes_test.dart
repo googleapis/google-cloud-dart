@@ -18,13 +18,14 @@ library;
 
 import 'package:google_cloud_longrunning/longrunning.dart';
 import 'package:google_cloud_protobuf/protobuf.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_showcase_v1beta1/showcase.dart';
 import 'package:google_cloud_showcase_v1beta1/testing.dart';
 import 'package:test/test.dart';
 
 final class MyFakeEcho extends FakeEcho {
   @override
-  Future<EchoResponse> echo(EchoRequest request) async =>
+  Future<EchoResponse> echo(EchoRequest request, {RetryRunner? retry}) async =>
       EchoResponse(content: request.content ?? '');
 }
 
@@ -50,7 +51,7 @@ void main() async {
       group('simple method', () {
         test('registered callback', () async {
           final service = FakeEcho(
-            echo: (request) async =>
+            echo: (request, {retry}) async =>
                 EchoResponse(content: request.content ?? ''),
           );
           final response = await service.echo(EchoRequest(content: 'Test'));
@@ -67,7 +68,7 @@ void main() async {
 
         test('after close', () async {
           final service = FakeEcho(
-            echo: (request) async =>
+            echo: (request, {retry}) async =>
                 EchoResponse(content: request.content ?? ''),
           )..close();
           await expectLater(
@@ -80,7 +81,7 @@ void main() async {
       group('stream response method', () {
         test('registered callback', () async {
           final service = FakeEcho(
-            expand: (request) async* {
+            expand: (request, {retry}) async* {
               yield EchoResponse(content: request.content);
             },
           );
@@ -103,7 +104,7 @@ void main() async {
 
         test('after close', () async {
           final service = FakeEcho(
-            expand: (request) async* {
+            expand: (request, {retry}) async* {
               yield EchoResponse(content: request.content);
             },
           )..close();
@@ -117,15 +118,16 @@ void main() async {
       group('long running operations method', () {
         test('registered callback', () async {
           final service = FakeEcho(
-            wait: (request) async => Operation<WaitResponse, WaitMetadata>(
-              name: 'operations/123',
-              done: true,
-              response: Any.from(WaitResponse(content: 'Done')),
-              operationHelper: OperationHelper(
-                WaitResponse.fromJson,
-                WaitMetadata.fromJson,
-              ),
-            ),
+            wait: (request, {retry}) async =>
+                Operation<WaitResponse, WaitMetadata>(
+                  name: 'operations/123',
+                  done: true,
+                  response: Any.from(WaitResponse(content: 'Done')),
+                  operationHelper: OperationHelper(
+                    WaitResponse.fromJson,
+                    WaitMetadata.fromJson,
+                  ),
+                ),
           );
           final operation = await service.wait(WaitRequest());
           expect(operation.name, 'operations/123');
@@ -143,7 +145,8 @@ void main() async {
 
         test('after close', () async {
           final service = FakeEcho(
-            wait: (request) async => Operation<WaitResponse, WaitMetadata>(),
+            wait: (request, {retry}) async =>
+                Operation<WaitResponse, WaitMetadata>(),
           )..close();
           await expectLater(
             () => service.wait(WaitRequest()),

@@ -22,6 +22,8 @@ The Google Cloud client library for the IAM Meta API.
 
 The Google Cloud client library for the IAM Meta API.
 
+Manages access control for Google Cloud Platform resources.
+
 ## Agent Skills
 
 This package supports [Agent Skills](https://agentskills.io/home).
@@ -34,5 +36,3 @@ dart pub add google_cloud_iam_v1
 dart pub get
 dart run skills@ get
 ```
-
-Manages access control for Google Cloud Platform resources.
