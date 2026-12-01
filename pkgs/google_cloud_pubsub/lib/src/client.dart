@@ -151,6 +151,35 @@ final class PubSub {
     );
   }
 
+  static Future<PubSub> _create({
+    String? projectId,
+    required Uri? emulatorHost,
+    required String? environmentProjectId,
+    required Future<String> Function() computeDefaultProjectId,
+    required FutureOr<BaseAuthenticator?> Function() defaultAuthenticator,
+    BaseAuthenticator? authenticator,
+    required ClientChannel Function() createChannel,
+    grpc.SubscriberClient? subscriberClient,
+    grpc.PublisherClient? publisherClient,
+  }) async {
+    final resolvedProjectId = await _resolveProjectId(
+      projectId: projectId,
+      emulatorHost: emulatorHost,
+      environmentProjectId: environmentProjectId,
+      computeDefaultProjectId: computeDefaultProjectId,
+    );
+    final resolvedAuthenticator = emulatorHost != null
+        ? null
+        : (authenticator ?? await defaultAuthenticator());
+    return PubSub._(
+      resolvedProjectId,
+      createChannel(),
+      authenticator: resolvedAuthenticator,
+      subscriberClient: subscriberClient,
+      publisherClient: publisherClient,
+    );
+  }
+
   @visibleForTesting
   static Future<PubSub> createForTesting({
     String? projectId,
@@ -162,25 +191,17 @@ final class PubSub {
     required ClientChannel channel,
     grpc.SubscriberClient? subscriberClient,
     grpc.PublisherClient? publisherClient,
-  }) async {
-    final isEmulator = emulatorHost != null;
-    final resolvedProjectId = await _resolveProjectId(
-      projectId: projectId,
-      emulatorHost: emulatorHost,
-      environmentProjectId: environmentProjectId,
-      computeDefaultProjectId: computeProjectId,
-    );
-    final resolvedAuthenticator = isEmulator
-        ? null
-        : (authenticator ?? await defaultAuthenticator?.call());
-    return PubSub._(
-      resolvedProjectId,
-      channel,
-      authenticator: resolvedAuthenticator,
-      subscriberClient: subscriberClient,
-      publisherClient: publisherClient,
-    );
-  }
+  }) => _create(
+    projectId: projectId,
+    emulatorHost: emulatorHost,
+    environmentProjectId: environmentProjectId,
+    computeDefaultProjectId: computeProjectId,
+    defaultAuthenticator: () => defaultAuthenticator?.call(),
+    authenticator: authenticator,
+    createChannel: () => channel,
+    subscriberClient: subscriberClient,
+    publisherClient: publisherClient,
+  );
 
   /// Turns the protobuf-generated [grpc.ReceivedMessage] into a
   /// [ReceivedMessage].
@@ -232,23 +253,17 @@ final class PubSub {
     String? projectId,
     String? apiEndpoint,
     BaseAuthenticator? authenticator,
-  }) async {
+  }) {
     final emulatorHost = pubSubEmulatorHost;
-    final isEmulator = emulatorHost != null;
-    final resolvedProjectId = await _resolveProjectId(
+    return _create(
       projectId: projectId,
       emulatorHost: emulatorHost,
       environmentProjectId: projectFromEnvironment,
       computeDefaultProjectId: computeProjectId,
-    );
-    final resolvedAuthenticator = isEmulator
-        ? null
-        : (authenticator ??
-              await applicationDefaultCredentialsAuthenticator(_pubsubScopes));
-    return PubSub._(
-      resolvedProjectId,
-      _calculateChannel(apiEndpoint, emulatorHost),
-      authenticator: resolvedAuthenticator,
+      defaultAuthenticator: () =>
+          applicationDefaultCredentialsAuthenticator(_pubsubScopes),
+      authenticator: authenticator,
+      createChannel: () => _calculateChannel(apiEndpoint, emulatorHost),
     );
   }
 
