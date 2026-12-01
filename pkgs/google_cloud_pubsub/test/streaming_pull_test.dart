@@ -106,7 +106,7 @@ void main() {
             await topic.create();
             addTearDown(() async => await topic.delete());
 
-            await subscription.create(topic: topic.name);
+            await subscription.create(topic: await topic.name());
 
             final stream = subscription.streamingPull();
 
@@ -135,7 +135,7 @@ void main() {
           await topic.create();
           addTearDown(() async => await topic.delete());
 
-          await subscription.create(topic: topic.name);
+          await subscription.create(topic: await topic.name());
           addTearDown(() async => await subscription.delete());
 
           final done = Completer<void>();

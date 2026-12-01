@@ -145,9 +145,15 @@ final class Batcher<T> {
   /// is called; otherwise it is dropped.
   final Future<void> Function(List<T>) onBatch;
 
-  /// The size in bytes that a batch occupies before any item is added.
-  final int baseSize;
+  final Future<int> Function()? _resolveBaseSize;
+  final void Function(List<T> items, Object error, StackTrace stackTrace)?
+  _onInitError;
 
+  /// The size in bytes that a batch occupies before any item is added, or
+  /// `null` while [_resolveBaseSize] has not completed yet.
+  int? _baseSize;
+  Future<void>? _initializingBaseSize;
+  final List<T> _uninitializedBuffer = [];
   final List<T> _buffer = [];
   final Set<Future<void>> _inFlight = {};
   int _currentSizeBytes;
@@ -159,8 +165,18 @@ final class Batcher<T> {
     required this.settings,
     required this.itemSize,
     required this.onBatch,
-    this.baseSize = 0,
-  }) : _currentSizeBytes = baseSize;
+    int? baseSize = 0,
+    Future<int> Function()? resolveBaseSize,
+    void Function(List<T> items, Object error, StackTrace stackTrace)?
+    onInitError,
+  }) : assert(
+         baseSize != null || resolveBaseSize != null,
+         'Either baseSize or resolveBaseSize must be provided.',
+       ),
+       _baseSize = baseSize,
+       _resolveBaseSize = resolveBaseSize,
+       _onInitError = onInitError,
+       _currentSizeBytes = baseSize ?? 0;
 
   /// Whether this batcher is closed.
   bool get isClosed => _isClosed;
@@ -172,6 +188,41 @@ final class Batcher<T> {
     if (_isClosed) {
       throw StateError('Cannot add items to a closed Batcher.');
     }
+    if (_baseSize == null) {
+      _uninitializedBuffer.add(item);
+      (_initializingBaseSize ??= _initBaseSize()).ignore();
+      return;
+    }
+    _addInitialized(item);
+  }
+
+  Future<void> _initBaseSize() async {
+    final int resolved;
+    try {
+      resolved = await _resolveBaseSize!();
+    } catch (error, stackTrace) {
+      _initializingBaseSize = null;
+      if (_uninitializedBuffer.isNotEmpty) {
+        final failedBatch = _uninitializedBuffer.toList();
+        _uninitializedBuffer.clear();
+        if (_onInitError case final handler?) {
+          handler(failedBatch, error, stackTrace);
+          return;
+        }
+      }
+      rethrow;
+    }
+    _baseSize = resolved;
+    _currentSizeBytes = resolved;
+    _initializingBaseSize = null;
+    final pending = _uninitializedBuffer.toList();
+    _uninitializedBuffer.clear();
+    for (final item in pending) {
+      _addInitialized(item);
+    }
+  }
+
+  void _addInitialized(T item) {
     final size = itemSize(item);
     if (_buffer.isNotEmpty && _currentSizeBytes + size > settings.maxBytes) {
       _flush();
@@ -182,7 +233,7 @@ final class Batcher<T> {
     if (_buffer.length >= settings.maxMessages ||
         _currentSizeBytes >= settings.maxBytes) {
       _flush();
-    } else {
+    } else if (!_isClosed) {
       _timer ??= Timer(settings.maxDelay, _flush);
     }
   }
@@ -195,7 +246,7 @@ final class Batcher<T> {
 
     final batch = _buffer.toList();
     _buffer.clear();
-    _currentSizeBytes = baseSize;
+    _currentSizeBytes = _baseSize ?? 0;
 
     final future = Future.sync(() => onBatch(batch));
     _inFlight.add(future);
@@ -214,6 +265,9 @@ final class Batcher<T> {
 
   Future<void> _doClose() async {
     _isClosed = true;
+    if (_initializingBaseSize case final init?) {
+      await init;
+    }
     _flush();
     await Future.wait(_inFlight.toList());
   }

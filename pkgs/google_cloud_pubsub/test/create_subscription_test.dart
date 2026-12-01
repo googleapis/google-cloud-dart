@@ -41,11 +41,12 @@ void main() {
 
       await topic.create();
       addTearDown(() async => await topic.delete());
-      await subscription.create(topic: topic.name);
+      final qualifiedTopicName = await topic.name();
+      await subscription.create(topic: qualifiedTopicName);
       addTearDown(() async => await subscription.delete());
 
       expect(
-        () => subscription.create(topic: topic.name),
+        () => subscription.create(topic: qualifiedTopicName),
         throwsA(isA<ConflictException>()),
       );
     }, retry: isEmulator ? 3 : 0);
@@ -54,10 +55,10 @@ void main() {
         'NotFoundException', () async {
       final subscriptionName = testResourceName('test-sub');
       final subscription = client.subscription(subscriptionName);
+      final nonExistentTopic = await client.topic('non-existent-topic').name();
 
       expect(
-        () =>
-            subscription.create(topic: client.topic('non-existent-topic').name),
+        () => subscription.create(topic: nonExistentTopic),
         throwsA(isA<NotFoundException>()),
       );
     });

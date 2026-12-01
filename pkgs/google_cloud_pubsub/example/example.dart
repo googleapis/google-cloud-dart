@@ -17,9 +17,9 @@ import 'dart:convert';
 import 'package:google_cloud_pubsub/google_cloud_pubsub.dart';
 
 void main() async {
-  // By default, `PubSub` will automatically authenticate using
-  // Application Default Credentials (ADC).
-  final pubSub = PubSub(projectId: 'your-project-id');
+  // By default, `PubSub` authenticates using Application Default Credentials
+  // (ADC) and discovers the Google Cloud project ID from the environment.
+  final pubSub = PubSub();
 
   // Create a topic (with optional batching and retry settings).
   final topic = await pubSub
@@ -33,6 +33,7 @@ void main() async {
         ),
       )
       .create();
+  final topicName = await topic.name();
 
   // Create a subscription to that topic.
   final subscription = await pubSub
@@ -44,7 +45,7 @@ void main() async {
           ),
         ),
       )
-      .create(topic: topic.name);
+      .create(topic: topicName);
 
   // Publish a message. This is automatically batched and retried.
   await topic.publish(utf8.encode('message 1'));
@@ -69,7 +70,7 @@ void main() async {
 
   print(
     'Your topic is available at:\n'
-    'https://pubsub.googleapis.com/v1/${topic.name}',
+    'https://pubsub.googleapis.com/v1/$topicName',
   );
 
   // Clean up and flush any pending batches.

@@ -23,7 +23,6 @@ import 'package:grpc/grpc.dart' as grpc;
 import 'package:protobuf/well_known_types/google/protobuf/empty.pb.dart'
     as protobuf;
 import 'package:test/fake.dart';
-import 'package:test/test.dart';
 
 final isEmulator = Platform.environment['PUBSUB_EMULATOR_HOST'] != null;
 
@@ -45,27 +44,8 @@ String testResourceName(String prefix) => [
 ].join();
 
 /// Creates a [PubSub] client configured for either the emulator or production
-/// based on environment variables.
-Future<PubSub> createClient() async {
-  final host = Platform.environment['PUBSUB_EMULATOR_HOST'];
-  final project = Platform.environment['GOOGLE_CLOUD_PROJECT'];
-
-  if (host != null) {
-    return PubSub(projectId: 'test-project');
-  } else if (project != null) {
-    return PubSub(
-      projectId: project,
-      authenticator: await applicationDefaultCredentialsAuthenticator([
-        'https://www.googleapis.com/auth/pubsub',
-      ]),
-    );
-  } else {
-    fail(
-      'Neither PUBSUB_EMULATOR_HOST nor GOOGLE_CLOUD_PROJECT '
-      'environment variable set',
-    );
-  }
-}
+/// using default project ID and credential discovery.
+Future<PubSub> createClient() async => PubSub();
 
 /// Pulls up to [count] messages from the [subscription], retrying up to 10
 /// times with a 1-second delay between attempts if the expected count is

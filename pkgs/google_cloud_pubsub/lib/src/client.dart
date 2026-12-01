@@ -14,6 +14,8 @@
 
 import 'dart:async';
 
+import 'package:google_cloud/google_cloud.dart'
+    show MetadataServerException, computeProjectId;
 import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_rpc/service_client.dart' show clientDartVersion;
 import 'package:grpc/grpc.dart';
@@ -30,8 +32,8 @@ const _pubsubScopes = ['https://www.googleapis.com/auth/pubsub'];
 ///
 /// See [Google Cloud Pub/Sub](https://cloud.google.com/pubsub).
 final class PubSub {
-  /// The project ID of this client.
-  final String projectId;
+  FutureOr<String>? _projectId;
+  final Future<String> Function() _resolveDefaultProjectId;
   final ClientChannel _channel;
   final bool _isEmulator;
   grpc.PublisherClient? _publisherClient;
@@ -39,16 +41,45 @@ final class PubSub {
   final FutureOr<BaseAuthenticator>? _authenticator;
   bool _isClosed = false;
 
-  static String? _calculateProjectId(
-    String? projectId,
-    Uri? emulatorHost,
-  ) => switch ((projectId, emulatorHost)) {
-    (final String projectId, _) => projectId,
-    // When the emulator is active (emulatorHost is not null), we fall back
-    // to 'test-project' if GOOGLE_CLOUD_PROJECT is not set in the environment.
-    (null, _?) => projectFromEnvironment ?? 'test-project',
-    (null, null) => projectFromEnvironment,
-  };
+  static Future<String> _defaultProjectId() async =>
+      projectFromEnvironment ?? await computeProjectId();
+
+  static void _validateExplicitProjectId(String projectId) {
+    if (projectId.isEmpty || projectId.contains('/')) {
+      throw ArgumentError.value(
+        projectId,
+        'projectId',
+        'Must be a non-empty project ID without "/"',
+      );
+    }
+  }
+
+  static void _validateDiscoveredProjectId(String projectId) {
+    if (projectId.isEmpty || projectId.contains('/')) {
+      throw FormatException(
+        'Invalid Google Cloud project ID "$projectId": '
+        'must be non-empty and not contain "/"',
+      );
+    }
+  }
+
+  static String? _initialProjectId(String? projectId, Uri? emulatorHost) {
+    if (projectId != null) {
+      _validateExplicitProjectId(projectId);
+      return projectId;
+    }
+    if (emulatorHost != null) {
+      // When the emulator is active, fall back to 'test-project' if
+      // GOOGLE_CLOUD_PROJECT is not set in the environment.
+      final envProject = projectFromEnvironment;
+      if (envProject != null) {
+        _validateDiscoveredProjectId(envProject);
+        return envProject;
+      }
+      return 'test-project';
+    }
+    return null;
+  }
 
   static ClientChannel _calculateChannel(
     String? apiEndpoint,
@@ -78,7 +109,8 @@ final class PubSub {
   }
 
   PubSub._(
-    this.projectId,
+    this._projectId,
+    this._resolveDefaultProjectId,
     this._channel,
     this._isEmulator,
     this._authenticator, {
@@ -89,18 +121,78 @@ final class PubSub {
 
   @visibleForTesting
   factory PubSub.testing({
-    required String projectId,
+    String? projectId,
+    Future<String> Function()? defaultProjectId,
     required ClientChannel channel,
     grpc.SubscriberClient? subscriberClient,
     grpc.PublisherClient? publisherClient,
-  }) => PubSub._(
-    projectId,
-    channel,
-    false,
-    null,
-    subscriberClient: subscriberClient,
-    publisherClient: publisherClient,
-  );
+  }) {
+    if (projectId == null && defaultProjectId == null) {
+      throw ArgumentError.value(
+        projectId,
+        'projectId',
+        'Must be provided unless defaultProjectId is set',
+      );
+    }
+    if (projectId != null) {
+      _validateExplicitProjectId(projectId);
+    }
+    return PubSub._(
+      projectId,
+      defaultProjectId ?? _defaultProjectId,
+      channel,
+      false,
+      null,
+      subscriberClient: subscriberClient,
+      publisherClient: publisherClient,
+    );
+  }
+
+  /// Whether this client has been closed via [close].
+  @internal
+  bool get isClosed => _isClosed;
+
+  /// The already-resolved project ID, or `null` if project ID discovery has not
+  /// completed yet.
+  @internal
+  String? get cachedProjectId => switch (_projectId) {
+    final String id => id,
+    _ => null,
+  };
+
+  /// Resolves the project ID, returning synchronously when already cached.
+  @internal
+  FutureOr<String> resolveProjectId() {
+    if (_projectId case final existing?) return existing;
+    return _loadDefaultProjectId();
+  }
+
+  Future<String> _loadDefaultProjectId() async {
+    final future = _resolveDefaultProjectId();
+    _projectId = future;
+    try {
+      final resolved = await future;
+      _validateDiscoveredProjectId(resolved);
+      _projectId = resolved;
+      return resolved;
+    } catch (_) {
+      if (identical(_projectId, future)) {
+        _projectId = null;
+      }
+      rethrow;
+    }
+  }
+
+  /// The Google Cloud project ID used by this client for unqualified topic and
+  /// subscription names.
+  ///
+  /// If no `projectId` was provided to [PubSub.new], the project ID is
+  /// discovered asynchronously on first use and cached for subsequent calls.
+  ///
+  /// Throws a [MetadataServerException] if no project ID was provided and one
+  /// cannot be discovered from the environment, credentials, `gcloud`
+  /// configuration, or the GCE/Cloud Run metadata server.
+  Future<String> projectId() async => await resolveProjectId();
 
   /// Turns the protobuf-generated [grpc.ReceivedMessage] into a
   /// [ReceivedMessage].
@@ -124,16 +216,20 @@ final class PubSub {
 
   /// Constructs a client used to communicate with [Google Cloud Pub/Sub][].
   ///
-  /// The [projectId] is the Google Cloud Project ID. If not provided, it will
-  /// be inferred from the environment.
+  /// The [projectId] is the Google Cloud Project ID used when resolving
+  /// unqualified names in [topic] and [subscription]. If not provided, it is
+  /// discovered lazily when first needed:
+  /// 1. When `PUBSUB_EMULATOR_HOST` is set, reads `GOOGLE_CLOUD_PROJECT` and
+  ///    falls back to `'test-project'`.
+  /// 2. Otherwise, checks environment variables (`GOOGLE_CLOUD_PROJECT`,
+  ///    `GCP_PROJECT`, `GCLOUD_PROJECT`, `CLOUDSDK_CORE_PROJECT`), the
+  ///    `GOOGLE_APPLICATION_CREDENTIALS` service account file, `gcloud` CLI
+  ///    configuration, and the GCE/Cloud Run metadata server via
+  ///    [computeProjectId].
   ///
-  /// Project ID inference strategies:
-  /// 1. Reads the `GOOGLE_CLOUD_PROJECT` environment variable.
-  /// 2. If the `PUBSUB_EMULATOR_HOST` environment variable is set (indicating
-  ///    the emulator is active), it defaults to `'test-project'`.
-  ///
-  /// It is an error if [projectId] is not provided and cannot be
-  /// inferred from the environment.
+  /// It is an error if an explicit [projectId] is empty or contains `'/'`. If
+  /// [projectId] is omitted and cannot be discovered when needed, operations on
+  /// unqualified topics or subscriptions throw a [MetadataServerException].
   ///
   /// For authentication, an explicit [authenticator] can be supplied to obtain
   /// and refresh access credentials for authenticating gRPC requests.
@@ -142,21 +238,17 @@ final class PubSub {
   /// - When running against the Pub/Sub emulator, requests are made without
   ///   authentication.
   /// - Otherwise, Application Default Credentials (ADC) are used automatically.
+  ///
+  /// [Google Cloud Pub/Sub]: https://cloud.google.com/pubsub
   factory PubSub({
     String? projectId,
     String? apiEndpoint,
     BaseAuthenticator? authenticator,
   }) {
     final emulatorHost = pubSubEmulatorHost;
-    final resolvedProjectId = _calculateProjectId(projectId, emulatorHost);
-    if (resolvedProjectId == null) {
-      throw ArgumentError(
-        'A project ID is required, but none was provided or could be '
-        'inferred from the environment.',
-      );
-    }
     return PubSub._(
-      resolvedProjectId,
+      _initialProjectId(projectId, emulatorHost),
+      _defaultProjectId,
       _calculateChannel(apiEndpoint, emulatorHost),
       emulatorHost != null,
       authenticator ??
