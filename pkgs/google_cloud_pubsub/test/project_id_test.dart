@@ -251,6 +251,9 @@ Future<void> main(List<String> args) async {
           Platform.resolvedExecutable,
           ['--packages=${packageConfig!.toFilePath()}', scriptFile.path, mode],
           environment: {
+            if (Platform.isWindows)
+              for (final key in ['SystemRoot', 'SystemDrive', 'TEMP', 'TMP'])
+                key: ?Platform.environment[key],
             'GCE_METADATA_HOST': '127.0.0.1:$port',
             'PATH': '',
             'HOME': scriptDir.path,
