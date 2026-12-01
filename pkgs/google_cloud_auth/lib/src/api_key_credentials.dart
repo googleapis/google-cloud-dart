@@ -17,6 +17,8 @@
 /// - https://github.com/googleapis/google-cloud-python/blob/main/packages/google-auth/google/auth/api_key.py
 library;
 
+import 'package:http/http.dart' as http;
+
 import 'credentials.dart';
 
 /// The header used to send an API key.
@@ -46,9 +48,11 @@ final class ApiKeyCredentials extends Credentials {
   /// Request metadata that authorizes a request using the API key.
   ///
   /// The returned metadata contains the API key in the `x-goog-api-key`
-  /// header. API keys are never refreshed, so [forceRefresh] has no effect.
+  /// header. API keys are never refreshed, so [client] and [forceRefresh] have
+  /// no effect.
   @override
   Future<Map<String, List<String>>> requestMetadata({
+    http.Client? client,
     Uri? uri,
     bool forceRefresh = false,
   }) => Future.value({

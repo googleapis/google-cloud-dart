@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import 'package:google_cloud_auth/google_cloud_auth.dart';
+import 'package:http/testing.dart';
 import 'package:test/test.dart';
 
 void main() {
@@ -37,12 +38,16 @@ void main() {
         expect(await credentials.requestMetadata(), isEmpty);
       });
 
-      test('with uri and forceRefresh', () async {
-        // `uri` and `forceRefresh` should be ignored.
+      test('with client, uri, and forceRefresh', () async {
+        // `client`, `uri`, and `forceRefresh` should be ignored.
         const credentials = NoCredentials();
+        final client = MockClient(
+          (_) async => throw StateError('unexpected HTTP request'),
+        );
 
         expect(
           await credentials.requestMetadata(
+            client: client,
             uri: Uri.https('storage.googleapis.com', '/'),
             forceRefresh: true,
           ),
