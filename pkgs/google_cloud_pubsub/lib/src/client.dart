@@ -540,10 +540,10 @@ final class PubSub {
     FutureOr<void> Function(List<String> ackIds, int ackDeadlineSeconds)?
     modifyDeadlineHandler,
   }) {
-    // An explicit `StreamController` with `addStream(..., cancelOnError: true)`
-    // forwards pause, resume, and cancel to `responseStream` and cancels the
-    // gRPC call on the first error so `controller.close()` completes
-    // immediately.
+    // Use `StreamController` with `addStream(..., cancelOnError: true)` instead
+    // of `async*`: `yield*` uses `cancelOnError: false` (leaving
+    // `responseStream` uncancelled on error), and `await for` does not forward
+    // `pause`/`resume` to `responseStream` while waiting for messages.
     late final StreamController<ReceivedMessage> controller;
     controller = StreamController<ReceivedMessage>(
       onListen: () async {
