@@ -41,8 +41,11 @@ final class PubSub {
   final FutureOr<BaseAuthenticator>? _authenticator;
   bool _isClosed = false;
 
+  static bool _isValidProjectId(String projectId) =>
+      projectId.isNotEmpty && !projectId.contains('/');
+
   static void _validateExplicitProjectId(String projectId) {
-    if (projectId.isEmpty || projectId.contains('/')) {
+    if (!_isValidProjectId(projectId)) {
       throw ArgumentError.value(
         projectId,
         'projectId',
@@ -52,7 +55,7 @@ final class PubSub {
   }
 
   static void _validateDiscoveredProjectId(String projectId) {
-    if (projectId.isEmpty || projectId.contains('/')) {
+    if (!_isValidProjectId(projectId)) {
       throw FormatException(
         'Invalid Google Cloud project ID "$projectId": '
         'must be non-empty and not contain "/"',
