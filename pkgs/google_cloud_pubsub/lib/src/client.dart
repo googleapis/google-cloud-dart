@@ -223,38 +223,54 @@ final class PubSub {
     ),
   );
 
-  /// Creates a client used to communicate with [Google Cloud Pub/Sub][].
+  /// Creates a client for communicating with [Google Cloud Pub/Sub][].
   ///
-  /// If [projectId] is omitted, discovers the Google Cloud project ID using:
-  /// 1. `GOOGLE_CLOUD_PROJECT` (falling back to `'test-project'`) when
-  ///    `PUBSUB_EMULATOR_HOST` is set.
-  /// 2. Otherwise, environment variables (`GOOGLE_CLOUD_PROJECT`,
-  ///    `GCP_PROJECT`, `GCLOUD_PROJECT`, `CLOUDSDK_CORE_PROJECT`), the
-  ///    `GOOGLE_APPLICATION_CREDENTIALS` service account file, `gcloud` CLI
-  ///    configuration, and the GCE/Cloud Run metadata server via
-  ///    [computeProjectId].
+  /// By default, the client connects to `pubsub.googleapis.com` over TLS,
+  /// discovers the [Google Cloud project ID][] from the environment, and
+  /// authenticates requests using [Application Default Credentials][] loaded
+  /// via [applicationDefaultCredentialsAuthenticator]. Call and `await` [close]
+  /// when done to shut down the underlying gRPC channel.
   ///
-  /// It is an error if an explicit [projectId] is empty or contains `'/'`.
-  /// Throws a [MetadataServerException] if [projectId] is omitted and cannot be
-  /// discovered.
+  /// Pass [projectId] to target a specific Google Cloud project. If `projectId`
+  /// is omitted, the project ID is discovered in order from:
+  /// 1. Environment variables (`GOOGLE_CLOUD_PROJECT`, `GCP_PROJECT`,
+  ///    `GCLOUD_PROJECT`, `CLOUDSDK_CORE_PROJECT`).
+  /// 2. The service account JSON file at `GOOGLE_APPLICATION_CREDENTIALS`.
+  /// 3. The default project in the `gcloud` CLI configuration.
+  /// 4. The Compute Engine / Cloud Run metadata server.
+  ///
+  /// Pass [authenticator] to supply custom gRPC credentials instead of
+  /// [Application Default Credentials][].
+  ///
+  /// Pass [apiEndpoint] (for example, `'us-east1-pubsub.googleapis.com'`) to
+  /// connect to a custom endpoint over TLS instead of `pubsub.googleapis.com`.
+  ///
+  /// To target the [Pub/Sub emulator][], set the `PUBSUB_EMULATOR_HOST`
+  /// environment variable to the emulator's address (for example,
+  /// `'localhost:8085'`). When `PUBSUB_EMULATOR_HOST` is set and `apiEndpoint`
+  /// is omitted, the client connects without TLS or authentication, and
+  /// `projectId` defaults to `GOOGLE_CLOUD_PROJECT` or `'test-project'` if
+  /// omitted.
+  ///
+  /// It is an error if [projectId] is empty or contains `'/'`.
+  ///
+  /// Throws a [MetadataServerException] if `projectId` is omitted and no
+  /// project ID can be discovered.
   /// Throws a [FormatException] if a discovered project ID is empty or contains
   /// `'/'`.
-  ///
-  /// For authentication, an explicit [authenticator] can be supplied to obtain
-  /// and refresh access credentials for authenticating gRPC requests.
-  ///
-  /// When running against the Pub/Sub emulator (`PUBSUB_EMULATOR_HOST`),
-  /// requests are made without authentication. Otherwise, if no
-  /// [authenticator] is provided, Application Default Credentials (ADC) are
-  /// loaded automatically.
+  /// Throws an [Exception] if `authenticator` is omitted (outside the emulator)
+  /// and [Application Default Credentials][] cannot be loaded.
   ///
   /// [Google Cloud Pub/Sub]: https://cloud.google.com/pubsub
+  /// [Google Cloud project ID]: https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects
+  /// [Application Default Credentials]: https://cloud.google.com/docs/authentication/application-default-credentials
+  /// [Pub/Sub emulator]: https://cloud.google.com/pubsub/docs/emulator
   static Future<PubSub> create({
     String? projectId,
     String? apiEndpoint,
     BaseAuthenticator? authenticator,
   }) {
-    final emulatorHost = pubSubEmulatorHost;
+    final emulatorHost = apiEndpoint == null ? pubSubEmulatorHost : null;
     return _create(
       projectId: projectId,
       emulatorHost: emulatorHost,
