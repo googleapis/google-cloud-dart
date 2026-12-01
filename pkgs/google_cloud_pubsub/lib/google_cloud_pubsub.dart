@@ -12,6 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+export 'package:google_cloud/google_cloud.dart' show MetadataServerException;
 export 'package:google_cloud_rpc/exceptions.dart';
 export 'package:grpc/grpc.dart'
     show

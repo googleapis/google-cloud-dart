@@ -26,9 +26,10 @@ import 'dart:convert';
 import 'package:google_cloud_pubsub/google_cloud_pubsub.dart';
 
 void main() async {
-  // By default, `PubSub` will automatically authenticate using
-  // Application Default Credentials (ADC).
-  final pubSub = PubSub(projectId: 'your-project-id');
+  // By default, `PubSub.create` authenticates using Application Default
+  // Credentials (ADC) and discovers the Google Cloud project ID from the
+  // environment.
+  final pubSub = await PubSub.create();
 
   // Create a topic (with optional batching and retry settings).
   final topic = await pubSub
