@@ -137,7 +137,6 @@ final class PubSub {
   factory PubSub.testing({
     required String projectId,
     required ClientChannel channel,
-    BaseAuthenticator? authenticator,
     grpc.SubscriberClient? subscriberClient,
     grpc.PublisherClient? publisherClient,
   }) {
@@ -145,7 +144,6 @@ final class PubSub {
     return PubSub._(
       projectId,
       channel,
-      authenticator: authenticator,
       subscriberClient: subscriberClient,
       publisherClient: publisherClient,
     );
@@ -159,8 +157,6 @@ final class PubSub {
     required FutureOr<BaseAuthenticator?> Function() defaultAuthenticator,
     BaseAuthenticator? authenticator,
     required ClientChannel Function() createChannel,
-    grpc.SubscriberClient? subscriberClient,
-    grpc.PublisherClient? publisherClient,
   }) async {
     final resolvedProjectId = await _resolveProjectId(
       projectId: projectId,
@@ -175,8 +171,6 @@ final class PubSub {
       resolvedProjectId,
       createChannel(),
       authenticator: resolvedAuthenticator,
-      subscriberClient: subscriberClient,
-      publisherClient: publisherClient,
     );
   }
 
@@ -189,8 +183,6 @@ final class PubSub {
     Future<BaseAuthenticator> Function()? defaultAuthenticator,
     BaseAuthenticator? authenticator,
     required ClientChannel channel,
-    grpc.SubscriberClient? subscriberClient,
-    grpc.PublisherClient? publisherClient,
   }) => _create(
     projectId: projectId,
     emulatorHost: emulatorHost,
@@ -199,8 +191,6 @@ final class PubSub {
     defaultAuthenticator: () => defaultAuthenticator?.call(),
     authenticator: authenticator,
     createChannel: () => channel,
-    subscriberClient: subscriberClient,
-    publisherClient: publisherClient,
   );
 
   /// Turns the protobuf-generated [grpc.ReceivedMessage] into a
@@ -259,7 +249,9 @@ final class PubSub {
   /// Throws a [FormatException] if a discovered project ID is empty or contains
   /// `'/'`.
   /// Throws an [Exception] if `authenticator` is omitted (outside the emulator)
-  /// and [Application Default Credentials][] cannot be loaded.
+  /// and a local [Application Default Credentials][] file cannot be read,
+  /// parsed, or refreshed (when no local credentials file is present, metadata
+  /// server credentials are fetched lazily on the first request).
   ///
   /// [Google Cloud Pub/Sub]: https://cloud.google.com/pubsub
   /// [Google Cloud project ID]: https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects

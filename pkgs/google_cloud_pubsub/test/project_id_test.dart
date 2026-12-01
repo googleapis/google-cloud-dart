@@ -268,7 +268,6 @@ void main() {
         addTearDown(() => scriptDir.delete(recursive: true));
         final scriptFile = File('${scriptDir.path}/check_pubsub.dart');
         await scriptFile.writeAsString('''
-import 'package:google_cloud/google_cloud.dart';
 import 'package:google_cloud_pubsub/google_cloud_pubsub.dart';
 
 Future<void> main(List<String> args) async {
