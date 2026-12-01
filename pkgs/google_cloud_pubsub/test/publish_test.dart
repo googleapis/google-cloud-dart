@@ -66,7 +66,7 @@ void main() {
           await topic.create();
           addTearDown(() async => await topic.delete());
 
-          await subscription.create(topic: await topic.name());
+          await subscription.create(topic: topic.name);
           addTearDown(() async => await subscription.delete());
 
           final data = utf8.encode('Hello PubSub with Attributes');
@@ -90,7 +90,7 @@ void main() {
           await topic.create();
           addTearDown(() async => await topic.delete());
 
-          await subscription.create(topic: await topic.name());
+          await subscription.create(topic: topic.name);
           addTearDown(() async => await subscription.delete());
 
           final data = utf8.encode('Hello Streaming PubSub');
@@ -122,7 +122,7 @@ void main() {
             await topic.create();
             addTearDown(() async => await topic.delete());
 
-            await subscription.create(topic: await topic.name());
+            await subscription.create(topic: topic.name);
             addTearDown(() async => await subscription.delete());
 
             const count = 25;

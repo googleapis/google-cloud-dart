@@ -45,7 +45,7 @@ String testResourceName(String prefix) => [
 
 /// Creates a [PubSub] client configured for either the emulator or production
 /// using default project ID and credential discovery.
-Future<PubSub> createClient() async => PubSub();
+Future<PubSub> createClient() => PubSub.create();
 
 /// Pulls up to [count] messages from the [subscription], retrying up to 10
 /// times with a 1-second delay between attempts if the expected count is

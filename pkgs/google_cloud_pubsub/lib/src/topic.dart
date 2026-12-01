@@ -12,9 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/// @docImport 'package:google_cloud/google_cloud.dart';
-library;
-
 import 'dart:async';
 
 import 'package:google_cloud_rpc/retry.dart';
@@ -70,10 +67,10 @@ final class Topic {
   /// The [PubSub] client associated with this topic.
   final PubSub pubsub;
 
-  /// The unqualified ID of this topic.
-  final String id;
-
-  String? _resolvedName;
+  /// The fully qualified resource name of this topic.
+  ///
+  /// It has the format `projects/<project-id>/topics/<topic-id>`.
+  final String name;
 
   /// Settings for publishing messages.
   final PublishSettings publishSettings;
@@ -85,19 +82,16 @@ final class Topic {
 
   /// A topic with the given [topicId] in the client's project.
   ///
-  /// It is an error if [topicId] is empty or contains `'/'`, or if
-  /// [publishSettings] exceeds the limits described in
-  /// [PublishSettings.batching].
+  /// It is an error if the constructed topic name is invalid (e.g. if [topicId]
+  /// contains slashes), or if [publishSettings] exceeds the limits described
+  /// in [PublishSettings.batching].
   Topic.unqualified(
     this.pubsub,
     String topicId, {
     PublishSettings? publishSettings,
-  }) : id = topicId,
+  }) : name = 'projects/${pubsub.projectId}/topics/$topicId',
        publishSettings = publishSettings ?? PublishSettings() {
-    _validateTopicId(topicId);
-    if (pubsub.cachedProjectId case final projectId?) {
-      _resolvedName = 'projects/$projectId/topics/$topicId';
-    }
+    _validateName(name);
     _initBatcher();
   }
 
@@ -108,10 +102,8 @@ final class Topic {
   /// It is an error if [name] is not in the format
   /// `projects/<project-id>/topics/<topic-id>`, or if [publishSettings]
   /// exceeds the limits described in [PublishSettings.batching].
-  Topic(this.pubsub, String name, {PublishSettings? publishSettings})
-    : id = name.split('/').last,
-      _resolvedName = name,
-      publishSettings = publishSettings ?? PublishSettings() {
+  Topic(this.pubsub, this.name, {PublishSettings? publishSettings})
+    : publishSettings = publishSettings ?? PublishSettings() {
     _validateName(name);
     _initBatcher();
   }
@@ -123,60 +115,23 @@ final class Topic {
       maxMessages: maxPublishRequestMessages,
       requestDescription: 'Publish request',
     );
-    final resolvedName = _resolvedName;
     _batcher = Batcher<_PublishRequest>(
       settings: publishSettings.batching,
       // Every request carries the topic name, whatever else it contains.
-      baseSize: resolvedName == null
-          ? null
-          : publishRequestBaseSize(resolvedName),
-      resolveBaseSize: () async => publishRequestBaseSize(await name()),
-      onInitError: (batch, error, stackTrace) {
-        final effectiveError = pubsub.isClosed
-            ? StateError('Cannot publish using a closed PubSub client.')
-            : error;
-        for (final item in batch) {
-          if (!item.completer.isCompleted) {
-            item.completer.completeError(effectiveError, stackTrace);
-          }
-        }
-      },
+      baseSize: publishRequestBaseSize(name),
       itemSize: (request) => publishRequestMessageSize(request.message),
       onBatch: _onBatch,
     );
   }
 
-  FutureOr<String> _resolveName() {
-    if (_resolvedName case final resolved?) return resolved;
-    return switch (pubsub.resolveProjectId()) {
-      final String projectId =>
-        _resolvedName = 'projects/$projectId/topics/$id',
-      final Future<String> future => future.then(
-        (projectId) => _resolvedName = 'projects/$projectId/topics/$id',
-      ),
-    };
-  }
-
-  /// The fully qualified resource name of this topic, in the format
-  /// `projects/<project-id>/topics/<topic-id>`.
-  ///
-  /// If this topic was created with [Topic.unqualified] or [PubSub.topic] and
-  /// no `projectId` was provided to [PubSub.new], the project ID is discovered
-  /// asynchronously on first call; see [PubSub.projectId].
-  ///
-  /// Throws a [MetadataServerException] if the project ID cannot be discovered.
-  /// Throws a [FormatException] if the discovered project ID is invalid.
-  Future<String> name() async => await _resolveName();
-
   Future<void> _onBatch(List<_PublishRequest> batch) async {
     try {
-      final topicName = await _resolveName();
       final messages = batch.map((item) => item.message).toList();
       // A retried `Publish` RPC can produce duplicate messages if the server
       // processed the original request before a lost response. That is
       // acceptable because Pub/Sub delivery is at-least-once by design.
       final messageIds = await publishSettings.retry.run(
-        () => pubsub.publishMessages(topicName, messages),
+        () => pubsub.publishMessages(name, messages),
       );
 
       for (var i = 0; i < batch.length; i++) {
@@ -204,16 +159,6 @@ final class Topic {
     }
   }
 
-  static void _validateTopicId(String topicId) {
-    if (topicId.isEmpty || topicId.contains('/')) {
-      throw ArgumentError.value(
-        topicId,
-        'topicId',
-        'Must be a non-empty topic ID without "/"',
-      );
-    }
-  }
-
   static void _validateName(String name) {
     if (!_topicNameRegExp.hasMatch(name)) {
       throw ArgumentError.value(
@@ -224,6 +169,9 @@ final class Topic {
     }
   }
 
+  /// The unqualified ID of this topic.
+  String get id => name.split('/').last;
+
   /// Creates this topic on the server.
   ///
   /// The topic must not already exist on the server.
@@ -232,25 +180,18 @@ final class Topic {
   /// or create subscriptions for it.
   ///
   /// Throws a [ConflictException] if the topic already exists.
-  /// Throws a [MetadataServerException] if this topic uses an unqualified name
-  /// and the project ID cannot be discovered.
   ///
   /// Returns this [Topic].
   ///
   /// See the [official documentation](https://cloud.google.com/pubsub/docs/reference/rpc/google.pubsub.v1#google.pubsub.v1.Publisher.CreateTopic).
   Future<Topic> create() async {
-    await pubsub.createTopic(
-      await _resolveName(),
-      publishSettings: publishSettings,
-    );
+    await pubsub.createTopic(name, publishSettings: publishSettings);
     return this;
   }
 
   /// Deletes this topic on the server.
   ///
   /// Throws a [NotFoundException] if the topic does not exist.
-  /// Throws a [MetadataServerException] if this topic uses an unqualified name
-  /// and the project ID cannot be discovered.
   ///
   /// After a topic is deleted, a new topic may be created with the same name;
   /// this is an entirely new topic with none of the old configuration or
@@ -258,7 +199,7 @@ final class Topic {
   /// their `topic` field is set to `_deleted-topic_`.
   ///
   /// See the [official documentation](https://cloud.google.com/pubsub/docs/reference/rpc/google.pubsub.v1#google.pubsub.v1.Publisher.DeleteTopic).
-  Future<void> delete() async => pubsub.deleteTopic(await _resolveName());
+  Future<void> delete() => pubsub.deleteTopic(name);
 
   /// Adds a message to the topic.
   ///

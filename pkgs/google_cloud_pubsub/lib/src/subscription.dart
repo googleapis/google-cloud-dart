@@ -12,9 +12,6 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/// @docImport 'package:google_cloud/google_cloud.dart';
-library;
-
 import 'dart:async';
 
 import 'package:google_cloud_rpc/retry.dart';
@@ -87,10 +84,10 @@ final class Subscription {
   /// The [PubSub] client associated with this subscription.
   final PubSub pubsub;
 
-  /// The unqualified ID of this subscription.
-  final String id;
-
-  String? _resolvedName;
+  /// The fully qualified resource name of this subscription.
+  ///
+  /// It has the format `projects/<project-id>/subscriptions/<subscription-id>`.
+  final String name;
 
   /// Settings controlling background acknowledgment and deadline modification
   /// batching and retries.
@@ -117,18 +114,16 @@ final class Subscription {
 
   /// A subscription with the given [subscriptionId] in the client's project.
   ///
-  /// It is an error if [subscriptionId] is empty or contains `'/'`, or if
-  /// [ackSettings] exceeds the limits described in [AckSettings.batching].
+  /// It is an error if the constructed subscription name is invalid (e.g. if
+  /// [subscriptionId] contains slashes), or if [ackSettings] exceeds the
+  /// limits described in [AckSettings.batching].
   Subscription.unqualified(
     this.pubsub,
     String subscriptionId, {
     AckSettings? ackSettings,
-  }) : id = subscriptionId,
+  }) : name = 'projects/${pubsub.projectId}/subscriptions/$subscriptionId',
        ackSettings = ackSettings ?? AckSettings() {
-    _validateSubscriptionId(subscriptionId);
-    if (pubsub.cachedProjectId case final projectId?) {
-      _resolvedName = 'projects/$projectId/subscriptions/$subscriptionId';
-    }
+    _validateName(name);
     _initBatchers();
   }
 
@@ -139,10 +134,8 @@ final class Subscription {
   /// It is an error if [name] is not in the format
   /// `projects/<project-id>/subscriptions/<subscription-id>`, or if
   /// [ackSettings] exceeds the limits described in [AckSettings.batching].
-  Subscription(this.pubsub, String name, {AckSettings? ackSettings})
-    : id = name.split('/').last,
-      _resolvedName = name,
-      ackSettings = ackSettings ?? AckSettings() {
+  Subscription(this.pubsub, this.name, {AckSettings? ackSettings})
+    : ackSettings = ackSettings ?? AckSettings() {
     _validateName(name);
     _initBatchers();
   }
@@ -154,59 +147,16 @@ final class Subscription {
       requestDescription: 'Acknowledge or ModifyAckDeadline request',
     );
     final settings = ackSettings.batching;
-    final resolvedName = _resolvedName;
-
-    void handleInitError<T>(
-      List<T> batch,
-      Completer<void>? Function(T) completerOf,
-      String closedMessage,
-      Object error,
-      StackTrace stackTrace,
-    ) {
-      final effectiveError = pubsub.isClosed
-          ? StateError(closedMessage)
-          : error;
-      for (final request in batch) {
-        final completer = completerOf(request);
-        if (completer != null && !completer.isCompleted) {
-          completer.completeError(effectiveError, stackTrace);
-        }
-      }
-      if (effectiveError is! Exception) {
-        Error.throwWithStackTrace(effectiveError, stackTrace);
-      }
-    }
 
     _ackBatcher = Batcher<_AckRequest>(
       settings: settings,
-      baseSize: resolvedName == null
-          ? null
-          : acknowledgeRequestBaseSize(resolvedName),
-      resolveBaseSize: () async => acknowledgeRequestBaseSize(await name()),
-      onInitError: (batch, error, stackTrace) => handleInitError(
-        batch,
-        (request) => request.completer,
-        'Cannot acknowledge using a closed PubSub client.',
-        error,
-        stackTrace,
-      ),
+      baseSize: acknowledgeRequestBaseSize(name),
       itemSize: (request) => acknowledgeRequestItemSize(request.ackId),
       onBatch: _onAckBatch,
     );
     _modifyAckBatcher = Batcher<_ModifyAckDeadlineRequest>(
       settings: settings,
-      baseSize: resolvedName == null
-          ? null
-          : modifyAckDeadlineRequestBaseSize(resolvedName),
-      resolveBaseSize: () async =>
-          modifyAckDeadlineRequestBaseSize(await name()),
-      onInitError: (batch, error, stackTrace) => handleInitError(
-        batch,
-        (request) => request.completer,
-        'Cannot modify ack deadline using a closed PubSub client.',
-        error,
-        stackTrace,
-      ),
+      baseSize: modifyAckDeadlineRequestBaseSize(name),
       itemSize: (request) => modifyAckDeadlineRequestItemSize(
         request.ackId,
         request.ackDeadlineSeconds,
@@ -214,29 +164,6 @@ final class Subscription {
       onBatch: _onModifyAckDeadlineBatch,
     );
   }
-
-  FutureOr<String> _resolveName() {
-    if (_resolvedName case final resolved?) return resolved;
-    return switch (pubsub.resolveProjectId()) {
-      final String projectId =>
-        _resolvedName = 'projects/$projectId/subscriptions/$id',
-      final Future<String> future => future.then(
-        (projectId) => _resolvedName = 'projects/$projectId/subscriptions/$id',
-      ),
-    };
-  }
-
-  /// The fully qualified resource name of this subscription, in the format
-  /// `projects/<project-id>/subscriptions/<subscription-id>`.
-  ///
-  /// If this subscription was created with [Subscription.unqualified] or
-  /// [PubSub.subscription] and no `projectId` was provided to [PubSub.new], the
-  /// project ID is discovered asynchronously on first call; see
-  /// [PubSub.projectId].
-  ///
-  /// Throws a [MetadataServerException] if the project ID cannot be discovered.
-  /// Throws a [FormatException] if the discovered project ID is invalid.
-  Future<String> name() async => await _resolveName();
 
   StreamController<grpc.StreamingPullRequest>? _getActiveStream() {
     if (_isClosed || _activeStreams.isEmpty) return null;
@@ -273,10 +200,7 @@ final class Subscription {
     // Fall back to unary RPC if no active streams or if subscription is
     // closing.
     try {
-      final subscriptionName = await _resolveName();
-      await ackSettings.retry.run(
-        () => pubsub.acknowledge(subscriptionName, ackIds),
-      );
+      await ackSettings.retry.run(() => pubsub.acknowledge(name, ackIds));
       resolveBatch();
     } on Exception catch (e, stackTrace) {
       // ACKs are best-effort. If the unary fallback fails after retries,
@@ -308,7 +232,6 @@ final class Subscription {
     for (final entry in latestDeadlineByAckId.entries) {
       byDeadline.putIfAbsent(entry.value, () => []).add(entry.key);
     }
-
     await Future.wait(
       byDeadline.entries.map((entry) async {
         final deadline = entry.key;
@@ -346,9 +269,8 @@ final class Subscription {
         // Fall back to unary RPC if no active streams or subscription is
         // closing.
         try {
-          final subscriptionName = await _resolveName();
           await ackSettings.retry.run(
-            () => pubsub.modifyAckDeadline(subscriptionName, ackIds, deadline),
+            () => pubsub.modifyAckDeadline(name, ackIds, deadline),
           );
           resolveGroup();
         } on Exception catch (e, stackTrace) {
@@ -364,16 +286,6 @@ final class Subscription {
     );
   }
 
-  static void _validateSubscriptionId(String subscriptionId) {
-    if (subscriptionId.isEmpty || subscriptionId.contains('/')) {
-      throw ArgumentError.value(
-        subscriptionId,
-        'subscriptionId',
-        'Must be a non-empty subscription ID without "/"',
-      );
-    }
-  }
-
   static void _validateName(String name) {
     if (!_subscriptionNameRegExp.hasMatch(name)) {
       throw ArgumentError.value(
@@ -384,6 +296,9 @@ final class Subscription {
     }
   }
 
+  /// The unqualified ID of this subscription.
+  String get id => name.split('/').last;
+
   /// Creates this subscription on the server, associating it with the [topic].
   ///
   /// The subscription must not already exist on the server.
@@ -392,13 +307,11 @@ final class Subscription {
   /// Throws a [ConflictException] if the subscription already exists.
   ///
   /// Throws a [NotFoundException] if the corresponding topic doesn't exist.
-  /// Throws a [MetadataServerException] if this subscription uses an
-  /// unqualified name and the project ID cannot be discovered.
   ///
   /// See the [official documentation](https://cloud.google.com/pubsub/docs/reference/rpc/google.pubsub.v1#google.pubsub.v1.Subscriber.CreateSubscription).
   Future<Subscription> create({required String topic}) async {
     await pubsub.createSubscription(
-      await _resolveName(),
+      name,
       topic: topic,
       ackSettings: ackSettings,
     );
@@ -410,12 +323,9 @@ final class Subscription {
   /// All messages retained in the subscription are immediately dropped.
   ///
   /// Throws a [NotFoundException] if the subscription does not exist.
-  /// Throws a [MetadataServerException] if this subscription uses an
-  /// unqualified name and the project ID cannot be discovered.
   ///
   /// See the [official documentation](https://cloud.google.com/pubsub/docs/reference/rpc/google.pubsub.v1#google.pubsub.v1.Subscriber.DeleteSubscription).
-  Future<void> delete() async =>
-      pubsub.deleteSubscription(await _resolveName());
+  Future<void> delete() => pubsub.deleteSubscription(name);
 
   /// Pulls messages from the server.
   ///
@@ -424,8 +334,6 @@ final class Subscription {
   /// It is an error if called on a closed [Subscription].
   ///
   /// Throws a [NotFoundException] if the subscription does not exist.
-  /// Throws a [MetadataServerException] if this subscription uses an
-  /// unqualified name and the project ID cannot be discovered.
   ///
   /// See the [official documentation](https://cloud.google.com/pubsub/docs/reference/rpc/google.pubsub.v1#google.pubsub.v1.Subscriber.Pull).
   Future<List<ReceivedMessage>> pull({int maxMessages = 1}) {
@@ -439,15 +347,7 @@ final class Subscription {
         'Must be greater than zero',
       );
     }
-    return switch (_resolveName()) {
-      final String resolvedName => pubsub.pull(
-        resolvedName,
-        maxMessages: maxMessages,
-      ),
-      final Future<String> future => future.then(
-        (resolvedName) => pubsub.pull(resolvedName, maxMessages: maxMessages),
-      ),
-    };
+    return pubsub.pull(name, maxMessages: maxMessages);
   }
 
   /// Establishes a bidirectional streaming pull connection to receive
@@ -476,9 +376,8 @@ final class Subscription {
   /// seconds, or if [maxConcurrentStreams] is less than 1.
   ///
   /// Non-retryable errors (such as [NotFoundException] if the subscription
-  /// does not exist, or [MetadataServerException] if this subscription uses an
-  /// unqualified name and the project ID cannot be discovered) and errors
-  /// after retries are exhausted are emitted on the returned [Stream].
+  /// does not exist) and errors after retries are exhausted are emitted on
+  /// the returned [Stream].
   ///
   /// See the [official documentation](https://cloud.google.com/pubsub/docs/reference/rpc/google.pubsub.v1#google.pubsub.v1.Subscriber.StreamingPull).
   Stream<ReceivedMessage> streamingPull({
@@ -573,7 +472,7 @@ final class Subscription {
       }
       // If the subscription is closing or closed, fall back to a unary RPC so
       // already-delivered and in-flight messages can be cleanly acknowledged.
-      await pubsub.acknowledge(await _resolveName(), ackIds);
+      await pubsub.acknowledge(name, ackIds);
     }
 
     Future<void> handleModifyDeadline(
@@ -605,14 +504,10 @@ final class Subscription {
         return;
       }
       // If the subscription is closing or closed, fall back to a unary RPC.
-      await pubsub.modifyAckDeadline(
-        await _resolveName(),
-        ackIds,
-        ackDeadlineSeconds,
-      );
+      await pubsub.modifyAckDeadline(name, ackIds, ackDeadlineSeconds);
     }
 
-    void connect(String subscriptionName, [Iterator<Duration>? delays]) {
+    void connect([Iterator<Duration>? delays]) {
       if (_isClosed || isCancelled || controller.isClosed) return;
 
       late final StreamController<grpc.StreamingPullRequest> requestController;
@@ -628,7 +523,7 @@ final class Subscription {
             },
           )..add(
             grpc.StreamingPullRequest()
-              ..subscription = subscriptionName
+              ..subscription = name
               ..streamAckDeadlineSeconds = streamAckDeadlineSeconds,
           );
       requestControllers.add(requestController);
@@ -684,7 +579,7 @@ final class Subscription {
           timer = Timer(nextDelays.current, () {
             reconnectTimers.remove(timer);
             if (_isClosed || isCancelled || controller.isClosed) return;
-            connect(subscriptionName, nextDelays);
+            connect(nextDelays);
           });
           reconnectTimers.add(timer);
         } else {
@@ -739,36 +634,8 @@ final class Subscription {
           return;
         }
         _activeStreamingPulls.add(session);
-        switch (_resolveName()) {
-          case final String resolvedName:
-            for (var i = 0; i < maxConcurrentStreams; i++) {
-              connect(resolvedName);
-            }
-          case final Future<String> future:
-            unawaited(
-              future.then(
-                (resolvedName) {
-                  if (_isClosed || isCancelled || controller.isClosed) return;
-                  for (var i = 0; i < maxConcurrentStreams; i++) {
-                    connect(resolvedName);
-                  }
-                },
-                onError: (Object error, StackTrace stackTrace) async {
-                  if (_isClosed || isCancelled || controller.isClosed) return;
-                  final effectiveError = pubsub.isClosed
-                      ? StateError(
-                          'Cannot stream messages using a closed PubSub '
-                          'client.',
-                        )
-                      : error;
-                  await cancelSession();
-                  if (!controller.isClosed) {
-                    controller.addError(effectiveError, stackTrace);
-                    unawaited(controller.close());
-                  }
-                },
-              ),
-            );
+        for (var i = 0; i < maxConcurrentStreams; i++) {
+          connect();
         }
       },
 
@@ -800,8 +667,6 @@ final class Subscription {
   /// It is an error if called on a closed [Subscription].
   ///
   /// Throws a [NotFoundException] if the subscription does not exist.
-  /// Throws a [MetadataServerException] if this subscription uses an
-  /// unqualified name and the project ID cannot be discovered.
   ///
   /// Throws a [ServiceException] if the RPC fails.
   ///
@@ -811,13 +676,10 @@ final class Subscription {
       throw StateError('Cannot acknowledge messages on a closed Subscription.');
     }
     if (messages.isEmpty) return Future.value();
-    final ackIds = messages.map((message) => message.ackId).toList();
-    return switch (_resolveName()) {
-      final String resolvedName => pubsub.acknowledge(resolvedName, ackIds),
-      final Future<String> future => future.then(
-        (resolvedName) => pubsub.acknowledge(resolvedName, ackIds),
-      ),
-    };
+    return pubsub.acknowledge(
+      name,
+      messages.map((message) => message.ackId).toList(),
+    );
   }
 
   /// Acknowledges [message] in the background.
@@ -858,8 +720,6 @@ final class Subscription {
   /// It is an error if [ackDeadlineSeconds] is not between 0 and 600 seconds.
   ///
   /// Throws a [NotFoundException] if the subscription does not exist.
-  /// Throws a [MetadataServerException] if this subscription uses an
-  /// unqualified name and the project ID cannot be discovered.
   ///
   /// Throws a [ServiceException] if the RPC fails.
   ///
@@ -879,18 +739,11 @@ final class Subscription {
       );
     }
     if (messages.isEmpty) return Future.value();
-    final ackIds = messages.map((message) => message.ackId).toList();
-    return switch (_resolveName()) {
-      final String resolvedName => pubsub.modifyAckDeadline(
-        resolvedName,
-        ackIds,
-        ackDeadlineSeconds,
-      ),
-      final Future<String> future => future.then(
-        (resolvedName) =>
-            pubsub.modifyAckDeadline(resolvedName, ackIds, ackDeadlineSeconds),
-      ),
-    };
+    return pubsub.modifyAckDeadline(
+      name,
+      messages.map((message) => message.ackId).toList(),
+      ackDeadlineSeconds,
+    );
   }
 
   /// Modifies the ack deadline for [message] in the background.
@@ -950,13 +803,10 @@ final class Subscription {
     // server confirmation and retry on transient failures) rather than writing
     // fire-and-forget frames onto streams that are being torn down.
     await Future.wait(pulls.map((pull) => pull.cancel()));
-    try {
-      await Future.wait([_ackBatcher.close(), _modifyAckBatcher.close()]);
-    } finally {
-      for (final pull in pulls) {
-        if (!pull.controller.isClosed) {
-          unawaited(pull.controller.close());
-        }
+    await Future.wait([_ackBatcher.close(), _modifyAckBatcher.close()]);
+    for (final pull in pulls) {
+      if (!pull.controller.isClosed) {
+        unawaited(pull.controller.close());
       }
     }
   }
