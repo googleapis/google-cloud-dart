@@ -23,6 +23,7 @@ All access to Google Cloud Pub/Sub is made through the `PubSub` class.
 
 ```dart @example example/example.dart#main
 import 'dart:convert';
+
 import 'package:google_cloud_pubsub/google_cloud_pubsub.dart';
 
 void main() async {
