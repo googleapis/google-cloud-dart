@@ -30,15 +30,16 @@ const _pubsubScopes = ['https://www.googleapis.com/auth/pubsub'];
 
 /// API for flexible, reliable, large-scale messaging.
 ///
+/// Use [PubSub.create] to construct a client.
+///
 /// See [Google Cloud Pub/Sub](https://cloud.google.com/pubsub).
 final class PubSub {
   /// The project ID of this client.
   final String projectId;
   final ClientChannel _channel;
-  final bool _isEmulator;
+  final CallOptions _callOptions;
   grpc.PublisherClient? _publisherClient;
   grpc.SubscriberClient? _subscriberClient;
-  final FutureOr<BaseAuthenticator>? _authenticator;
   bool _isClosed = false;
 
   static bool _isValidProjectId(String projectId) =>
@@ -114,20 +115,29 @@ final class PubSub {
     );
   }
 
+  static final _defaultCallOptions = CallOptions(
+    metadata: {
+      'x-goog-api-client': 'gl-dart/$clientDartVersion gccl/$packageVersion',
+    },
+  );
+
   PubSub._(
     this.projectId,
-    this._channel,
-    this._isEmulator,
-    this._authenticator, {
+    this._channel, {
+    BaseAuthenticator? authenticator,
     grpc.SubscriberClient? subscriberClient,
     grpc.PublisherClient? publisherClient,
-  }) : _subscriberClient = subscriberClient,
+  }) : _callOptions = authenticator == null
+           ? _defaultCallOptions
+           : _defaultCallOptions.mergedWith(authenticator.toCallOptions),
+       _subscriberClient = subscriberClient,
        _publisherClient = publisherClient;
 
   @visibleForTesting
   factory PubSub.testing({
     required String projectId,
     required ClientChannel channel,
+    BaseAuthenticator? authenticator,
     grpc.SubscriberClient? subscriberClient,
     grpc.PublisherClient? publisherClient,
   }) {
@@ -135,8 +145,7 @@ final class PubSub {
     return PubSub._(
       projectId,
       channel,
-      false,
-      null,
+      authenticator: authenticator,
       subscriberClient: subscriberClient,
       publisherClient: publisherClient,
     );
@@ -148,21 +157,26 @@ final class PubSub {
     Uri? emulatorHost,
     String? environmentProjectId,
     required Future<String> Function() computeProjectId,
+    Future<BaseAuthenticator> Function()? defaultAuthenticator,
+    BaseAuthenticator? authenticator,
     required ClientChannel channel,
     grpc.SubscriberClient? subscriberClient,
     grpc.PublisherClient? publisherClient,
   }) async {
+    final isEmulator = emulatorHost != null;
     final resolvedProjectId = await _resolveProjectId(
       projectId: projectId,
       emulatorHost: emulatorHost,
       environmentProjectId: environmentProjectId,
       computeDefaultProjectId: computeProjectId,
     );
+    final resolvedAuthenticator = isEmulator
+        ? null
+        : (authenticator ?? await defaultAuthenticator?.call());
     return PubSub._(
       resolvedProjectId,
       channel,
-      emulatorHost != null,
-      null,
+      authenticator: resolvedAuthenticator,
       subscriberClient: subscriberClient,
       publisherClient: publisherClient,
     );
@@ -188,57 +202,16 @@ final class PubSub {
     ),
   );
 
-  /// Constructs a client used to communicate with [Google Cloud Pub/Sub][]
-  /// using an explicit [projectId].
+  /// Creates a client used to communicate with [Google Cloud Pub/Sub][].
   ///
-  /// Use [PubSub.create] to discover the project ID automatically from the
-  /// environment, credentials, `gcloud` configuration, or the GCE/Cloud Run
-  /// metadata server.
-  ///
-  /// It is an error if [projectId] is empty or contains `'/'`.
-  ///
-  /// For authentication, an explicit [authenticator] can be supplied to obtain
-  /// and refresh access credentials for authenticating gRPC requests.
-  ///
-  /// If no [authenticator] is provided:
-  /// - When running against the Pub/Sub emulator, requests are made without
-  ///   authentication.
-  /// - Otherwise, Application Default Credentials (ADC) are used automatically.
-  ///
-  /// [Google Cloud Pub/Sub]: https://cloud.google.com/pubsub
-  factory PubSub({
-    required String projectId,
-    String? apiEndpoint,
-    BaseAuthenticator? authenticator,
-  }) {
-    _validateExplicitProjectId(projectId);
-    final emulatorHost = pubSubEmulatorHost;
-    return PubSub._(
-      projectId,
-      _calculateChannel(apiEndpoint, emulatorHost),
-      emulatorHost != null,
-      authenticator ??
-          (emulatorHost != null
-              ? null
-              : (applicationDefaultCredentialsAuthenticator(_pubsubScopes)
-                  ..ignore())),
-    );
-  }
-
-  /// Creates a client used to communicate with [Google Cloud Pub/Sub][],
-  /// discovering the Google Cloud project ID if [projectId] is omitted.
-  ///
-  /// Project ID discovery strategies when [projectId] is `null`:
-  /// 1. When `PUBSUB_EMULATOR_HOST` is set, reads `GOOGLE_CLOUD_PROJECT` and
-  ///    falls back to `'test-project'`.
-  /// 2. Otherwise, checks environment variables (`GOOGLE_CLOUD_PROJECT`,
+  /// If [projectId] is omitted, discovers the Google Cloud project ID using:
+  /// 1. `GOOGLE_CLOUD_PROJECT` (falling back to `'test-project'`) when
+  ///    `PUBSUB_EMULATOR_HOST` is set.
+  /// 2. Otherwise, environment variables (`GOOGLE_CLOUD_PROJECT`,
   ///    `GCP_PROJECT`, `GCLOUD_PROJECT`, `CLOUDSDK_CORE_PROJECT`), the
   ///    `GOOGLE_APPLICATION_CREDENTIALS` service account file, `gcloud` CLI
   ///    configuration, and the GCE/Cloud Run metadata server via
   ///    [computeProjectId].
-  ///
-  /// Use [PubSub.new] when [projectId] is already known and synchronous
-  /// construction is preferred.
   ///
   /// It is an error if an explicit [projectId] is empty or contains `'/'`.
   /// Throws a [MetadataServerException] if [projectId] is omitted and cannot be
@@ -249,10 +222,10 @@ final class PubSub {
   /// For authentication, an explicit [authenticator] can be supplied to obtain
   /// and refresh access credentials for authenticating gRPC requests.
   ///
-  /// If no [authenticator] is provided:
-  /// - When running against the Pub/Sub emulator, requests are made without
-  ///   authentication.
-  /// - Otherwise, Application Default Credentials (ADC) are used automatically.
+  /// When running against the Pub/Sub emulator (`PUBSUB_EMULATOR_HOST`),
+  /// requests are made without authentication. Otherwise, if no
+  /// [authenticator] is provided, Application Default Credentials (ADC) are
+  /// loaded automatically.
   ///
   /// [Google Cloud Pub/Sub]: https://cloud.google.com/pubsub
   static Future<PubSub> create({
@@ -261,34 +234,22 @@ final class PubSub {
     BaseAuthenticator? authenticator,
   }) async {
     final emulatorHost = pubSubEmulatorHost;
+    final isEmulator = emulatorHost != null;
     final resolvedProjectId = await _resolveProjectId(
       projectId: projectId,
       emulatorHost: emulatorHost,
       environmentProjectId: projectFromEnvironment,
       computeDefaultProjectId: computeProjectId,
     );
+    final resolvedAuthenticator = isEmulator
+        ? null
+        : (authenticator ??
+              await applicationDefaultCredentialsAuthenticator(_pubsubScopes));
     return PubSub._(
       resolvedProjectId,
       _calculateChannel(apiEndpoint, emulatorHost),
-      emulatorHost != null,
-      authenticator ??
-          (emulatorHost != null
-              ? null
-              : (applicationDefaultCredentialsAuthenticator(_pubsubScopes)
-                  ..ignore())),
+      authenticator: resolvedAuthenticator,
     );
-  }
-
-  static final _defaultCallOptions = CallOptions(
-    metadata: {
-      'x-goog-api-client': 'gl-dart/$clientDartVersion gccl/$packageVersion',
-    },
-  );
-
-  Future<CallOptions> get _callOptions async {
-    if (_isEmulator) return _defaultCallOptions;
-    final authenticator = await _authenticator;
-    return _defaultCallOptions.mergedWith(authenticator?.toCallOptions);
   }
 
   grpc.PublisherClient get _publisher =>
@@ -378,7 +339,7 @@ final class PubSub {
     final result = topicName(topic, publishSettings: publishSettings);
     final topicProto = grpc.Topic()..name = topic;
     try {
-      await _publisher.createTopic(topicProto, options: await _callOptions);
+      await _publisher.createTopic(topicProto, options: _callOptions);
       return result;
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
@@ -395,7 +356,7 @@ final class PubSub {
   Future<void> deleteTopic(String topic) async {
     final request = grpc.DeleteTopicRequest()..topic = topic;
     try {
-      await _publisher.deleteTopic(request, options: await _callOptions);
+      await _publisher.deleteTopic(request, options: _callOptions);
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
     }
@@ -466,10 +427,7 @@ final class PubSub {
     }
 
     try {
-      final response = await _publisher.publish(
-        request,
-        options: await _callOptions,
-      );
+      final response = await _publisher.publish(request, options: _callOptions);
       return response.messageIds;
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
@@ -518,7 +476,7 @@ final class PubSub {
     try {
       await _subscriber.createSubscription(
         subscriptionProto,
-        options: await _callOptions,
+        options: _callOptions,
       );
       return result;
     } on GrpcError catch (e) {
@@ -538,10 +496,7 @@ final class PubSub {
     final request = grpc.DeleteSubscriptionRequest()
       ..subscription = subscription;
     try {
-      await _subscriber.deleteSubscription(
-        request,
-        options: await _callOptions,
-      );
+      await _subscriber.deleteSubscription(request, options: _callOptions);
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
     }
@@ -573,10 +528,7 @@ final class PubSub {
       ..maxMessages = maxMessages;
 
     try {
-      final response = await _subscriber.pull(
-        request,
-        options: await _callOptions,
-      );
+      final response = await _subscriber.pull(request, options: _callOptions);
 
       return response.receivedMessages
           .map(
@@ -611,17 +563,10 @@ final class PubSub {
     FutureOr<void> Function(List<String> ackIds, int ackDeadlineSeconds)?
     modifyDeadlineHandler,
   }) {
-    // An explicit `StreamController` is used instead of an `async*` generator
-    // so we can check `controller.hasListener` after `await _callOptions`.
-    // Calling `_subscriber.streamingPull` starts the HTTP/2 request and
-    // subscribes to `requestStream` immediately, even before `responseStream`
-    // is listened to; if the caller cancels while awaiting `_callOptions`, an
-    // `async*` generator would still start the gRPC call and then exit at
-    // `yield*` without ever cancelling `responseStream`.
-    //
-    // Once started, `controller.addStream(..., cancelOnError: true)` forwards
-    // pause, resume, and cancel to `responseStream` and cancels the RPC on the
-    // first error so `controller.close()` completes immediately.
+    // An explicit `StreamController` with `addStream(..., cancelOnError: true)`
+    // forwards pause, resume, and cancel to `responseStream` and cancels the
+    // gRPC call on the first error so `controller.close()` completes
+    // immediately.
     late final StreamController<ReceivedMessage> controller;
     controller = StreamController<ReceivedMessage>(
       onListen: () async {
@@ -631,13 +576,9 @@ final class PubSub {
               'Cannot stream messages using a closed PubSub client.',
             );
           }
-          final options = await _callOptions;
-          // The listener may have removed itself during the asynchronous gap
-          // awaiting `options`.
-          if (!controller.hasListener) return;
           final responseStream = _subscriber.streamingPull(
             requestStream,
-            options: options,
+            options: _callOptions,
           );
           if (onConnected != null) {
             // Any RPC or connection errors are forwarded to `responseStream`
@@ -809,7 +750,7 @@ final class PubSub {
       ..ackIds.addAll(ackIds);
 
     try {
-      await _subscriber.acknowledge(request, options: await _callOptions);
+      await _subscriber.acknowledge(request, options: _callOptions);
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
     }
@@ -860,7 +801,7 @@ final class PubSub {
       ..ackDeadlineSeconds = ackDeadlineSeconds;
 
     try {
-      await _subscriber.modifyAckDeadline(request, options: await _callOptions);
+      await _subscriber.modifyAckDeadline(request, options: _callOptions);
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
     }
