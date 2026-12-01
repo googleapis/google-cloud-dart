@@ -2,7 +2,8 @@
 
 - Initial release of the experimental Google Cloud Pub/Sub client.
 - Topic and subscription creation and deletion (`PubSub`, `Topic`,
-  `Subscription`).
+  `Subscription`), with automatic Google Cloud project ID and credential
+  discovery.
 - Message publishing with configurable background batching and exponential
   backoff retries (`Topic.publish`, `PublishSettings`, `BatchingSettings`,
   `defaultRetry`).
