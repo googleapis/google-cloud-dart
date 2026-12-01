@@ -63,265 +63,256 @@ void main() {
       );
     });
 
-    test(
-      'PubSub.create uses explicit projectId without calling computeProjectId '
-      'and resolves default authenticator up front',
-      () async {
-        await expectLater(PubSub.create(projectId: ''), throwsArgumentError);
-        await expectLater(
-          PubSub.create(projectId: 'bad/project'),
-          throwsArgumentError,
-        );
+    test('PubSub.create validates explicit projectId', () async {
+      await expectLater(PubSub.create(projectId: ''), throwsArgumentError);
+      await expectLater(
+        PubSub.create(projectId: 'bad/project'),
+        throwsArgumentError,
+      );
 
-        final explicitAuthClient = await PubSub.create(
-          projectId: 'explicit-project',
-          authenticator: _FakeAuthenticator(),
-        );
-        addTearDown(explicitAuthClient.close);
-        expect(explicitAuthClient.projectId, 'explicit-project');
+      final client = await PubSub.create(
+        projectId: 'explicit-project',
+        authenticator: _FakeAuthenticator(),
+      );
+      addTearDown(client.close);
 
-        var computeCalls = 0;
-        var defaultAuthCalls = 0;
-        final client = await PubSub.createForTesting(
-          projectId: 'explicit-project',
-          computeProjectId: () async {
-            computeCalls++;
-            return 'unused';
-          },
-          defaultAuthenticator: () async {
-            defaultAuthCalls++;
-            return _FakeAuthenticator();
-          },
-          channel: FakeClientChannel(),
-        );
-        addTearDown(client.close);
-
-        expect(client.projectId, 'explicit-project');
-        expect(computeCalls, 0);
-        expect(defaultAuthCalls, 1);
-
-        // Explicit authenticator skips defaultAuthenticator.
-        final withExplicitAuth = await PubSub.createForTesting(
-          projectId: 'explicit-project',
-          computeProjectId: () async => 'unused',
-          defaultAuthenticator: () async {
-            defaultAuthCalls++;
-            return _FakeAuthenticator();
-          },
-          authenticator: _FakeAuthenticator(),
-          channel: FakeClientChannel(),
-        );
-        addTearDown(withExplicitAuth.close);
-        expect(defaultAuthCalls, 1);
-
-        // Failures loading default credentials surface directly from create.
-        await expectLater(
-          PubSub.createForTesting(
-            projectId: 'explicit-project',
-            computeProjectId: () async => 'unused',
-            defaultAuthenticator: () async =>
-                throw const FileSystemException('missing credentials file'),
-            channel: FakeClientChannel(),
-          ),
-          throwsA(isA<FileSystemException>()),
-        );
-      },
-    );
+      expect(client.projectId, 'explicit-project');
+      expect(
+        client.topic('orders').name,
+        'projects/explicit-project/topics/orders',
+      );
+      expect(
+        client.subscription('orders-sub').name,
+        'projects/explicit-project/subscriptions/orders-sub',
+      );
+    });
 
     test(
-      'PubSub.create falls back to test-project or GOOGLE_CLOUD_PROJECT on '
-      'emulator without calling computeProjectId or defaultAuthenticator',
-      () async {
-        var computeCalls = 0;
-        var defaultAuthCalls = 0;
-        final defaultEmuClient = await PubSub.createForTesting(
-          emulatorHost: Uri.parse('http://127.0.0.1:8085'),
-          computeProjectId: () async {
-            computeCalls++;
-            return 'unused';
-          },
-          defaultAuthenticator: () async {
-            defaultAuthCalls++;
-            return _FakeAuthenticator();
-          },
-          channel: FakeClientChannel(),
-        );
-        addTearDown(defaultEmuClient.close);
-        expect(defaultEmuClient.projectId, 'test-project');
-
-        final envEmuClient = await PubSub.createForTesting(
-          emulatorHost: Uri.parse('http://127.0.0.1:8085'),
-          environmentProjectId: 'custom-emu-project',
-          computeProjectId: () async {
-            computeCalls++;
-            return 'unused';
-          },
-          defaultAuthenticator: () async {
-            defaultAuthCalls++;
-            return _FakeAuthenticator();
-          },
-          channel: FakeClientChannel(),
-        );
-        addTearDown(envEmuClient.close);
-        expect(envEmuClient.projectId, 'custom-emu-project');
-        expect(computeCalls, 0);
-        expect(defaultAuthCalls, 0);
-
-        await expectLater(
-          PubSub.createForTesting(
-            emulatorHost: Uri.parse('http://127.0.0.1:8085'),
-            environmentProjectId: 'bad/project',
-            computeProjectId: () async => 'unused',
-            channel: FakeClientChannel(),
-          ),
-          throwsFormatException,
-        );
-      },
-    );
-
-    test(
-      'PubSub.create discovers projectId via environment or computeProjectId '
-      'and validates format',
-      () async {
-        var computeCalls = 0;
-        final fromEnv = await PubSub.createForTesting(
-          environmentProjectId: 'env-project',
-          computeProjectId: () async {
-            computeCalls++;
-            return 'computed-project';
-          },
-          channel: FakeClientChannel(),
-        );
-        addTearDown(fromEnv.close);
-        expect(fromEnv.projectId, 'env-project');
-        expect(computeCalls, 0);
-
-        final fromComputed = await PubSub.createForTesting(
-          computeProjectId: () async {
-            computeCalls++;
-            return 'computed-project';
-          },
-          channel: FakeClientChannel(),
-        );
-        addTearDown(fromComputed.close);
-        expect(fromComputed.projectId, 'computed-project');
-        expect(
-          fromComputed.topic('events').name,
-          'projects/computed-project/topics/events',
-        );
-        expect(computeCalls, 1);
-
-        await expectLater(
-          PubSub.createForTesting(
-            computeProjectId: () async => 'invalid/project',
-            channel: FakeClientChannel(),
-          ),
-          throwsFormatException,
-        );
-        await expectLater(
-          PubSub.createForTesting(
-            computeProjectId: () async => '',
-            channel: FakeClientChannel(),
-          ),
-          throwsFormatException,
-        );
-      },
-    );
-
-    test(
-      'PubSub.create() discovers projectId from GCE/Cloud Run metadata server '
-      'and throws MetadataServerException when unavailable',
+      'PubSub.create discovers projectId and loads default credentials across '
+      'emulator, environment, ADC, and metadata server',
       timeout: const Timeout.factor(2),
       () async {
         final packageConfig = await Isolate.packageConfig;
         expect(packageConfig, isNotNull);
 
-        final okServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(okServer.close);
-        okServer.listen((request) async {
-          if (request.uri.path == '/computeMetadata/v1/project/project-id' &&
-              request.headers.value('Metadata-Flavor') == 'Google') {
-            request.response
-              ..statusCode = HttpStatus.ok
-              ..write('cloud-run-project-42');
-          } else {
-            request.response
-              ..statusCode = HttpStatus.notFound
-              ..write('not found');
-          }
-          await request.response.close();
-        });
+        Future<HttpServer> startMetadataServer(
+          String? projectIdResponse,
+        ) async {
+          final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+          addTearDown(server.close);
+          server.listen((request) async {
+            if (projectIdResponse != null &&
+                request.uri.path == '/computeMetadata/v1/project/project-id' &&
+                request.headers.value('Metadata-Flavor') == 'Google') {
+              request.response
+                ..statusCode = HttpStatus.ok
+                ..write(projectIdResponse);
+            } else {
+              request.response
+                ..statusCode = HttpStatus.notFound
+                ..write('not found');
+            }
+            await request.response.close();
+          });
+          return server;
+        }
 
-        final errServer = await HttpServer.bind(
-          InternetAddress.loopbackIPv4,
-          0,
-        );
-        addTearDown(errServer.close);
-        errServer.listen((request) async {
-          request.response
-            ..statusCode = HttpStatus.notFound
-            ..write('not found');
-          await request.response.close();
-        });
+        final okServer = await startMetadataServer('cloud-run-project-42');
+        final badProjectServer = await startMetadataServer('invalid/project');
+        final errServer = await startMetadataServer(null);
 
         final scriptDir = await Directory.systemTemp.createTemp('pubsub_proj_');
         addTearDown(() => scriptDir.delete(recursive: true));
         final scriptFile = File('${scriptDir.path}/check_pubsub.dart');
+        final dillFile = File('${scriptDir.path}/check_pubsub.dill');
+
         await scriptFile.writeAsString('''
 import 'package:google_cloud_pubsub/google_cloud_pubsub.dart';
 
+class _FakeAuth extends BaseAuthenticator {
+  @override
+  Future<void> obtainAccessCredentials(String uri) async {}
+}
+
+Future<void> _expectThrows<E extends Object>(
+  Future<PubSub> Function() action,
+) async {
+  try {
+    final client = await action();
+    await client.close();
+  } on E {
+    return;
+  }
+  throw StateError('Expected \$E');
+}
+
 Future<void> main(List<String> args) async {
-  final mode = args.single;
-  if (mode == 'error') {
-    try {
-      final pubSub = await PubSub.create();
-      await pubSub.close();
-      throw StateError('Expected MetadataServerException');
-    } on MetadataServerException {
-      print('caught MetadataServerException');
-    }
-  } else {
-    final pubSub = await PubSub.create();
-    try {
-      print(pubSub.topic('notes').name);
-    } finally {
-      await pubSub.close();
-    }
+  switch (args.single) {
+    case 'emulator-default':
+      // Emulator falls back to test-project and skips computeProjectId and ADC.
+      final emu = await PubSub.create();
+      try {
+        if (emu.projectId != 'test-project') {
+          throw StateError('Unexpected projectId: \${emu.projectId}');
+        }
+      } finally {
+        await emu.close();
+      }
+      // Explicit apiEndpoint overrides PUBSUB_EMULATOR_HOST.
+      await _expectThrows<MetadataServerException>(
+        () => PubSub.create(apiEndpoint: 'us-east1-pubsub.googleapis.com'),
+      );
+      print('ok:emulator-default');
+
+    case 'emulator-env':
+      final emu = await PubSub.create();
+      try {
+        print(emu.projectId);
+      } finally {
+        await emu.close();
+      }
+
+    case 'emulator-bad-project':
+      await _expectThrows<FormatException>(PubSub.create);
+      print('ok:emulator-bad-project');
+
+    case 'env-project':
+      final client = await PubSub.create();
+      try {
+        print(client.projectId);
+      } finally {
+        await client.close();
+      }
+
+    case 'metadata-ok':
+      final client = await PubSub.create();
+      try {
+        print(client.topic('notes').name);
+      } finally {
+        await client.close();
+      }
+
+    case 'metadata-bad-project':
+      await _expectThrows<FormatException>(PubSub.create);
+      print('ok:metadata-bad-project');
+
+    case 'errors-and-explicit-auth':
+      await _expectThrows<MetadataServerException>(PubSub.create);
+      await _expectThrows<Exception>(
+        () => PubSub.create(projectId: 'explicit-project'),
+      );
+      final withAuth = await PubSub.create(
+        projectId: 'explicit-project',
+        authenticator: _FakeAuth(),
+      );
+      await withAuth.close();
+      print('ok:errors-and-explicit-auth');
+
+    default:
+      throw StateError('Unknown mode: \${args.single}');
   }
 }
 ''');
 
-        Future<ProcessResult> runCheck(int port, String mode) => Process.run(
-          Platform.resolvedExecutable,
-          ['--packages=${packageConfig!.toFilePath()}', scriptFile.path, mode],
-          environment: {
-            if (Platform.isWindows)
-              for (final key in ['SystemRoot', 'SystemDrive', 'TEMP', 'TMP'])
-                key: ?Platform.environment[key],
-            'GCE_METADATA_HOST': '127.0.0.1:$port',
-            'PATH': '',
-            'HOME': scriptDir.path,
-            'APPDATA': scriptDir.path,
-          },
-          includeParentEnvironment: false,
+        final compileResult = await Process.run(Platform.resolvedExecutable, [
+          'compile',
+          'kernel',
+          '--packages=${packageConfig!.toFilePath()}',
+          scriptFile.path,
+          '-o',
+          dillFile.path,
+        ]);
+        expect(
+          compileResult.exitCode,
+          0,
+          reason: '${compileResult.stdout}\n${compileResult.stderr}',
         );
 
-        final results = await Future.wait([
-          runCheck(okServer.port, 'ok'),
-          runCheck(errServer.port, 'error'),
+        Future<String> runCase(
+          String mode, {
+          Map<String, String> extraEnv = const {},
+        }) async {
+          final result = await Process.run(
+            Platform.resolvedExecutable,
+            [dillFile.path, mode],
+            environment: {
+              if (Platform.isWindows)
+                for (final key in ['SystemRoot', 'SystemDrive', 'TEMP', 'TMP'])
+                  key: ?Platform.environment[key],
+              'PATH': '',
+              'HOME': scriptDir.path,
+              'APPDATA': scriptDir.path,
+              ...extraEnv,
+            },
+            includeParentEnvironment: false,
+          );
+          expect(
+            result.exitCode,
+            0,
+            reason: 'mode=$mode:\n${result.stdout}\n${result.stderr}',
+          );
+          return LineSplitter.split('${result.stdout}').last;
+        }
+
+        final missingCredsPath = '${scriptDir.path}/missing_creds.json';
+        final outputs = await Future.wait([
+          runCase(
+            'emulator-default',
+            extraEnv: {
+              'PUBSUB_EMULATOR_HOST': '127.0.0.1:8085',
+              'GCE_METADATA_HOST': '127.0.0.1:${errServer.port}',
+              'GOOGLE_APPLICATION_CREDENTIALS': missingCredsPath,
+            },
+          ),
+          runCase(
+            'emulator-env',
+            extraEnv: {
+              'PUBSUB_EMULATOR_HOST': '127.0.0.1:8085',
+              'GOOGLE_CLOUD_PROJECT': 'custom-emu-project',
+            },
+          ),
+          runCase(
+            'emulator-bad-project',
+            extraEnv: {
+              'PUBSUB_EMULATOR_HOST': '127.0.0.1:8085',
+              'GOOGLE_CLOUD_PROJECT': 'bad/project',
+            },
+          ),
+          runCase(
+            'env-project',
+            extraEnv: {
+              'GOOGLE_CLOUD_PROJECT': 'env-project',
+              'GCE_METADATA_HOST': '127.0.0.1:${errServer.port}',
+            },
+          ),
+          runCase(
+            'metadata-ok',
+            extraEnv: {'GCE_METADATA_HOST': '127.0.0.1:${okServer.port}'},
+          ),
+          runCase(
+            'metadata-bad-project',
+            extraEnv: {
+              'GCE_METADATA_HOST': '127.0.0.1:${badProjectServer.port}',
+            },
+          ),
+          runCase(
+            'errors-and-explicit-auth',
+            extraEnv: {
+              'GCE_METADATA_HOST': '127.0.0.1:${errServer.port}',
+              'GOOGLE_APPLICATION_CREDENTIALS': missingCredsPath,
+            },
+          ),
         ]);
 
-        expect(results[0].exitCode, 0, reason: '${results[0].stderr}');
-        expect(
-          LineSplitter.split('${results[0].stdout}').last,
+        expect(outputs, [
+          'ok:emulator-default',
+          'custom-emu-project',
+          'ok:emulator-bad-project',
+          'env-project',
           'projects/cloud-run-project-42/topics/notes',
-        );
-
-        expect(results[1].exitCode, 0, reason: '${results[1].stderr}');
-        expect(
-          LineSplitter.split('${results[1].stdout}').last,
-          'caught MetadataServerException',
-        );
+          'ok:metadata-bad-project',
+          'ok:errors-and-explicit-auth',
+        ]);
       },
     );
 
