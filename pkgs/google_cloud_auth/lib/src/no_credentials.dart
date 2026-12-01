@@ -24,6 +24,8 @@
 /// [OAuth2Credentials.accessToken]).
 library;
 
+import 'package:http/http.dart' as http;
+
 import 'credentials.dart';
 
 /// Credentials that do not provide any authentication metadata.
@@ -37,9 +39,10 @@ final class NoCredentials extends Credentials {
   /// Empty request metadata, since unauthenticated requests send no
   /// credential headers.
   ///
-  /// [uri] and [forceRefresh] have no effect.
+  /// [client], [uri], and [forceRefresh] have no effect.
   @override
   Future<Map<String, List<String>>> requestMetadata({
+    http.Client? client,
     Uri? uri,
     bool forceRefresh = false,
   }) => Future.value(const {});
