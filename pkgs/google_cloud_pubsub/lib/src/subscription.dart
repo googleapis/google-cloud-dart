@@ -154,71 +154,65 @@ final class Subscription {
       requestDescription: 'Acknowledge or ModifyAckDeadline request',
     );
     final settings = ackSettings.batching;
+    final resolvedName = _resolvedName;
 
-    if (_resolvedName case final resolvedName?) {
-      _ackBatcher = Batcher<_AckRequest>(
-        settings: settings,
-        baseSize: acknowledgeRequestBaseSize(resolvedName),
-        itemSize: (request) => acknowledgeRequestItemSize(request.ackId),
-        onBatch: _onAckBatch,
-      );
-      _modifyAckBatcher = Batcher<_ModifyAckDeadlineRequest>(
-        settings: settings,
-        baseSize: modifyAckDeadlineRequestBaseSize(resolvedName),
-        itemSize: (request) => modifyAckDeadlineRequestItemSize(
-          request.ackId,
-          request.ackDeadlineSeconds,
-        ),
-        onBatch: _onModifyAckDeadlineBatch,
-      );
-    } else {
-      _ackBatcher = Batcher<_AckRequest>(
-        settings: settings,
-        baseSize: null,
-        resolveBaseSize: () async => acknowledgeRequestBaseSize(await name()),
-        onInitError: (batch, error, stackTrace) {
-          final effectiveError = pubsub.isClosed
-              ? StateError('Cannot acknowledge using a closed PubSub client.')
-              : error;
-          for (final request in batch) {
-            if (request.completer != null && !request.completer!.isCompleted) {
-              request.completer!.completeError(effectiveError, stackTrace);
-            }
-          }
-          if (effectiveError is! Exception) {
-            Error.throwWithStackTrace(effectiveError, stackTrace);
-          }
-        },
-        itemSize: (request) => acknowledgeRequestItemSize(request.ackId),
-        onBatch: _onAckBatch,
-      );
-      _modifyAckBatcher = Batcher<_ModifyAckDeadlineRequest>(
-        settings: settings,
-        baseSize: null,
-        resolveBaseSize: () async =>
-            modifyAckDeadlineRequestBaseSize(await name()),
-        onInitError: (batch, error, stackTrace) {
-          final effectiveError = pubsub.isClosed
-              ? StateError(
-                  'Cannot modify ack deadline using a closed PubSub client.',
-                )
-              : error;
-          for (final request in batch) {
-            if (request.completer != null && !request.completer!.isCompleted) {
-              request.completer!.completeError(effectiveError, stackTrace);
-            }
-          }
-          if (effectiveError is! Exception) {
-            Error.throwWithStackTrace(effectiveError, stackTrace);
-          }
-        },
-        itemSize: (request) => modifyAckDeadlineRequestItemSize(
-          request.ackId,
-          request.ackDeadlineSeconds,
-        ),
-        onBatch: _onModifyAckDeadlineBatch,
-      );
+    void handleInitError<T>(
+      List<T> batch,
+      Completer<void>? Function(T) completerOf,
+      String closedMessage,
+      Object error,
+      StackTrace stackTrace,
+    ) {
+      final effectiveError = pubsub.isClosed
+          ? StateError(closedMessage)
+          : error;
+      for (final request in batch) {
+        final completer = completerOf(request);
+        if (completer != null && !completer.isCompleted) {
+          completer.completeError(effectiveError, stackTrace);
+        }
+      }
+      if (effectiveError is! Exception) {
+        Error.throwWithStackTrace(effectiveError, stackTrace);
+      }
     }
+
+    _ackBatcher = Batcher<_AckRequest>(
+      settings: settings,
+      baseSize: resolvedName == null
+          ? null
+          : acknowledgeRequestBaseSize(resolvedName),
+      resolveBaseSize: () async => acknowledgeRequestBaseSize(await name()),
+      onInitError: (batch, error, stackTrace) => handleInitError(
+        batch,
+        (request) => request.completer,
+        'Cannot acknowledge using a closed PubSub client.',
+        error,
+        stackTrace,
+      ),
+      itemSize: (request) => acknowledgeRequestItemSize(request.ackId),
+      onBatch: _onAckBatch,
+    );
+    _modifyAckBatcher = Batcher<_ModifyAckDeadlineRequest>(
+      settings: settings,
+      baseSize: resolvedName == null
+          ? null
+          : modifyAckDeadlineRequestBaseSize(resolvedName),
+      resolveBaseSize: () async =>
+          modifyAckDeadlineRequestBaseSize(await name()),
+      onInitError: (batch, error, stackTrace) => handleInitError(
+        batch,
+        (request) => request.completer,
+        'Cannot modify ack deadline using a closed PubSub client.',
+        error,
+        stackTrace,
+      ),
+      itemSize: (request) => modifyAckDeadlineRequestItemSize(
+        request.ackId,
+        request.ackDeadlineSeconds,
+      ),
+      onBatch: _onModifyAckDeadlineBatch,
+    );
   }
 
   FutureOr<String> _resolveName() {
@@ -241,6 +235,7 @@ final class Subscription {
   /// [PubSub.projectId].
   ///
   /// Throws a [MetadataServerException] if the project ID cannot be discovered.
+  /// Throws a [FormatException] if the discovered project ID is invalid.
   Future<String> name() async => await _resolveName();
 
   StreamController<grpc.StreamingPullRequest>? _getActiveStream() {
@@ -314,16 +309,6 @@ final class Subscription {
       byDeadline.putIfAbsent(entry.value, () => []).add(entry.key);
     }
 
-    String? subscriptionName;
-    Future<String> getSubscriptionName() async {
-      if (pubsub.isClosed) {
-        throw StateError(
-          'Cannot modify ack deadline using a closed PubSub client.',
-        );
-      }
-      return subscriptionName ??= await _resolveName();
-    }
-
     await Future.wait(
       byDeadline.entries.map((entry) async {
         final deadline = entry.key;
@@ -361,9 +346,9 @@ final class Subscription {
         // Fall back to unary RPC if no active streams or subscription is
         // closing.
         try {
-          final resolvedName = await getSubscriptionName();
+          final subscriptionName = await _resolveName();
           await ackSettings.retry.run(
-            () => pubsub.modifyAckDeadline(resolvedName, ackIds, deadline),
+            () => pubsub.modifyAckDeadline(subscriptionName, ackIds, deadline),
           );
           resolveGroup();
         } on Exception catch (e, stackTrace) {

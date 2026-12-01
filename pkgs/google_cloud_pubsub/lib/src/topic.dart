@@ -123,33 +123,27 @@ final class Topic {
       maxMessages: maxPublishRequestMessages,
       requestDescription: 'Publish request',
     );
-    if (_resolvedName case final resolvedName?) {
-      _batcher = Batcher<_PublishRequest>(
-        settings: publishSettings.batching,
-        // Every request carries the topic name, whatever else it contains.
-        baseSize: publishRequestBaseSize(resolvedName),
-        itemSize: (request) => publishRequestMessageSize(request.message),
-        onBatch: _onBatch,
-      );
-    } else {
-      _batcher = Batcher<_PublishRequest>(
-        settings: publishSettings.batching,
-        baseSize: null,
-        resolveBaseSize: () async => publishRequestBaseSize(await name()),
-        onInitError: (batch, error, stackTrace) {
-          final effectiveError = pubsub.isClosed
-              ? StateError('Cannot publish using a closed PubSub client.')
-              : error;
-          for (final item in batch) {
-            if (!item.completer.isCompleted) {
-              item.completer.completeError(effectiveError, stackTrace);
-            }
+    final resolvedName = _resolvedName;
+    _batcher = Batcher<_PublishRequest>(
+      settings: publishSettings.batching,
+      // Every request carries the topic name, whatever else it contains.
+      baseSize: resolvedName == null
+          ? null
+          : publishRequestBaseSize(resolvedName),
+      resolveBaseSize: () async => publishRequestBaseSize(await name()),
+      onInitError: (batch, error, stackTrace) {
+        final effectiveError = pubsub.isClosed
+            ? StateError('Cannot publish using a closed PubSub client.')
+            : error;
+        for (final item in batch) {
+          if (!item.completer.isCompleted) {
+            item.completer.completeError(effectiveError, stackTrace);
           }
-        },
-        itemSize: (request) => publishRequestMessageSize(request.message),
-        onBatch: _onBatch,
-      );
-    }
+        }
+      },
+      itemSize: (request) => publishRequestMessageSize(request.message),
+      onBatch: _onBatch,
+    );
   }
 
   FutureOr<String> _resolveName() {
@@ -171,6 +165,7 @@ final class Topic {
   /// asynchronously on first call; see [PubSub.projectId].
   ///
   /// Throws a [MetadataServerException] if the project ID cannot be discovered.
+  /// Throws a [FormatException] if the discovered project ID is invalid.
   Future<String> name() async => await _resolveName();
 
   Future<void> _onBatch(List<_PublishRequest> batch) async {

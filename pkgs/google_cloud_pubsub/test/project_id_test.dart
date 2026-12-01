@@ -21,7 +21,6 @@ import 'dart:io';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:google_cloud/google_cloud.dart' show MetadataServerException;
 import 'package:google_cloud_pubsub/google_cloud_pubsub.dart';
 import 'package:google_cloud_pubsub/src/generated/google/pubsub/v1/pubsub.pb.dart'
     as generated;
@@ -100,17 +99,8 @@ class _RecordingSubscriberFake extends FakeSubscriberClient {
   }
 }
 
-Exception _fakeMetadataException() {
-  try {
-    // Construct a real MetadataServerException by failing against an invalid
-    // port, or use a helper if needed; here we use a custom Exception when
-    // testing generic defaultProjectId failures and also verify
-    // MetadataServerException type contract.
-    throw const FormatException('project discovery failed');
-  } on Exception catch (e) {
-    return e;
-  }
-}
+Exception _discoveryFailure() =>
+    const FormatException('project discovery failed');
 
 void main() {
   group('projectId discovery and resource naming', () {
@@ -326,7 +316,7 @@ void main() {
           defaultProjectId: () async {
             attempts++;
             if (attempts <= 3) {
-              throw _fakeMetadataException();
+              throw _discoveryFailure();
             }
             return 'recovered-project';
           },
@@ -418,7 +408,7 @@ void main() {
         subscription.close(),
         throwsStateError,
       );
-      projectCompleter.completeError(_fakeMetadataException());
+      projectCompleter.completeError(_discoveryFailure());
 
       await topic.close();
       await publishExpectation;
@@ -429,18 +419,42 @@ void main() {
     });
 
     test(
-      'discovered projectId with invalid format throws FormatException',
+      'discovered projectId with invalid format throws FormatException for all '
+      'concurrent callers and resets cache',
       () async {
+        var callCount = 0;
+        var projectCompleter = Completer<String>();
         final client = PubSub.testing(
-          defaultProjectId: () async => 'invalid/project',
+          defaultProjectId: () {
+            callCount++;
+            if (callCount == 2) {
+              throw StateError('synchronous failure');
+            }
+            return projectCompleter.future;
+          },
           channel: FakeClientChannel(),
           publisherClient: fakePublisher,
           subscriberClient: fakeSubscriber,
         );
         addTearDown(client.close);
 
-        await expectLater(client.projectId(), throwsFormatException);
-        await expectLater(client.topic('orders').name(), throwsFormatException);
+        final topic = client.topic('orders');
+        final subscription = client.subscription('orders-sub');
+
+        // Start three concurrent callers before discovery completes so both the
+        // initial caller and followers awaiting the shared future are tested.
+        final f1 = expectLater(client.projectId(), throwsFormatException);
+        final f2 = expectLater(topic.name(), throwsFormatException);
+        final f3 = expectLater(subscription.name(), throwsFormatException);
+        projectCompleter.complete('invalid/project');
+        await Future.wait([f1, f2, f3]);
+
+        // Synchronous throw from defaultProjectId also clears `_projectId`.
+        await expectLater(client.projectId(), throwsStateError);
+
+        // Next attempt with a valid project ID succeeds.
+        projectCompleter = Completer<String>()..complete('valid-project');
+        expect(await topic.name(), 'projects/valid-project/topics/orders');
       },
     );
 
@@ -579,8 +593,6 @@ Future<void> main(List<String> args) async {
         LineSplitter.split('${errResult.stdout}').last,
         'caught MetadataServerException',
       );
-      // Reference MetadataServerException in parent isolate as well.
-      expect(MetadataServerException, isNotNull);
     });
 
     test(

@@ -164,19 +164,19 @@ final class PubSub {
   @internal
   FutureOr<String> resolveProjectId() {
     if (_projectId case final existing?) return existing;
-    return _loadDefaultProjectId();
+    late final Future<String> future;
+    future = _loadDefaultProjectId(() => identical(_projectId, future));
+    return _projectId = future;
   }
 
-  Future<String> _loadDefaultProjectId() async {
-    final future = _resolveDefaultProjectId();
-    _projectId = future;
+  Future<String> _loadDefaultProjectId(bool Function() isCurrent) async {
     try {
-      final resolved = await future;
+      final resolved = await Future.sync(_resolveDefaultProjectId);
       _validateDiscoveredProjectId(resolved);
       _projectId = resolved;
       return resolved;
     } catch (_) {
-      if (identical(_projectId, future)) {
+      if (isCurrent()) {
         _projectId = null;
       }
       rethrow;
@@ -192,6 +192,8 @@ final class PubSub {
   /// Throws a [MetadataServerException] if no project ID was provided and one
   /// cannot be discovered from the environment, credentials, `gcloud`
   /// configuration, or the GCE/Cloud Run metadata server.
+  /// Throws a [FormatException] if the discovered project ID is empty or
+  /// contains `'/'`.
   Future<String> projectId() async => await resolveProjectId();
 
   /// Turns the protobuf-generated [grpc.ReceivedMessage] into a
@@ -227,9 +229,12 @@ final class PubSub {
   ///    configuration, and the GCE/Cloud Run metadata server via
   ///    [computeProjectId].
   ///
-  /// It is an error if an explicit [projectId] is empty or contains `'/'`. If
-  /// [projectId] is omitted and cannot be discovered when needed, operations on
-  /// unqualified topics or subscriptions throw a [MetadataServerException].
+  /// It is an error if an explicit [projectId] is empty or contains `'/'`.
+  /// Throws a [FormatException] if `PUBSUB_EMULATOR_HOST` is set and
+  /// `GOOGLE_CLOUD_PROJECT` contains `'/'`. If [projectId] is omitted and
+  /// cannot be discovered when needed, operations on unqualified topics or
+  /// subscriptions throw a [MetadataServerException] (or a [FormatException]
+  /// if the discovered project ID is empty or contains `'/'`).
   ///
   /// For authentication, an explicit [authenticator] can be supplied to obtain
   /// and refresh access credentials for authenticating gRPC requests.
