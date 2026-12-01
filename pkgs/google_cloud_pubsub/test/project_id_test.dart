@@ -506,40 +506,54 @@ void main() {
       await subscription.close();
     });
 
-    test('PubSub() discovers projectId from GCE/Cloud Run metadata server and '
-        'throws MetadataServerException when unavailable', () async {
-      final packageConfig = await Isolate.packageConfig;
-      expect(packageConfig, isNotNull);
+    test(
+      'PubSub() discovers projectId from GCE/Cloud Run metadata server and '
+      'throws MetadataServerException when unavailable',
+      timeout: const Timeout.factor(2),
+      () async {
+        final packageConfig = await Isolate.packageConfig;
+        expect(packageConfig, isNotNull);
 
-      final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-      addTearDown(server.close);
-      var serve200 = true;
-      server.listen((request) async {
-        if (serve200 &&
-            request.uri.path == '/computeMetadata/v1/project/project-id' &&
-            request.headers.value('Metadata-Flavor') == 'Google') {
-          request.response
-            ..statusCode = HttpStatus.ok
-            ..write('cloud-run-project-42');
-        } else {
+        final okServer = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(okServer.close);
+        okServer.listen((request) async {
+          if (request.uri.path == '/computeMetadata/v1/project/project-id' &&
+              request.headers.value('Metadata-Flavor') == 'Google') {
+            request.response
+              ..statusCode = HttpStatus.ok
+              ..write('cloud-run-project-42');
+          } else {
+            request.response
+              ..statusCode = HttpStatus.notFound
+              ..write('not found');
+          }
+          await request.response.close();
+        });
+
+        final errServer = await HttpServer.bind(
+          InternetAddress.loopbackIPv4,
+          0,
+        );
+        addTearDown(errServer.close);
+        errServer.listen((request) async {
           request.response
             ..statusCode = HttpStatus.notFound
             ..write('not found');
-        }
-        await request.response.close();
-      });
+          await request.response.close();
+        });
 
-      final scriptDir = await Directory.systemTemp.createTemp('pubsub_proj_');
-      addTearDown(() => scriptDir.delete(recursive: true));
-      final scriptFile = File('${scriptDir.path}/check_pubsub.dart');
-      await scriptFile.writeAsString('''
+        final scriptDir = await Directory.systemTemp.createTemp('pubsub_proj_');
+        addTearDown(() => scriptDir.delete(recursive: true));
+        final scriptFile = File('${scriptDir.path}/check_pubsub.dart');
+        await scriptFile.writeAsString('''
 import 'package:google_cloud/google_cloud.dart';
 import 'package:google_cloud_pubsub/google_cloud_pubsub.dart';
 
 Future<void> main(List<String> args) async {
+  final mode = args.single;
   final pubSub = PubSub();
   try {
-    if (args.contains('--expect-metadata-error')) {
+    if (mode == 'error') {
       try {
         await pubSub.topic('notes').name();
         throw StateError('Expected MetadataServerException');
@@ -555,45 +569,36 @@ Future<void> main(List<String> args) async {
 }
 ''');
 
-      final okResult = await Process.run(
-        Platform.resolvedExecutable,
-        ['--packages=${packageConfig!.toFilePath()}', scriptFile.path],
-        environment: {
-          'GCE_METADATA_HOST': '127.0.0.1:${server.port}',
-          'PATH': '',
-          'HOME': scriptDir.path,
-          'APPDATA': scriptDir.path,
-        },
-        includeParentEnvironment: false,
-      );
-      expect(okResult.exitCode, 0, reason: '${okResult.stderr}');
-      expect(
-        LineSplitter.split('${okResult.stdout}').last,
-        'projects/cloud-run-project-42/topics/notes',
-      );
+        Future<ProcessResult> runCheck(int port, String mode) => Process.run(
+          Platform.resolvedExecutable,
+          ['--packages=${packageConfig!.toFilePath()}', scriptFile.path, mode],
+          environment: {
+            'GCE_METADATA_HOST': '127.0.0.1:$port',
+            'PATH': '',
+            'HOME': scriptDir.path,
+            'APPDATA': scriptDir.path,
+          },
+          includeParentEnvironment: false,
+        );
 
-      serve200 = false;
-      final errResult = await Process.run(
-        Platform.resolvedExecutable,
-        [
-          '--packages=${packageConfig.toFilePath()}',
-          scriptFile.path,
-          '--expect-metadata-error',
-        ],
-        environment: {
-          'GCE_METADATA_HOST': '127.0.0.1:${server.port}',
-          'PATH': '',
-          'HOME': scriptDir.path,
-          'APPDATA': scriptDir.path,
-        },
-        includeParentEnvironment: false,
-      );
-      expect(errResult.exitCode, 0, reason: '${errResult.stderr}');
-      expect(
-        LineSplitter.split('${errResult.stdout}').last,
-        'caught MetadataServerException',
-      );
-    });
+        final results = await Future.wait([
+          runCheck(okServer.port, 'ok'),
+          runCheck(errServer.port, 'error'),
+        ]);
+
+        expect(results[0].exitCode, 0, reason: '${results[0].stderr}');
+        expect(
+          LineSplitter.split('${results[0].stdout}').last,
+          'projects/cloud-run-project-42/topics/notes',
+        );
+
+        expect(results[1].exitCode, 0, reason: '${results[1].stderr}');
+        expect(
+          LineSplitter.split('${results[1].stdout}').last,
+          'caught MetadataServerException',
+        );
+      },
+    );
 
     test(
       'PubSub() works with no arguments against emulator',
