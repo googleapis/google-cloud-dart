@@ -101,7 +101,7 @@ void main() async {
         test('registered callback', () async {
           final service = FakeEcho(
             expand: (request, {retry}) async* {
-              expect(request, 'Test');
+              expect(request.content, 'Test');
               expect(retry, isNull);
               yield EchoResponse(content: request.content);
             },
