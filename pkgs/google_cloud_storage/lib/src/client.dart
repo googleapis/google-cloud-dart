@@ -166,7 +166,7 @@ final class Storage {
   /// You can also change the API endpoint by passing [apiEndpoint]. For
   /// example, `'localhost:9199'`. If the endpoint does not require credentials
   /// or TLS (e.g. the emulator) then set [useAuthWithCustomEndpoint] to
-  /// `false`. It is an error to set [useAuthWithCustomEndpoint] if
+  /// `false`. It not meaningful to set [useAuthWithCustomEndpoint] if
   /// [apiEndpoint] is not set. If the `STORAGE_EMULATOR_HOST` environment
   /// variable and [apiEndpoint] are both set, [apiEndpoint] has priority.
   ///
@@ -190,7 +190,7 @@ final class Storage {
     final emulatorHost = storageEmulatorHost;
     
     return Storage._(
-      _calculateProjectId(projectId, emulatorHost),
+      _calculateProjectId(projectId, apiEndpoint, emulatorHost),
       _calculateBaseUrl(apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
       _calculateClient(
         client,
