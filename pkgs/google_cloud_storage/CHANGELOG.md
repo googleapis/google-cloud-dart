@@ -31,8 +31,8 @@
 * Send `gcloud-dart/<version>` in the default `User-Agent` header on Dart VM
   requests for API usage attribution.
 * Fix `Storage` ignoring `useAuthWithCustomEndpoint` when creating the default
-  HTTP client and project ID, and ensure explicit `apiEndpoint` takes priority
-  over `STORAGE_EMULATOR_HOST`.
+  HTTP client, and ensure explicit `apiEndpoint` takes priority over
+  `STORAGE_EMULATOR_HOST`.
 
 ## 0.6.4
 

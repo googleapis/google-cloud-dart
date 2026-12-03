@@ -65,23 +65,16 @@ FutureOr<http.Client> calculateClient(
 FutureOr<String> calculateProjectId(
   String? projectId,
   String? apiEndpoint,
-  bool useAuthWithCustomEndpoint,
   String? emulatorHost, {
   FutureOr<String> Function() defaultProject = defaultProjectId,
-}) => switch ((
-  projectId,
-  apiEndpoint,
-  useAuthWithCustomEndpoint,
-  emulatorHost,
-)) {
-  (final String projectId, _, _, _) => projectId,
-  // The project id is not meaningful when using an unauthenticated custom
-  // endpoint or the emulator. This matches the Python client:
+}) => switch ((projectId, apiEndpoint, emulatorHost)) {
+  (final String projectId, _, _) => projectId,
+  (_, _?, _) => defaultProject(),
+  // The project id is not meaningful when using the emulator.
+  // This is the default project ID used by the Python client:
   // https://github.com/googleapis/python-storage/blob/4d98e32c82811b4925367d2fee134cb0b2c0dae7/google/cloud/storage/client.py#L152
-  (null, _?, false, _) => Storage.noProject,
-  (null, _?, true, _) => defaultProject(),
-  (null, null, _, _?) => Storage.noProject,
-  (null, null, _, null) => defaultProject(),
+  (null, _, _?) => Storage.noProject,
+  (null, null, null) => defaultProject(),
 };
 
 @internal
@@ -206,12 +199,7 @@ final class Storage {
     final emulatorHost = storageEmulatorHost;
 
     return Storage._(
-      calculateProjectId(
-        projectId,
-        apiEndpoint,
-        useAuthWithCustomEndpoint,
-        emulatorHost,
-      ),
+      calculateProjectId(projectId, apiEndpoint, emulatorHost),
       calculateBaseUrl(apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
       calculateClient(
         client,

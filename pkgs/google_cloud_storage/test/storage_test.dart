@@ -139,31 +139,29 @@ void main() async {
       );
     });
 
-    test('custom apiEndpoint with useAuthWithCustomEndpoint: false uses http '
-        'and noProject by default', () async {
-      late Uri actualUrl;
-      final mockClient = MockClient((request) async {
-        actualUrl = request.url;
-        return http.Response('{"name": "b"}', 200);
-      });
+    test(
+      'custom apiEndpoint with useAuthWithCustomEndpoint: false uses http',
+      () async {
+        late Uri actualUrl;
+        final mockClient = MockClient((request) async {
+          actualUrl = request.url;
+          return http.Response('{"name": "b"}', 200);
+        });
 
-      storage = Storage(
-        apiEndpoint: '127.0.0.1:9199',
-        useAuthWithCustomEndpoint: false,
-        client: mockClient,
-      );
-      addTearDown(storage.close);
+        storage = Storage(
+          apiEndpoint: '127.0.0.1:9199',
+          useAuthWithCustomEndpoint: false,
+          projectId: 'my-project',
+          client: mockClient,
+        );
+        addTearDown(storage.close);
 
-      await storage.bucketMetadata('b');
-      expect(actualUrl.scheme, 'http');
-      expect(actualUrl.host, '127.0.0.1');
-      expect(actualUrl.port, 9199);
-
-      await expectLater(
-        storage.createBucket(BucketMetadata(name: 'dummy-bucket')),
-        throwsStateError,
-      );
-    });
+        await storage.bucketMetadata('b');
+        expect(actualUrl.scheme, 'http');
+        expect(actualUrl.host, '127.0.0.1');
+        expect(actualUrl.port, 9199);
+      },
+    );
 
     test(
       'custom apiEndpoint with useAuthWithCustomEndpoint: true uses https',
@@ -259,7 +257,7 @@ void main() async {
         emulatorHost: null,
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
-        expectedProject: Storage.noProject,
+        expectedProject: 'default-project',
       ),
       (
         description: 'custom apiEndpoint without auth overrides emulator',
@@ -268,7 +266,7 @@ void main() async {
         emulatorHost: 'localhost:4443',
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
-        expectedProject: Storage.noProject,
+        expectedProject: 'default-project',
       ),
       (
         description: 'custom apiEndpoint with auth (no emulator)',
@@ -315,7 +313,6 @@ void main() async {
               final resolvedProject = await calculateProjectId(
                 projectId,
                 c.apiEndpoint,
-                c.useAuthWithCustomEndpoint,
                 c.emulatorHost,
                 defaultProject: () => 'default-project',
               );
