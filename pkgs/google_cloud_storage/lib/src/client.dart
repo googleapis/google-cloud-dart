@@ -178,7 +178,7 @@ final class Storage {
   /// `false`. It is not meaningful to set [useAuthWithCustomEndpoint] if
   /// [apiEndpoint] is not set. If the `STORAGE_EMULATOR_HOST` environment
   /// variable and [apiEndpoint] are both set, [apiEndpoint] has priority.
-  /// 
+  ///
   /// > [!CAUTION]
   /// > A [client] that you pass is always used, so any credentials that it
   /// > adds are sent unencrypted when the URL is `http://`. That happens when

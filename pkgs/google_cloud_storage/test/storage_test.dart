@@ -12,6 +12,9 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'dart:io';
+
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_storage/google_cloud_storage.dart';
 import 'package:google_cloud_storage/src/client.dart';
 import 'package:googleapis_auth/auth_io.dart' as auth;
@@ -138,13 +141,43 @@ void main() async {
         emitsInOrder([emitsError(isA<StateError>()), emitsDone]),
       );
     });
+
+    test(
+      'useAuthWithCustomEndpoint: false sends no Authorization header',
+      testOn: 'vm',
+      () async {
+        // Only record whether the header is present so that a failure can't
+        // print credentials.
+        bool? hasAuthorization;
+        final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(server.close);
+        server.listen((request) async {
+          hasAuthorization =
+              request.headers[HttpHeaders.authorizationHeader] != null;
+          await request.response.close();
+        });
+
+        storage = Storage(
+          projectId: 'test-project',
+          apiEndpoint: '127.0.0.1:${server.port}',
+          useAuthWithCustomEndpoint: false,
+        );
+        addTearDown(storage.close);
+
+        await storage.bucketMetadata('bucket', retry: noRetry);
+        expect(hasAuthorization, isFalse);
+      },
+    );
   });
 
   group('correct url/client/project', () {
-    // A table-driven test that verifies that the storage factory correctly
-    // initializes `_projectId`, `_baseUrl`, and `_httpClient` based on
-    // permutations of input arguments to that factory, plus the value of the
-    // `STORAGE_EMULATOR_HOST` environment variable.
+    // A table-driven test that verifies that `calculateBaseUrl`,
+    // `calculateClient`, and `calculateProjectId` return the correct values
+    // for permutations of the arguments to the storage factory, plus the value
+    // of the `STORAGE_EMULATOR_HOST` environment variable.
+    //
+    // The storage factory uses these functions to initialize `_baseUrl`,
+    // `_httpClient`, and `_projectId`.
     final explicitClient = MockClient((_) async => http.Response('', 200));
     final defaultClient = MockClient((_) async => http.Response('', 200));
     final unauthClient = MockClient((_) async => http.Response('', 200));
