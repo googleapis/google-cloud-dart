@@ -199,7 +199,7 @@ void main() async {
       (
         description: 'default (no endpoint, no emulator)',
         apiEndpoint: null,
-        useAuth: true,
+        useAuthWithCustomEndpoint: true,
         emulatorHost: null,
         expectedUrl: Uri.https('storage.googleapis.com'),
         expectedClient: defaultClient,
@@ -210,7 +210,7 @@ void main() async {
             'useAuthWithCustomEndpoint: false ignored without '
             'apiEndpoint',
         apiEndpoint: null,
-        useAuth: false,
+        useAuthWithCustomEndpoint: false,
         emulatorHost: null,
         expectedUrl: Uri.https('storage.googleapis.com'),
         expectedClient: defaultClient,
@@ -219,7 +219,7 @@ void main() async {
       (
         description: 'emulator host (bare host:port)',
         apiEndpoint: null,
-        useAuth: true,
+        useAuthWithCustomEndpoint: true,
         emulatorHost: '127.0.0.1:9199',
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
@@ -228,7 +228,7 @@ void main() async {
       (
         description: 'emulator host with useAuthWithCustomEndpoint: false',
         apiEndpoint: null,
-        useAuth: false,
+        useAuthWithCustomEndpoint: false,
         emulatorHost: '127.0.0.1:9199',
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
@@ -237,7 +237,7 @@ void main() async {
       (
         description: 'emulator host with http:// scheme',
         apiEndpoint: null,
-        useAuth: true,
+        useAuthWithCustomEndpoint: true,
         emulatorHost: 'http://127.0.0.1:9199',
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
@@ -246,7 +246,7 @@ void main() async {
       (
         description: 'emulator host with https:// scheme',
         apiEndpoint: null,
-        useAuth: true,
+        useAuthWithCustomEndpoint: true,
         emulatorHost: 'https://localhost:4443',
         expectedUrl: Uri.https('localhost:4443'),
         expectedClient: unauthClient,
@@ -255,7 +255,7 @@ void main() async {
       (
         description: 'custom apiEndpoint without auth (no emulator)',
         apiEndpoint: '127.0.0.1:9199',
-        useAuth: false,
+        useAuthWithCustomEndpoint: false,
         emulatorHost: null,
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
@@ -264,7 +264,7 @@ void main() async {
       (
         description: 'custom apiEndpoint without auth overrides emulator',
         apiEndpoint: '127.0.0.1:9199',
-        useAuth: false,
+        useAuthWithCustomEndpoint: false,
         emulatorHost: 'localhost:4443',
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
@@ -273,7 +273,7 @@ void main() async {
       (
         description: 'custom apiEndpoint with auth (no emulator)',
         apiEndpoint: 'storage.us-central1.rep.googleapis.com',
-        useAuth: true,
+        useAuthWithCustomEndpoint: true,
         emulatorHost: null,
         expectedUrl: Uri.https('storage.us-central1.rep.googleapis.com'),
         expectedClient: defaultClient,
@@ -282,7 +282,7 @@ void main() async {
       (
         description: 'custom apiEndpoint with auth overrides emulator',
         apiEndpoint: 'storage.us-central1.rep.googleapis.com',
-        useAuth: true,
+        useAuthWithCustomEndpoint: true,
         emulatorHost: '127.0.0.1:9199',
         expectedUrl: Uri.https('storage.us-central1.rep.googleapis.com'),
         expectedClient: defaultClient,
@@ -291,56 +291,47 @@ void main() async {
     ];
 
     for (final c in cases) {
-      test(c.description, () async {
-        for (final client in [null, explicitClient]) {
-          for (final projectId in [
-            null,
-            'explicit-project',
-            Storage.noProject,
-          ]) {
-            final reason =
-                'client=${client == null ? 'null' : 'explicit'}, '
-                'projectId=$projectId';
-            final baseUrl = calculateBaseUrl(
-              c.apiEndpoint,
-              c.useAuth,
-              c.emulatorHost,
-            );
-            final resolvedClient = await calculateClient(
-              client,
-              c.apiEndpoint,
-              c.useAuth,
-              c.emulatorHost,
-              defaultClient: () => defaultClient,
-              unauthenticatedClient: () => unauthClient,
-            );
-            final resolvedProject = await calculateProjectId(
-              projectId,
-              c.apiEndpoint,
-              c.useAuth,
-              c.emulatorHost,
-              defaultProject: () => 'default-project',
-            );
+      for (final (clientLabel, client) in [
+        ('null', null),
+        ('explicit', explicitClient),
+      ]) {
+        for (final projectId in [null, 'explicit-project', Storage.noProject]) {
+          test(
+            '${c.description} (client: $clientLabel, projectId: $projectId)',
+            () async {
+              final baseUrl = calculateBaseUrl(
+                c.apiEndpoint,
+                c.useAuthWithCustomEndpoint,
+                c.emulatorHost,
+              );
+              final resolvedClient = await calculateClient(
+                client,
+                c.apiEndpoint,
+                c.useAuthWithCustomEndpoint,
+                c.emulatorHost,
+                defaultClient: () => defaultClient,
+                unauthenticatedClient: () => unauthClient,
+              );
+              final resolvedProject = await calculateProjectId(
+                projectId,
+                c.apiEndpoint,
+                c.useAuthWithCustomEndpoint,
+                c.emulatorHost,
+                defaultProject: () => 'default-project',
+              );
 
-            expect(baseUrl, c.expectedUrl, reason: reason);
-            expect(
-              resolvedClient,
-              same(client ?? c.expectedClient),
-              reason: reason,
-            );
-            expect(
-              resolvedProject,
-              projectId ?? c.expectedProject,
-              reason: reason,
-            );
+              expect(baseUrl, c.expectedUrl);
+              expect(resolvedClient, same(client ?? c.expectedClient));
+              expect(resolvedProject, projectId ?? c.expectedProject);
 
-            // Default credentials must never be paired with cleartext HTTP.
-            if (identical(resolvedClient, defaultClient)) {
-              expect(baseUrl.scheme, 'https', reason: reason);
-            }
-          }
+              // Default credentials must never be paired with cleartext HTTP.
+              if (identical(resolvedClient, defaultClient)) {
+                expect(baseUrl.scheme, 'https');
+              }
+            },
+          );
         }
-      });
+      }
     }
   });
 }
