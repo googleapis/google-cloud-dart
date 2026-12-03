@@ -29,7 +29,7 @@ import 'package:google_cloud_language_v2/language.dart';
 import 'package:google_cloud_language_v2/testing.dart';
 
 final fake = FakeLanguageService(
-  analyzeSentiment: (request) async {
+  analyzeSentiment: (request, {retry}) async {
     // Assert request contents here if needed.
     return AnalyzeSentimentResponse();
   },
@@ -43,14 +43,16 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_language_v2/language.dart';
 import 'package:google_cloud_language_v2/testing.dart';
 
 final class MyFakeLanguageService extends FakeLanguageService {
   @override
   Future<AnalyzeSentimentResponse> analyzeSentiment(
-    AnalyzeSentimentRequest request,
-  ) async {
+    AnalyzeSentimentRequest request, {
+    RetryRunner? retry,
+  }) async {
     // Assert request contents here if needed.
     return AnalyzeSentimentResponse();
   }
@@ -73,7 +75,7 @@ Future<void> functionUnderTest(LanguageService service) async {
 void main() {
   test('test', () async {
     final fake = FakeLanguageService(
-      analyzeSentiment: (request) async {
+      analyzeSentiment: (request, {retry}) async {
           // Assert request contents here.
           return AnalyzeSentimentResponse();
       },

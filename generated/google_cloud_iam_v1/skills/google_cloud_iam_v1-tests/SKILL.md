@@ -29,7 +29,7 @@ import 'package:google_cloud_iam_v1/iam.dart';
 import 'package:google_cloud_iam_v1/testing.dart';
 
 final fake = FakeIAMPolicy(
-  setIamPolicy: (request) async {
+  setIamPolicy: (request, {retry}) async {
     // Assert request contents here if needed.
     return Policy();
   },
@@ -43,14 +43,16 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_iam_v1/iam.dart';
 import 'package:google_cloud_iam_v1/testing.dart';
 
 final class MyFakeIAMPolicy extends FakeIAMPolicy {
   @override
   Future<Policy> setIamPolicy(
-    SetIamPolicyRequest request,
-  ) async {
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     // Assert request contents here if needed.
     return Policy();
   }
@@ -73,7 +75,7 @@ Future<void> functionUnderTest(IAMPolicy service) async {
 void main() {
   test('test', () async {
     final fake = FakeIAMPolicy(
-      setIamPolicy: (request) async {
+      setIamPolicy: (request, {retry}) async {
           // Assert request contents here.
           return Policy();
       },

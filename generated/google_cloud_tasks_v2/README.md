@@ -22,6 +22,8 @@ The Google Cloud client library for the Cloud Tasks API.
 
 The Google Cloud client library for the Cloud Tasks API.
 
+Manages the execution of large numbers of distributed requests.
+
 ## Agent Skills
 
 This package supports [Agent Skills](https://agentskills.io/home).
@@ -34,5 +36,3 @@ dart pub add google_cloud_tasks_v2
 dart pub get
 dart run skills@ get
 ```
-
-Manages the execution of large numbers of distributed requests.

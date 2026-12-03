@@ -33,6 +33,7 @@ import 'package:google_cloud_iam_v1/iam.dart';
 import 'package:google_cloud_location/location.dart';
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:http/http.dart' as http;
@@ -99,7 +100,13 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListQueuesResponse> listQueues(ListQueuesRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ListQueuesResponse> listQueues(
+    ListQueuesRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/queues',
       queryParameters: {
@@ -110,7 +117,7 @@ final class CloudTasks {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListQueuesResponse.fromJson(response);
   }
 
@@ -119,9 +126,12 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Queue> getQueue(GetQueueRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Queue> getQueue(GetQueueRequest request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Queue.fromJson(response);
   }
 
@@ -141,9 +151,19 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Queue> createQueue(CreateQueueRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Queue> createQueue(
+    CreateQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.parent}/queues');
-    final response = await _client.post(url, body: request.queue);
+    final response = await _client.post(
+      url,
+      body: request.queue,
+      retry: retry ?? noRetry,
+    );
     return Queue.fromJson(response);
   }
 
@@ -166,14 +186,24 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Queue> updateQueue(UpdateQueueRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Queue> updateQueue(
+    UpdateQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.queue!.name}',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.queue);
+    final response = await _client.patch(
+      url,
+      body: request.queue,
+      retry: retry ?? noRetry,
+    );
     return Queue.fromJson(response);
   }
 
@@ -194,9 +224,15 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteQueue(DeleteQueueRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteQueue(
+    DeleteQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Purges a queue by deleting all of its tasks.
@@ -209,9 +245,19 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Queue> purgeQueue(PurgeQueueRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Queue> purgeQueue(
+    PurgeQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:purge');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Queue.fromJson(response);
   }
 
@@ -227,9 +273,19 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Queue> pauseQueue(PauseQueueRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Queue> pauseQueue(
+    PauseQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:pause');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Queue.fromJson(response);
   }
 
@@ -251,9 +307,19 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Queue> resumeQueue(ResumeQueueRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Queue> resumeQueue(
+    ResumeQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:resume');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Queue.fromJson(response);
   }
 
@@ -270,9 +336,19 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Policy> getIamPolicy(GetIamPolicyRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Policy> getIamPolicy(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.resource}:getIamPolicy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Policy.fromJson(response);
   }
 
@@ -291,9 +367,19 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Policy> setIamPolicy(SetIamPolicyRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Policy> setIamPolicy(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.resource}:setIamPolicy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Policy.fromJson(response);
   }
 
@@ -309,13 +395,21 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<TestIamPermissionsResponse> testIamPermissions(
-    TestIamPermissionsRequest request,
-  ) async {
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.resource}:testIamPermissions',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return TestIamPermissionsResponse.fromJson(response);
   }
 
@@ -332,7 +426,13 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListTasksResponse> listTasks(ListTasksRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ListTasksResponse> listTasks(
+    ListTasksRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/tasks',
       queryParameters: {
@@ -344,7 +444,7 @@ final class CloudTasks {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListTasksResponse.fromJson(response);
   }
 
@@ -353,7 +453,10 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Task> getTask(GetTaskRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Task> getTask(GetTaskRequest request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}',
       queryParameters: {
@@ -361,7 +464,7 @@ final class CloudTasks {
           'responseView': $1.value,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Task.fromJson(response);
   }
 
@@ -374,9 +477,19 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Task> createTask(CreateTaskRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Task> createTask(
+    CreateTaskRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.parent}/tasks');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Task.fromJson(response);
   }
 
@@ -389,9 +502,15 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteTask(DeleteTaskRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteTask(
+    DeleteTaskRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Forces a task to run now.
@@ -424,9 +543,16 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Task> runTask(RunTaskRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Task> runTask(RunTaskRequest request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:run');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Task.fromJson(response);
   }
 
@@ -435,9 +561,13 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListLocationsResponse> listLocations(
-    ListLocationsRequest request,
-  ) async {
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/locations',
       queryParameters: {
@@ -448,7 +578,7 @@ final class CloudTasks {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListLocationsResponse.fromJson(response);
   }
 
@@ -457,9 +587,15 @@ final class CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Location> getLocation(GetLocationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Location> getLocation(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Location.fromJson(response);
   }
 
@@ -471,30 +607,72 @@ final class CloudTasks {
 
 /// Testing fake for [CloudTasks].
 base class FakeCloudTasks implements CloudTasks {
-  final Future<ListQueuesResponse> Function(ListQueuesRequest request)?
+  final Future<ListQueuesResponse> Function(
+    ListQueuesRequest request, {
+    RetryRunner? retry,
+  })?
   _listQueues;
-  final Future<Queue> Function(GetQueueRequest request)? _getQueue;
-  final Future<Queue> Function(CreateQueueRequest request)? _createQueue;
-  final Future<Queue> Function(UpdateQueueRequest request)? _updateQueue;
-  final Future<void> Function(DeleteQueueRequest request)? _deleteQueue;
-  final Future<Queue> Function(PurgeQueueRequest request)? _purgeQueue;
-  final Future<Queue> Function(PauseQueueRequest request)? _pauseQueue;
-  final Future<Queue> Function(ResumeQueueRequest request)? _resumeQueue;
-  final Future<Policy> Function(GetIamPolicyRequest request)? _getIamPolicy;
-  final Future<Policy> Function(SetIamPolicyRequest request)? _setIamPolicy;
+  final Future<Queue> Function(GetQueueRequest request, {RetryRunner? retry})?
+  _getQueue;
+  final Future<Queue> Function(
+    CreateQueueRequest request, {
+    RetryRunner? retry,
+  })?
+  _createQueue;
+  final Future<Queue> Function(
+    UpdateQueueRequest request, {
+    RetryRunner? retry,
+  })?
+  _updateQueue;
+  final Future<void> Function(DeleteQueueRequest request, {RetryRunner? retry})?
+  _deleteQueue;
+  final Future<Queue> Function(PurgeQueueRequest request, {RetryRunner? retry})?
+  _purgeQueue;
+  final Future<Queue> Function(PauseQueueRequest request, {RetryRunner? retry})?
+  _pauseQueue;
+  final Future<Queue> Function(
+    ResumeQueueRequest request, {
+    RetryRunner? retry,
+  })?
+  _resumeQueue;
+  final Future<Policy> Function(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  })?
+  _getIamPolicy;
+  final Future<Policy> Function(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  })?
+  _setIamPolicy;
   final Future<TestIamPermissionsResponse> Function(
-    TestIamPermissionsRequest request,
-  )?
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  })?
   _testIamPermissions;
-  final Future<ListTasksResponse> Function(ListTasksRequest request)?
+  final Future<ListTasksResponse> Function(
+    ListTasksRequest request, {
+    RetryRunner? retry,
+  })?
   _listTasks;
-  final Future<Task> Function(GetTaskRequest request)? _getTask;
-  final Future<Task> Function(CreateTaskRequest request)? _createTask;
-  final Future<void> Function(DeleteTaskRequest request)? _deleteTask;
-  final Future<Task> Function(RunTaskRequest request)? _runTask;
-  final Future<ListLocationsResponse> Function(ListLocationsRequest request)?
+  final Future<Task> Function(GetTaskRequest request, {RetryRunner? retry})?
+  _getTask;
+  final Future<Task> Function(CreateTaskRequest request, {RetryRunner? retry})?
+  _createTask;
+  final Future<void> Function(DeleteTaskRequest request, {RetryRunner? retry})?
+  _deleteTask;
+  final Future<Task> Function(RunTaskRequest request, {RetryRunner? retry})?
+  _runTask;
+  final Future<ListLocationsResponse> Function(
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  })?
   _listLocations;
-  final Future<Location> Function(GetLocationRequest request)? _getLocation;
+  final Future<Location> Function(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+  })?
+  _getLocation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -504,28 +682,54 @@ base class FakeCloudTasks implements CloudTasks {
   bool isClosed = false;
 
   FakeCloudTasks({
-    Future<ListQueuesResponse> Function(ListQueuesRequest request)? listQueues,
-    Future<Queue> Function(GetQueueRequest request)? getQueue,
-    Future<Queue> Function(CreateQueueRequest request)? createQueue,
-    Future<Queue> Function(UpdateQueueRequest request)? updateQueue,
-    Future<void> Function(DeleteQueueRequest request)? deleteQueue,
-    Future<Queue> Function(PurgeQueueRequest request)? purgeQueue,
-    Future<Queue> Function(PauseQueueRequest request)? pauseQueue,
-    Future<Queue> Function(ResumeQueueRequest request)? resumeQueue,
-    Future<Policy> Function(GetIamPolicyRequest request)? getIamPolicy,
-    Future<Policy> Function(SetIamPolicyRequest request)? setIamPolicy,
+    Future<ListQueuesResponse> Function(
+      ListQueuesRequest request, {
+      RetryRunner? retry,
+    })?
+    listQueues,
+    Future<Queue> Function(GetQueueRequest request, {RetryRunner? retry})?
+    getQueue,
+    Future<Queue> Function(CreateQueueRequest request, {RetryRunner? retry})?
+    createQueue,
+    Future<Queue> Function(UpdateQueueRequest request, {RetryRunner? retry})?
+    updateQueue,
+    Future<void> Function(DeleteQueueRequest request, {RetryRunner? retry})?
+    deleteQueue,
+    Future<Queue> Function(PurgeQueueRequest request, {RetryRunner? retry})?
+    purgeQueue,
+    Future<Queue> Function(PauseQueueRequest request, {RetryRunner? retry})?
+    pauseQueue,
+    Future<Queue> Function(ResumeQueueRequest request, {RetryRunner? retry})?
+    resumeQueue,
+    Future<Policy> Function(GetIamPolicyRequest request, {RetryRunner? retry})?
+    getIamPolicy,
+    Future<Policy> Function(SetIamPolicyRequest request, {RetryRunner? retry})?
+    setIamPolicy,
     Future<TestIamPermissionsResponse> Function(
-      TestIamPermissionsRequest request,
-    )?
+      TestIamPermissionsRequest request, {
+      RetryRunner? retry,
+    })?
     testIamPermissions,
-    Future<ListTasksResponse> Function(ListTasksRequest request)? listTasks,
-    Future<Task> Function(GetTaskRequest request)? getTask,
-    Future<Task> Function(CreateTaskRequest request)? createTask,
-    Future<void> Function(DeleteTaskRequest request)? deleteTask,
-    Future<Task> Function(RunTaskRequest request)? runTask,
-    Future<ListLocationsResponse> Function(ListLocationsRequest request)?
+    Future<ListTasksResponse> Function(
+      ListTasksRequest request, {
+      RetryRunner? retry,
+    })?
+    listTasks,
+    Future<Task> Function(GetTaskRequest request, {RetryRunner? retry})?
+    getTask,
+    Future<Task> Function(CreateTaskRequest request, {RetryRunner? retry})?
+    createTask,
+    Future<void> Function(DeleteTaskRequest request, {RetryRunner? retry})?
+    deleteTask,
+    Future<Task> Function(RunTaskRequest request, {RetryRunner? retry})?
+    runTask,
+    Future<ListLocationsResponse> Function(
+      ListLocationsRequest request, {
+      RetryRunner? retry,
+    })?
     listLocations,
-    Future<Location> Function(GetLocationRequest request)? getLocation,
+    Future<Location> Function(GetLocationRequest request, {RetryRunner? retry})?
+    getLocation,
   }) : _listQueues = listQueues,
        _getQueue = getQueue,
        _createQueue = createQueue,
@@ -552,12 +756,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ListQueuesResponse> listQueues(ListQueuesRequest request) async {
+  Future<ListQueuesResponse> listQueues(
+    ListQueuesRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listQueues case final listQueues?) {
-      return listQueues(request);
+      return listQueues(request, retry: retry);
     }
     throw UnsupportedError('listQueues');
   }
@@ -567,12 +777,15 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Queue> getQueue(GetQueueRequest request) async {
+  Future<Queue> getQueue(GetQueueRequest request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getQueue case final getQueue?) {
-      return getQueue(request);
+      return getQueue(request, retry: retry);
     }
     throw UnsupportedError('getQueue');
   }
@@ -593,12 +806,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Queue> createQueue(CreateQueueRequest request) async {
+  Future<Queue> createQueue(
+    CreateQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createQueue case final createQueue?) {
-      return createQueue(request);
+      return createQueue(request, retry: retry);
     }
     throw UnsupportedError('createQueue');
   }
@@ -622,12 +841,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Queue> updateQueue(UpdateQueueRequest request) async {
+  Future<Queue> updateQueue(
+    UpdateQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateQueue case final updateQueue?) {
-      return updateQueue(request);
+      return updateQueue(request, retry: retry);
     }
     throw UnsupportedError('updateQueue');
   }
@@ -649,12 +874,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteQueue(DeleteQueueRequest request) async {
+  Future<void> deleteQueue(
+    DeleteQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteQueue case final deleteQueue?) {
-      return deleteQueue(request);
+      return deleteQueue(request, retry: retry);
     }
     throw UnsupportedError('deleteQueue');
   }
@@ -669,12 +900,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Queue> purgeQueue(PurgeQueueRequest request) async {
+  Future<Queue> purgeQueue(
+    PurgeQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_purgeQueue case final purgeQueue?) {
-      return purgeQueue(request);
+      return purgeQueue(request, retry: retry);
     }
     throw UnsupportedError('purgeQueue');
   }
@@ -691,12 +928,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Queue> pauseQueue(PauseQueueRequest request) async {
+  Future<Queue> pauseQueue(
+    PauseQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_pauseQueue case final pauseQueue?) {
-      return pauseQueue(request);
+      return pauseQueue(request, retry: retry);
     }
     throw UnsupportedError('pauseQueue');
   }
@@ -719,12 +962,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Queue> resumeQueue(ResumeQueueRequest request) async {
+  Future<Queue> resumeQueue(
+    ResumeQueueRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_resumeQueue case final resumeQueue?) {
-      return resumeQueue(request);
+      return resumeQueue(request, retry: retry);
     }
     throw UnsupportedError('resumeQueue');
   }
@@ -742,12 +991,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Policy> getIamPolicy(GetIamPolicyRequest request) async {
+  Future<Policy> getIamPolicy(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getIamPolicy case final getIamPolicy?) {
-      return getIamPolicy(request);
+      return getIamPolicy(request, retry: retry);
     }
     throw UnsupportedError('getIamPolicy');
   }
@@ -767,12 +1022,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Policy> setIamPolicy(SetIamPolicyRequest request) async {
+  Future<Policy> setIamPolicy(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_setIamPolicy case final setIamPolicy?) {
-      return setIamPolicy(request);
+      return setIamPolicy(request, retry: retry);
     }
     throw UnsupportedError('setIamPolicy');
   }
@@ -789,14 +1050,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<TestIamPermissionsResponse> testIamPermissions(
-    TestIamPermissionsRequest request,
-  ) async {
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_testIamPermissions case final testIamPermissions?) {
-      return testIamPermissions(request);
+      return testIamPermissions(request, retry: retry);
     }
     throw UnsupportedError('testIamPermissions');
   }
@@ -814,12 +1079,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ListTasksResponse> listTasks(ListTasksRequest request) async {
+  Future<ListTasksResponse> listTasks(
+    ListTasksRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listTasks case final listTasks?) {
-      return listTasks(request);
+      return listTasks(request, retry: retry);
     }
     throw UnsupportedError('listTasks');
   }
@@ -829,12 +1100,15 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Task> getTask(GetTaskRequest request) async {
+  Future<Task> getTask(GetTaskRequest request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getTask case final getTask?) {
-      return getTask(request);
+      return getTask(request, retry: retry);
     }
     throw UnsupportedError('getTask');
   }
@@ -848,12 +1122,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Task> createTask(CreateTaskRequest request) async {
+  Future<Task> createTask(
+    CreateTaskRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createTask case final createTask?) {
-      return createTask(request);
+      return createTask(request, retry: retry);
     }
     throw UnsupportedError('createTask');
   }
@@ -867,12 +1147,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteTask(DeleteTaskRequest request) async {
+  Future<void> deleteTask(
+    DeleteTaskRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteTask case final deleteTask?) {
-      return deleteTask(request);
+      return deleteTask(request, retry: retry);
     }
     throw UnsupportedError('deleteTask');
   }
@@ -907,12 +1193,15 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Task> runTask(RunTaskRequest request) async {
+  Future<Task> runTask(RunTaskRequest request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_runTask case final runTask?) {
-      return runTask(request);
+      return runTask(request, retry: retry);
     }
     throw UnsupportedError('runTask');
   }
@@ -922,14 +1211,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListLocationsResponse> listLocations(
-    ListLocationsRequest request,
-  ) async {
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLocations case final listLocations?) {
-      return listLocations(request);
+      return listLocations(request, retry: retry);
     }
     throw UnsupportedError('listLocations');
   }
@@ -939,12 +1232,18 @@ base class FakeCloudTasks implements CloudTasks {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Location> getLocation(GetLocationRequest request) async {
+  Future<Location> getLocation(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getLocation case final getLocation?) {
-      return getLocation(request);
+      return getLocation(request, retry: retry);
     }
     throw UnsupportedError('getLocation');
   }

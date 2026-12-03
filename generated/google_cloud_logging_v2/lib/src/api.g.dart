@@ -34,6 +34,7 @@ import 'package:google_cloud_logging_type/logging_type.dart' as logging_type;
 import 'package:google_cloud_longrunning/longrunning.dart';
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:http/http.dart' as http;
@@ -103,9 +104,12 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteLog(DeleteLogRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteLog(DeleteLogRequest request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/${request.logName}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Writes log entries to Logging. This API method is the
@@ -119,11 +123,19 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<WriteLogEntriesResponse> writeLogEntries(
-    WriteLogEntriesRequest request,
-  ) async {
+    WriteLogEntriesRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/entries:write');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return WriteLogEntriesResponse.fromJson(response);
   }
 
@@ -135,11 +147,19 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListLogEntriesResponse> listLogEntries(
-    ListLogEntriesRequest request,
-  ) async {
+    ListLogEntriesRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/entries:list');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return ListLogEntriesResponse.fromJson(response);
   }
 
@@ -148,10 +168,14 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListMonitoredResourceDescriptorsResponse>
   listMonitoredResourceDescriptors(
-    ListMonitoredResourceDescriptorsRequest request,
-  ) async {
+    ListMonitoredResourceDescriptorsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/monitoredResourceDescriptors',
       queryParameters: {
@@ -161,7 +185,7 @@ final class LoggingServiceV2 {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListMonitoredResourceDescriptorsResponse.fromJson(response);
   }
 
@@ -171,7 +195,13 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListLogsResponse> listLogs(ListLogsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ListLogsResponse> listLogs(
+    ListLogsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/logs',
       queryParameters: {
@@ -183,7 +213,7 @@ final class LoggingServiceV2 {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListLogsResponse.fromJson(response);
   }
 
@@ -192,9 +222,13 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/operations',
       queryParameters: {
@@ -207,7 +241,7 @@ final class LoggingServiceV2 {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -217,14 +251,17 @@ final class LoggingServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -233,9 +270,15 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:cancel');
-    await _client.post(url, body: request);
+    await _client.post(url, body: request, retry: retry ?? noRetry);
   }
 
   /// Closes the client and cleans up any resources associated with it.
@@ -246,26 +289,43 @@ final class LoggingServiceV2 {
 
 /// Testing fake for [LoggingServiceV2].
 base class FakeLoggingServiceV2 implements LoggingServiceV2 {
-  final Future<void> Function(DeleteLogRequest request)? _deleteLog;
+  final Future<void> Function(DeleteLogRequest request, {RetryRunner? retry})?
+  _deleteLog;
   final Future<WriteLogEntriesResponse> Function(
-    WriteLogEntriesRequest request,
-  )?
+    WriteLogEntriesRequest request, {
+    RetryRunner? retry,
+  })?
   _writeLogEntries;
-  final Future<ListLogEntriesResponse> Function(ListLogEntriesRequest request)?
+  final Future<ListLogEntriesResponse> Function(
+    ListLogEntriesRequest request, {
+    RetryRunner? retry,
+  })?
   _listLogEntries;
   final Future<ListMonitoredResourceDescriptorsResponse> Function(
-    ListMonitoredResourceDescriptorsRequest request,
-  )?
+    ListMonitoredResourceDescriptorsRequest request, {
+    RetryRunner? retry,
+  })?
   _listMonitoredResourceDescriptors;
-  final Future<ListLogsResponse> Function(ListLogsRequest request)? _listLogs;
-  final Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+  final Future<ListLogsResponse> Function(
+    ListLogsRequest request, {
+    RetryRunner? retry,
+  })?
+  _listLogs;
+  final Future<ListOperationsResponse> Function(
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request)?
+  >(Operation<T, S> request, {RetryRunner? retry})?
   _getOperation;
-  final Future<void> Function(CancelOperationRequest request)? _cancelOperation;
+  final Future<void> Function(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  })?
+  _cancelOperation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -275,24 +335,40 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   bool isClosed = false;
 
   FakeLoggingServiceV2({
-    Future<void> Function(DeleteLogRequest request)? deleteLog,
-    Future<WriteLogEntriesResponse> Function(WriteLogEntriesRequest request)?
+    Future<void> Function(DeleteLogRequest request, {RetryRunner? retry})?
+    deleteLog,
+    Future<WriteLogEntriesResponse> Function(
+      WriteLogEntriesRequest request, {
+      RetryRunner? retry,
+    })?
     writeLogEntries,
-    Future<ListLogEntriesResponse> Function(ListLogEntriesRequest request)?
+    Future<ListLogEntriesResponse> Function(
+      ListLogEntriesRequest request, {
+      RetryRunner? retry,
+    })?
     listLogEntries,
     Future<ListMonitoredResourceDescriptorsResponse> Function(
-      ListMonitoredResourceDescriptorsRequest request,
-    )?
+      ListMonitoredResourceDescriptorsRequest request, {
+      RetryRunner? retry,
+    })?
     listMonitoredResourceDescriptors,
-    Future<ListLogsResponse> Function(ListLogsRequest request)? listLogs,
-    Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+    Future<ListLogsResponse> Function(
+      ListLogsRequest request, {
+      RetryRunner? retry,
+    })?
+    listLogs,
+    Future<ListOperationsResponse> Function(
+      ListOperationsRequest request, {
+      RetryRunner? retry,
+    })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request)?
+    >(Operation<T, S> request, {RetryRunner? retry})?
     getOperation,
-    Future<void> Function(CancelOperationRequest request)? cancelOperation,
+    Future<void> Function(CancelOperationRequest request, {RetryRunner? retry})?
+    cancelOperation,
   }) : _deleteLog = deleteLog,
        _writeLogEntries = writeLogEntries,
        _listLogEntries = listLogEntries,
@@ -310,12 +386,15 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteLog(DeleteLogRequest request) async {
+  Future<void> deleteLog(DeleteLogRequest request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteLog case final deleteLog?) {
-      return deleteLog(request);
+      return deleteLog(request, retry: retry);
     }
     throw UnsupportedError('deleteLog');
   }
@@ -331,14 +410,18 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<WriteLogEntriesResponse> writeLogEntries(
-    WriteLogEntriesRequest request,
-  ) async {
+    WriteLogEntriesRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_writeLogEntries case final writeLogEntries?) {
-      return writeLogEntries(request);
+      return writeLogEntries(request, retry: retry);
     }
     throw UnsupportedError('writeLogEntries');
   }
@@ -351,14 +434,18 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListLogEntriesResponse> listLogEntries(
-    ListLogEntriesRequest request,
-  ) async {
+    ListLogEntriesRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLogEntries case final listLogEntries?) {
-      return listLogEntries(request);
+      return listLogEntries(request, retry: retry);
     }
     throw UnsupportedError('listLogEntries');
   }
@@ -368,16 +455,20 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListMonitoredResourceDescriptorsResponse>
   listMonitoredResourceDescriptors(
-    ListMonitoredResourceDescriptorsRequest request,
-  ) async {
+    ListMonitoredResourceDescriptorsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listMonitoredResourceDescriptors
         case final listMonitoredResourceDescriptors?) {
-      return listMonitoredResourceDescriptors(request);
+      return listMonitoredResourceDescriptors(request, retry: retry);
     }
     throw UnsupportedError('listMonitoredResourceDescriptors');
   }
@@ -388,12 +479,18 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ListLogsResponse> listLogs(ListLogsRequest request) async {
+  Future<ListLogsResponse> listLogs(
+    ListLogsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLogs case final listLogs?) {
-      return listLogs(request);
+      return listLogs(request, retry: retry);
     }
     throw UnsupportedError('listLogs');
   }
@@ -403,14 +500,18 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request);
+      return listOperations(request, retry: retry);
     }
     throw UnsupportedError('listOperations');
   }
@@ -420,15 +521,18 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request);
+      return getOperation(request, retry: retry);
     }
     throw UnsupportedError('getOperation');
   }
@@ -438,12 +542,18 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_cancelOperation case final cancelOperation?) {
-      return cancelOperation(request);
+      return cancelOperation(request, retry: retry);
     }
     throw UnsupportedError('cancelOperation');
   }
@@ -512,7 +622,13 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListBucketsResponse> listBuckets(ListBucketsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ListBucketsResponse> listBuckets(
+    ListBucketsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/buckets',
       queryParameters: {
@@ -522,7 +638,7 @@ final class ConfigServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListBucketsResponse.fromJson(response);
   }
 
@@ -531,9 +647,15 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogBucket> getBucket(GetBucketRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogBucket> getBucket(
+    GetBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return LogBucket.fromJson(response);
   }
 
@@ -545,21 +667,29 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<LogBucket, BucketMetadata>> createBucketAsync(
-    CreateBucketRequest request,
-  ) async {
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/buckets:createAsync',
       queryParameters: {
         if (request.bucketId case final $1 when $1.isNotDefault) 'bucketId': $1,
       },
     );
-    final response = await _client.post(url, body: request.bucket);
+    final response = await _client.post(
+      url,
+      body: request.bucket,
+      retry: retry ?? noRetry,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(LogBucket.fromJson, BucketMetadata.fromJson),
@@ -577,21 +707,29 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<LogBucket, BucketMetadata>> updateBucketAsync(
-    UpdateBucketRequest request,
-  ) async {
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}:updateAsync',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.post(url, body: request.bucket);
+    final response = await _client.post(
+      url,
+      body: request.bucket,
+      retry: retry ?? noRetry,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(LogBucket.fromJson, BucketMetadata.fromJson),
@@ -604,14 +742,24 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogBucket> createBucket(CreateBucketRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogBucket> createBucket(
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/buckets',
       queryParameters: {
         if (request.bucketId case final $1 when $1.isNotDefault) 'bucketId': $1,
       },
     );
-    final response = await _client.post(url, body: request.bucket);
+    final response = await _client.post(
+      url,
+      body: request.bucket,
+      retry: retry ?? noRetry,
+    );
     return LogBucket.fromJson(response);
   }
 
@@ -625,14 +773,24 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogBucket> updateBucket(UpdateBucketRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogBucket> updateBucket(
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.bucket);
+    final response = await _client.patch(
+      url,
+      body: request.bucket,
+      retry: retry ?? noRetry,
+    );
     return LogBucket.fromJson(response);
   }
 
@@ -645,9 +803,15 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteBucket(DeleteBucketRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteBucket(
+    DeleteBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Undeletes a log bucket. A bucket that has been deleted can be undeleted
@@ -656,9 +820,15 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> undeleteBucket(UndeleteBucketRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> undeleteBucket(
+    UndeleteBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:undelete');
-    await _client.post(url, body: request);
+    await _client.post(url, body: request, retry: retry ?? noRetry);
   }
 
   /// Lists views on a log bucket.
@@ -666,7 +836,13 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListViewsResponse> listViews(ListViewsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ListViewsResponse> listViews(
+    ListViewsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/views',
       queryParameters: {
@@ -676,7 +852,7 @@ final class ConfigServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListViewsResponse.fromJson(response);
   }
 
@@ -685,9 +861,12 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogView> getView(GetViewRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogView> getView(GetViewRequest request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return LogView.fromJson(response);
   }
 
@@ -697,14 +876,24 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogView> createView(CreateViewRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogView> createView(
+    CreateViewRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/views',
       queryParameters: {
         if (request.viewId case final $1 when $1.isNotDefault) 'viewId': $1,
       },
     );
-    final response = await _client.post(url, body: request.view);
+    final response = await _client.post(
+      url,
+      body: request.view,
+      retry: retry ?? noRetry,
+    );
     return LogView.fromJson(response);
   }
 
@@ -717,14 +906,24 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogView> updateView(UpdateViewRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogView> updateView(
+    UpdateViewRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.view);
+    final response = await _client.patch(
+      url,
+      body: request.view,
+      retry: retry ?? noRetry,
+    );
     return LogView.fromJson(response);
   }
 
@@ -736,9 +935,15 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteView(DeleteViewRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteView(
+    DeleteViewRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Lists sinks.
@@ -746,7 +951,13 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListSinksResponse> listSinks(ListSinksRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ListSinksResponse> listSinks(
+    ListSinksRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/sinks',
       queryParameters: {
@@ -756,7 +967,7 @@ final class ConfigServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListSinksResponse.fromJson(response);
   }
 
@@ -765,9 +976,12 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogSink> getSink(GetSinkRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogSink> getSink(GetSinkRequest request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/${request.sinkName}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return LogSink.fromJson(response);
   }
 
@@ -779,7 +993,13 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogSink> createSink(CreateSinkRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogSink> createSink(
+    CreateSinkRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/sinks',
       queryParameters: {
@@ -787,7 +1007,11 @@ final class ConfigServiceV2 {
           'uniqueWriterIdentity': '${$1}',
       },
     );
-    final response = await _client.post(url, body: request.sink);
+    final response = await _client.post(
+      url,
+      body: request.sink,
+      retry: retry ?? noRetry,
+    );
     return LogSink.fromJson(response);
   }
 
@@ -800,7 +1024,13 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogSink> updateSink(UpdateSinkRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogSink> updateSink(
+    UpdateSinkRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.sinkName}',
       queryParameters: {
@@ -809,7 +1039,11 @@ final class ConfigServiceV2 {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.put(url, body: request.sink);
+    final response = await _client.put(
+      url,
+      body: request.sink,
+      retry: retry ?? noRetry,
+    );
     return LogSink.fromJson(response);
   }
 
@@ -819,9 +1053,15 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteSink(DeleteSinkRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteSink(
+    DeleteSinkRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.sinkName}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Asynchronously creates a linked dataset in BigQuery which makes it possible
@@ -832,21 +1072,29 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<Link, LinkMetadata>> createLink(
-    CreateLinkRequest request,
-  ) async {
+    CreateLinkRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/links',
       queryParameters: {
         if (request.linkId case final $1 when $1.isNotDefault) 'linkId': $1,
       },
     );
-    final response = await _client.post(url, body: request.link);
+    final response = await _client.post(
+      url,
+      body: request.link,
+      retry: retry ?? noRetry,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(Link.fromJson, LinkMetadata.fromJson),
@@ -860,16 +1108,20 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<Empty, LinkMetadata>> deleteLink(
-    DeleteLinkRequest request,
-  ) async {
+    DeleteLinkRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.delete(url);
+    final response = await _client.delete(url, retry: retry ?? noRetry);
     return Operation.fromJson(
       response,
       OperationHelper(Empty.fromJson, LinkMetadata.fromJson),
@@ -881,7 +1133,13 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListLinksResponse> listLinks(ListLinksRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ListLinksResponse> listLinks(
+    ListLinksRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/links',
       queryParameters: {
@@ -891,7 +1149,7 @@ final class ConfigServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListLinksResponse.fromJson(response);
   }
 
@@ -900,9 +1158,12 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Link> getLink(GetLinkRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Link> getLink(GetLinkRequest request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Link.fromJson(response);
   }
 
@@ -911,9 +1172,13 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListExclusionsResponse> listExclusions(
-    ListExclusionsRequest request,
-  ) async {
+    ListExclusionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/exclusions',
       queryParameters: {
@@ -923,7 +1188,7 @@ final class ConfigServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListExclusionsResponse.fromJson(response);
   }
 
@@ -932,9 +1197,15 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogExclusion> getExclusion(GetExclusionRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogExclusion> getExclusion(
+    GetExclusionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return LogExclusion.fromJson(response);
   }
 
@@ -945,9 +1216,19 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogExclusion> createExclusion(CreateExclusionRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogExclusion> createExclusion(
+    CreateExclusionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.parent}/exclusions');
-    final response = await _client.post(url, body: request.exclusion);
+    final response = await _client.post(
+      url,
+      body: request.exclusion,
+      retry: retry ?? noRetry,
+    );
     return LogExclusion.fromJson(response);
   }
 
@@ -957,14 +1238,24 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogExclusion> updateExclusion(UpdateExclusionRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogExclusion> updateExclusion(
+    UpdateExclusionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.exclusion);
+    final response = await _client.patch(
+      url,
+      body: request.exclusion,
+      retry: retry ?? noRetry,
+    );
     return LogExclusion.fromJson(response);
   }
 
@@ -973,9 +1264,15 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteExclusion(DeleteExclusionRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteExclusion(
+    DeleteExclusionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Gets the Logging CMEK settings for the given resource.
@@ -992,9 +1289,15 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<CmekSettings> getCmekSettings(GetCmekSettingsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<CmekSettings> getCmekSettings(
+    GetCmekSettingsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}/cmekSettings');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return CmekSettings.fromJson(response);
   }
 
@@ -1017,16 +1320,24 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<CmekSettings> updateCmekSettings(
-    UpdateCmekSettingsRequest request,
-  ) async {
+    UpdateCmekSettingsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/cmekSettings',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.cmekSettings);
+    final response = await _client.patch(
+      url,
+      body: request.cmekSettings,
+      retry: retry ?? noRetry,
+    );
     return CmekSettings.fromJson(response);
   }
 
@@ -1044,9 +1355,15 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Settings> getSettings(GetSettingsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Settings> getSettings(
+    GetSettingsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}/settings');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Settings.fromJson(response);
   }
 
@@ -1070,14 +1387,24 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Settings> updateSettings(UpdateSettingsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Settings> updateSettings(
+    UpdateSettingsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/settings',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.settings);
+    final response = await _client.patch(
+      url,
+      body: request.settings,
+      retry: retry ?? noRetry,
+    );
     return Settings.fromJson(response);
   }
 
@@ -1087,15 +1414,22 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<CopyLogEntriesResponse, CopyLogEntriesMetadata>>
-  copyLogEntries(CopyLogEntriesRequest request) async {
+  copyLogEntries(CopyLogEntriesRequest request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/entries:copy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(
@@ -1110,9 +1444,13 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/operations',
       queryParameters: {
@@ -1125,7 +1463,7 @@ final class ConfigServiceV2 {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -1135,14 +1473,17 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -1151,9 +1492,15 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:cancel');
-    await _client.post(url, body: request);
+    await _client.post(url, body: request, retry: retry ?? noRetry);
   }
 
   /// Closes the client and cleans up any resources associated with it.
@@ -1164,71 +1511,164 @@ final class ConfigServiceV2 {
 
 /// Testing fake for [ConfigServiceV2].
 base class FakeConfigServiceV2 implements ConfigServiceV2 {
-  final Future<ListBucketsResponse> Function(ListBucketsRequest request)?
+  final Future<ListBucketsResponse> Function(
+    ListBucketsRequest request, {
+    RetryRunner? retry,
+  })?
   _listBuckets;
-  final Future<LogBucket> Function(GetBucketRequest request)? _getBucket;
+  final Future<LogBucket> Function(
+    GetBucketRequest request, {
+    RetryRunner? retry,
+  })?
+  _getBucket;
   final Future<Operation<LogBucket, BucketMetadata>> Function(
-    CreateBucketRequest request,
-  )?
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+  })?
   _createBucketAsync;
   final Future<Operation<LogBucket, BucketMetadata>> Function(
-    UpdateBucketRequest request,
-  )?
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+  })?
   _updateBucketAsync;
-  final Future<LogBucket> Function(CreateBucketRequest request)? _createBucket;
-  final Future<LogBucket> Function(UpdateBucketRequest request)? _updateBucket;
-  final Future<void> Function(DeleteBucketRequest request)? _deleteBucket;
-  final Future<void> Function(UndeleteBucketRequest request)? _undeleteBucket;
-  final Future<ListViewsResponse> Function(ListViewsRequest request)?
+  final Future<LogBucket> Function(
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+  })?
+  _createBucket;
+  final Future<LogBucket> Function(
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+  })?
+  _updateBucket;
+  final Future<void> Function(
+    DeleteBucketRequest request, {
+    RetryRunner? retry,
+  })?
+  _deleteBucket;
+  final Future<void> Function(
+    UndeleteBucketRequest request, {
+    RetryRunner? retry,
+  })?
+  _undeleteBucket;
+  final Future<ListViewsResponse> Function(
+    ListViewsRequest request, {
+    RetryRunner? retry,
+  })?
   _listViews;
-  final Future<LogView> Function(GetViewRequest request)? _getView;
-  final Future<LogView> Function(CreateViewRequest request)? _createView;
-  final Future<LogView> Function(UpdateViewRequest request)? _updateView;
-  final Future<void> Function(DeleteViewRequest request)? _deleteView;
-  final Future<ListSinksResponse> Function(ListSinksRequest request)?
+  final Future<LogView> Function(GetViewRequest request, {RetryRunner? retry})?
+  _getView;
+  final Future<LogView> Function(
+    CreateViewRequest request, {
+    RetryRunner? retry,
+  })?
+  _createView;
+  final Future<LogView> Function(
+    UpdateViewRequest request, {
+    RetryRunner? retry,
+  })?
+  _updateView;
+  final Future<void> Function(DeleteViewRequest request, {RetryRunner? retry})?
+  _deleteView;
+  final Future<ListSinksResponse> Function(
+    ListSinksRequest request, {
+    RetryRunner? retry,
+  })?
   _listSinks;
-  final Future<LogSink> Function(GetSinkRequest request)? _getSink;
-  final Future<LogSink> Function(CreateSinkRequest request)? _createSink;
-  final Future<LogSink> Function(UpdateSinkRequest request)? _updateSink;
-  final Future<void> Function(DeleteSinkRequest request)? _deleteSink;
+  final Future<LogSink> Function(GetSinkRequest request, {RetryRunner? retry})?
+  _getSink;
+  final Future<LogSink> Function(
+    CreateSinkRequest request, {
+    RetryRunner? retry,
+  })?
+  _createSink;
+  final Future<LogSink> Function(
+    UpdateSinkRequest request, {
+    RetryRunner? retry,
+  })?
+  _updateSink;
+  final Future<void> Function(DeleteSinkRequest request, {RetryRunner? retry})?
+  _deleteSink;
   final Future<Operation<Link, LinkMetadata>> Function(
-    CreateLinkRequest request,
-  )?
+    CreateLinkRequest request, {
+    RetryRunner? retry,
+  })?
   _createLink;
   final Future<Operation<Empty, LinkMetadata>> Function(
-    DeleteLinkRequest request,
-  )?
+    DeleteLinkRequest request, {
+    RetryRunner? retry,
+  })?
   _deleteLink;
-  final Future<ListLinksResponse> Function(ListLinksRequest request)?
+  final Future<ListLinksResponse> Function(
+    ListLinksRequest request, {
+    RetryRunner? retry,
+  })?
   _listLinks;
-  final Future<Link> Function(GetLinkRequest request)? _getLink;
-  final Future<ListExclusionsResponse> Function(ListExclusionsRequest request)?
+  final Future<Link> Function(GetLinkRequest request, {RetryRunner? retry})?
+  _getLink;
+  final Future<ListExclusionsResponse> Function(
+    ListExclusionsRequest request, {
+    RetryRunner? retry,
+  })?
   _listExclusions;
-  final Future<LogExclusion> Function(GetExclusionRequest request)?
+  final Future<LogExclusion> Function(
+    GetExclusionRequest request, {
+    RetryRunner? retry,
+  })?
   _getExclusion;
-  final Future<LogExclusion> Function(CreateExclusionRequest request)?
+  final Future<LogExclusion> Function(
+    CreateExclusionRequest request, {
+    RetryRunner? retry,
+  })?
   _createExclusion;
-  final Future<LogExclusion> Function(UpdateExclusionRequest request)?
+  final Future<LogExclusion> Function(
+    UpdateExclusionRequest request, {
+    RetryRunner? retry,
+  })?
   _updateExclusion;
-  final Future<void> Function(DeleteExclusionRequest request)? _deleteExclusion;
-  final Future<CmekSettings> Function(GetCmekSettingsRequest request)?
+  final Future<void> Function(
+    DeleteExclusionRequest request, {
+    RetryRunner? retry,
+  })?
+  _deleteExclusion;
+  final Future<CmekSettings> Function(
+    GetCmekSettingsRequest request, {
+    RetryRunner? retry,
+  })?
   _getCmekSettings;
-  final Future<CmekSettings> Function(UpdateCmekSettingsRequest request)?
+  final Future<CmekSettings> Function(
+    UpdateCmekSettingsRequest request, {
+    RetryRunner? retry,
+  })?
   _updateCmekSettings;
-  final Future<Settings> Function(GetSettingsRequest request)? _getSettings;
-  final Future<Settings> Function(UpdateSettingsRequest request)?
+  final Future<Settings> Function(
+    GetSettingsRequest request, {
+    RetryRunner? retry,
+  })?
+  _getSettings;
+  final Future<Settings> Function(
+    UpdateSettingsRequest request, {
+    RetryRunner? retry,
+  })?
   _updateSettings;
   final Future<Operation<CopyLogEntriesResponse, CopyLogEntriesMetadata>>
-  Function(CopyLogEntriesRequest request)?
+  Function(CopyLogEntriesRequest request, {RetryRunner? retry})?
   _copyLogEntries;
-  final Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+  final Future<ListOperationsResponse> Function(
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request)?
+  >(Operation<T, S> request, {RetryRunner? retry})?
   _getOperation;
-  final Future<void> Function(CancelOperationRequest request)? _cancelOperation;
+  final Future<void> Function(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  })?
+  _cancelOperation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -1238,63 +1678,136 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   bool isClosed = false;
 
   FakeConfigServiceV2({
-    Future<ListBucketsResponse> Function(ListBucketsRequest request)?
+    Future<ListBucketsResponse> Function(
+      ListBucketsRequest request, {
+      RetryRunner? retry,
+    })?
     listBuckets,
-    Future<LogBucket> Function(GetBucketRequest request)? getBucket,
+    Future<LogBucket> Function(GetBucketRequest request, {RetryRunner? retry})?
+    getBucket,
     Future<Operation<LogBucket, BucketMetadata>> Function(
-      CreateBucketRequest request,
-    )?
+      CreateBucketRequest request, {
+      RetryRunner? retry,
+    })?
     createBucketAsync,
     Future<Operation<LogBucket, BucketMetadata>> Function(
-      UpdateBucketRequest request,
-    )?
+      UpdateBucketRequest request, {
+      RetryRunner? retry,
+    })?
     updateBucketAsync,
-    Future<LogBucket> Function(CreateBucketRequest request)? createBucket,
-    Future<LogBucket> Function(UpdateBucketRequest request)? updateBucket,
-    Future<void> Function(DeleteBucketRequest request)? deleteBucket,
-    Future<void> Function(UndeleteBucketRequest request)? undeleteBucket,
-    Future<ListViewsResponse> Function(ListViewsRequest request)? listViews,
-    Future<LogView> Function(GetViewRequest request)? getView,
-    Future<LogView> Function(CreateViewRequest request)? createView,
-    Future<LogView> Function(UpdateViewRequest request)? updateView,
-    Future<void> Function(DeleteViewRequest request)? deleteView,
-    Future<ListSinksResponse> Function(ListSinksRequest request)? listSinks,
-    Future<LogSink> Function(GetSinkRequest request)? getSink,
-    Future<LogSink> Function(CreateSinkRequest request)? createSink,
-    Future<LogSink> Function(UpdateSinkRequest request)? updateSink,
-    Future<void> Function(DeleteSinkRequest request)? deleteSink,
-    Future<Operation<Link, LinkMetadata>> Function(CreateLinkRequest request)?
+    Future<LogBucket> Function(
+      CreateBucketRequest request, {
+      RetryRunner? retry,
+    })?
+    createBucket,
+    Future<LogBucket> Function(
+      UpdateBucketRequest request, {
+      RetryRunner? retry,
+    })?
+    updateBucket,
+    Future<void> Function(DeleteBucketRequest request, {RetryRunner? retry})?
+    deleteBucket,
+    Future<void> Function(UndeleteBucketRequest request, {RetryRunner? retry})?
+    undeleteBucket,
+    Future<ListViewsResponse> Function(
+      ListViewsRequest request, {
+      RetryRunner? retry,
+    })?
+    listViews,
+    Future<LogView> Function(GetViewRequest request, {RetryRunner? retry})?
+    getView,
+    Future<LogView> Function(CreateViewRequest request, {RetryRunner? retry})?
+    createView,
+    Future<LogView> Function(UpdateViewRequest request, {RetryRunner? retry})?
+    updateView,
+    Future<void> Function(DeleteViewRequest request, {RetryRunner? retry})?
+    deleteView,
+    Future<ListSinksResponse> Function(
+      ListSinksRequest request, {
+      RetryRunner? retry,
+    })?
+    listSinks,
+    Future<LogSink> Function(GetSinkRequest request, {RetryRunner? retry})?
+    getSink,
+    Future<LogSink> Function(CreateSinkRequest request, {RetryRunner? retry})?
+    createSink,
+    Future<LogSink> Function(UpdateSinkRequest request, {RetryRunner? retry})?
+    updateSink,
+    Future<void> Function(DeleteSinkRequest request, {RetryRunner? retry})?
+    deleteSink,
+    Future<Operation<Link, LinkMetadata>> Function(
+      CreateLinkRequest request, {
+      RetryRunner? retry,
+    })?
     createLink,
-    Future<Operation<Empty, LinkMetadata>> Function(DeleteLinkRequest request)?
+    Future<Operation<Empty, LinkMetadata>> Function(
+      DeleteLinkRequest request, {
+      RetryRunner? retry,
+    })?
     deleteLink,
-    Future<ListLinksResponse> Function(ListLinksRequest request)? listLinks,
-    Future<Link> Function(GetLinkRequest request)? getLink,
-    Future<ListExclusionsResponse> Function(ListExclusionsRequest request)?
+    Future<ListLinksResponse> Function(
+      ListLinksRequest request, {
+      RetryRunner? retry,
+    })?
+    listLinks,
+    Future<Link> Function(GetLinkRequest request, {RetryRunner? retry})?
+    getLink,
+    Future<ListExclusionsResponse> Function(
+      ListExclusionsRequest request, {
+      RetryRunner? retry,
+    })?
     listExclusions,
-    Future<LogExclusion> Function(GetExclusionRequest request)? getExclusion,
-    Future<LogExclusion> Function(CreateExclusionRequest request)?
+    Future<LogExclusion> Function(
+      GetExclusionRequest request, {
+      RetryRunner? retry,
+    })?
+    getExclusion,
+    Future<LogExclusion> Function(
+      CreateExclusionRequest request, {
+      RetryRunner? retry,
+    })?
     createExclusion,
-    Future<LogExclusion> Function(UpdateExclusionRequest request)?
+    Future<LogExclusion> Function(
+      UpdateExclusionRequest request, {
+      RetryRunner? retry,
+    })?
     updateExclusion,
-    Future<void> Function(DeleteExclusionRequest request)? deleteExclusion,
-    Future<CmekSettings> Function(GetCmekSettingsRequest request)?
+    Future<void> Function(DeleteExclusionRequest request, {RetryRunner? retry})?
+    deleteExclusion,
+    Future<CmekSettings> Function(
+      GetCmekSettingsRequest request, {
+      RetryRunner? retry,
+    })?
     getCmekSettings,
-    Future<CmekSettings> Function(UpdateCmekSettingsRequest request)?
+    Future<CmekSettings> Function(
+      UpdateCmekSettingsRequest request, {
+      RetryRunner? retry,
+    })?
     updateCmekSettings,
-    Future<Settings> Function(GetSettingsRequest request)? getSettings,
-    Future<Settings> Function(UpdateSettingsRequest request)? updateSettings,
+    Future<Settings> Function(GetSettingsRequest request, {RetryRunner? retry})?
+    getSettings,
+    Future<Settings> Function(
+      UpdateSettingsRequest request, {
+      RetryRunner? retry,
+    })?
+    updateSettings,
     Future<Operation<CopyLogEntriesResponse, CopyLogEntriesMetadata>> Function(
-      CopyLogEntriesRequest request,
-    )?
+      CopyLogEntriesRequest request, {
+      RetryRunner? retry,
+    })?
     copyLogEntries,
-    Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+    Future<ListOperationsResponse> Function(
+      ListOperationsRequest request, {
+      RetryRunner? retry,
+    })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request)?
+    >(Operation<T, S> request, {RetryRunner? retry})?
     getOperation,
-    Future<void> Function(CancelOperationRequest request)? cancelOperation,
+    Future<void> Function(CancelOperationRequest request, {RetryRunner? retry})?
+    cancelOperation,
   }) : _listBuckets = listBuckets,
        _getBucket = getBucket,
        _createBucketAsync = createBucketAsync,
@@ -1336,12 +1849,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ListBucketsResponse> listBuckets(ListBucketsRequest request) async {
+  Future<ListBucketsResponse> listBuckets(
+    ListBucketsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listBuckets case final listBuckets?) {
-      return listBuckets(request);
+      return listBuckets(request, retry: retry);
     }
     throw UnsupportedError('listBuckets');
   }
@@ -1351,12 +1870,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogBucket> getBucket(GetBucketRequest request) async {
+  Future<LogBucket> getBucket(
+    GetBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getBucket case final getBucket?) {
-      return getBucket(request);
+      return getBucket(request, retry: retry);
     }
     throw UnsupportedError('getBucket');
   }
@@ -1369,6 +1894,9 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -1376,12 +1904,13 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<LogBucket, BucketMetadata>> createBucketAsync(
-    CreateBucketRequest request,
-  ) async {
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createBucketAsync case final createBucketAsync?) {
-      return createBucketAsync(request);
+      return createBucketAsync(request, retry: retry);
     }
     throw UnsupportedError('createBucketAsync');
   }
@@ -1397,6 +1926,9 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -1404,12 +1936,13 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<LogBucket, BucketMetadata>> updateBucketAsync(
-    UpdateBucketRequest request,
-  ) async {
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateBucketAsync case final updateBucketAsync?) {
-      return updateBucketAsync(request);
+      return updateBucketAsync(request, retry: retry);
     }
     throw UnsupportedError('updateBucketAsync');
   }
@@ -1420,12 +1953,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogBucket> createBucket(CreateBucketRequest request) async {
+  Future<LogBucket> createBucket(
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createBucket case final createBucket?) {
-      return createBucket(request);
+      return createBucket(request, retry: retry);
     }
     throw UnsupportedError('createBucket');
   }
@@ -1440,12 +1979,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogBucket> updateBucket(UpdateBucketRequest request) async {
+  Future<LogBucket> updateBucket(
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateBucket case final updateBucket?) {
-      return updateBucket(request);
+      return updateBucket(request, retry: retry);
     }
     throw UnsupportedError('updateBucket');
   }
@@ -1459,12 +2004,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteBucket(DeleteBucketRequest request) async {
+  Future<void> deleteBucket(
+    DeleteBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteBucket case final deleteBucket?) {
-      return deleteBucket(request);
+      return deleteBucket(request, retry: retry);
     }
     throw UnsupportedError('deleteBucket');
   }
@@ -1475,12 +2026,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> undeleteBucket(UndeleteBucketRequest request) async {
+  Future<void> undeleteBucket(
+    UndeleteBucketRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_undeleteBucket case final undeleteBucket?) {
-      return undeleteBucket(request);
+      return undeleteBucket(request, retry: retry);
     }
     throw UnsupportedError('undeleteBucket');
   }
@@ -1490,12 +2047,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ListViewsResponse> listViews(ListViewsRequest request) async {
+  Future<ListViewsResponse> listViews(
+    ListViewsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listViews case final listViews?) {
-      return listViews(request);
+      return listViews(request, retry: retry);
     }
     throw UnsupportedError('listViews');
   }
@@ -1505,12 +2068,15 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogView> getView(GetViewRequest request) async {
+  Future<LogView> getView(GetViewRequest request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getView case final getView?) {
-      return getView(request);
+      return getView(request, retry: retry);
     }
     throw UnsupportedError('getView');
   }
@@ -1521,12 +2087,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogView> createView(CreateViewRequest request) async {
+  Future<LogView> createView(
+    CreateViewRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createView case final createView?) {
-      return createView(request);
+      return createView(request, retry: retry);
     }
     throw UnsupportedError('createView');
   }
@@ -1540,12 +2112,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogView> updateView(UpdateViewRequest request) async {
+  Future<LogView> updateView(
+    UpdateViewRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateView case final updateView?) {
-      return updateView(request);
+      return updateView(request, retry: retry);
     }
     throw UnsupportedError('updateView');
   }
@@ -1558,12 +2136,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteView(DeleteViewRequest request) async {
+  Future<void> deleteView(
+    DeleteViewRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteView case final deleteView?) {
-      return deleteView(request);
+      return deleteView(request, retry: retry);
     }
     throw UnsupportedError('deleteView');
   }
@@ -1573,12 +2157,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ListSinksResponse> listSinks(ListSinksRequest request) async {
+  Future<ListSinksResponse> listSinks(
+    ListSinksRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listSinks case final listSinks?) {
-      return listSinks(request);
+      return listSinks(request, retry: retry);
     }
     throw UnsupportedError('listSinks');
   }
@@ -1588,12 +2178,15 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogSink> getSink(GetSinkRequest request) async {
+  Future<LogSink> getSink(GetSinkRequest request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getSink case final getSink?) {
-      return getSink(request);
+      return getSink(request, retry: retry);
     }
     throw UnsupportedError('getSink');
   }
@@ -1606,12 +2199,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogSink> createSink(CreateSinkRequest request) async {
+  Future<LogSink> createSink(
+    CreateSinkRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createSink case final createSink?) {
-      return createSink(request);
+      return createSink(request, retry: retry);
     }
     throw UnsupportedError('createSink');
   }
@@ -1625,12 +2224,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogSink> updateSink(UpdateSinkRequest request) async {
+  Future<LogSink> updateSink(
+    UpdateSinkRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateSink case final updateSink?) {
-      return updateSink(request);
+      return updateSink(request, retry: retry);
     }
     throw UnsupportedError('updateSink');
   }
@@ -1641,12 +2246,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteSink(DeleteSinkRequest request) async {
+  Future<void> deleteSink(
+    DeleteSinkRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteSink case final deleteSink?) {
-      return deleteSink(request);
+      return deleteSink(request, retry: retry);
     }
     throw UnsupportedError('deleteSink');
   }
@@ -1659,6 +2270,9 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -1666,12 +2280,13 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<Link, LinkMetadata>> createLink(
-    CreateLinkRequest request,
-  ) async {
+    CreateLinkRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createLink case final createLink?) {
-      return createLink(request);
+      return createLink(request, retry: retry);
     }
     throw UnsupportedError('createLink');
   }
@@ -1683,6 +2298,9 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -1690,12 +2308,13 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<Empty, LinkMetadata>> deleteLink(
-    DeleteLinkRequest request,
-  ) async {
+    DeleteLinkRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteLink case final deleteLink?) {
-      return deleteLink(request);
+      return deleteLink(request, retry: retry);
     }
     throw UnsupportedError('deleteLink');
   }
@@ -1705,12 +2324,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ListLinksResponse> listLinks(ListLinksRequest request) async {
+  Future<ListLinksResponse> listLinks(
+    ListLinksRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLinks case final listLinks?) {
-      return listLinks(request);
+      return listLinks(request, retry: retry);
     }
     throw UnsupportedError('listLinks');
   }
@@ -1720,12 +2345,15 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Link> getLink(GetLinkRequest request) async {
+  Future<Link> getLink(GetLinkRequest request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getLink case final getLink?) {
-      return getLink(request);
+      return getLink(request, retry: retry);
     }
     throw UnsupportedError('getLink');
   }
@@ -1735,14 +2363,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListExclusionsResponse> listExclusions(
-    ListExclusionsRequest request,
-  ) async {
+    ListExclusionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listExclusions case final listExclusions?) {
-      return listExclusions(request);
+      return listExclusions(request, retry: retry);
     }
     throw UnsupportedError('listExclusions');
   }
@@ -1752,12 +2384,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogExclusion> getExclusion(GetExclusionRequest request) async {
+  Future<LogExclusion> getExclusion(
+    GetExclusionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getExclusion case final getExclusion?) {
-      return getExclusion(request);
+      return getExclusion(request, retry: retry);
     }
     throw UnsupportedError('getExclusion');
   }
@@ -1769,12 +2407,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogExclusion> createExclusion(CreateExclusionRequest request) async {
+  Future<LogExclusion> createExclusion(
+    CreateExclusionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createExclusion case final createExclusion?) {
-      return createExclusion(request);
+      return createExclusion(request, retry: retry);
     }
     throw UnsupportedError('createExclusion');
   }
@@ -1785,12 +2429,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogExclusion> updateExclusion(UpdateExclusionRequest request) async {
+  Future<LogExclusion> updateExclusion(
+    UpdateExclusionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateExclusion case final updateExclusion?) {
-      return updateExclusion(request);
+      return updateExclusion(request, retry: retry);
     }
     throw UnsupportedError('updateExclusion');
   }
@@ -1800,12 +2450,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteExclusion(DeleteExclusionRequest request) async {
+  Future<void> deleteExclusion(
+    DeleteExclusionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteExclusion case final deleteExclusion?) {
-      return deleteExclusion(request);
+      return deleteExclusion(request, retry: retry);
     }
     throw UnsupportedError('deleteExclusion');
   }
@@ -1824,12 +2480,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<CmekSettings> getCmekSettings(GetCmekSettingsRequest request) async {
+  Future<CmekSettings> getCmekSettings(
+    GetCmekSettingsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getCmekSettings case final getCmekSettings?) {
-      return getCmekSettings(request);
+      return getCmekSettings(request, retry: retry);
     }
     throw UnsupportedError('getCmekSettings');
   }
@@ -1853,14 +2515,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<CmekSettings> updateCmekSettings(
-    UpdateCmekSettingsRequest request,
-  ) async {
+    UpdateCmekSettingsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateCmekSettings case final updateCmekSettings?) {
-      return updateCmekSettings(request);
+      return updateCmekSettings(request, retry: retry);
     }
     throw UnsupportedError('updateCmekSettings');
   }
@@ -1879,12 +2545,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Settings> getSettings(GetSettingsRequest request) async {
+  Future<Settings> getSettings(
+    GetSettingsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getSettings case final getSettings?) {
-      return getSettings(request);
+      return getSettings(request, retry: retry);
     }
     throw UnsupportedError('getSettings');
   }
@@ -1909,12 +2581,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Settings> updateSettings(UpdateSettingsRequest request) async {
+  Future<Settings> updateSettings(
+    UpdateSettingsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateSettings case final updateSettings?) {
-      return updateSettings(request);
+      return updateSettings(request, retry: retry);
     }
     throw UnsupportedError('updateSettings');
   }
@@ -1925,6 +2603,9 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -1932,11 +2613,11 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<CopyLogEntriesResponse, CopyLogEntriesMetadata>>
-  copyLogEntries(CopyLogEntriesRequest request) async {
+  copyLogEntries(CopyLogEntriesRequest request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_copyLogEntries case final copyLogEntries?) {
-      return copyLogEntries(request);
+      return copyLogEntries(request, retry: retry);
     }
     throw UnsupportedError('copyLogEntries');
   }
@@ -1946,14 +2627,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request);
+      return listOperations(request, retry: retry);
     }
     throw UnsupportedError('listOperations');
   }
@@ -1963,15 +2648,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request);
+      return getOperation(request, retry: retry);
     }
     throw UnsupportedError('getOperation');
   }
@@ -1981,12 +2669,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_cancelOperation case final cancelOperation?) {
-      return cancelOperation(request);
+      return cancelOperation(request, retry: retry);
     }
     throw UnsupportedError('cancelOperation');
   }
@@ -2055,9 +2749,13 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListLogMetricsResponse> listLogMetrics(
-    ListLogMetricsRequest request,
-  ) async {
+    ListLogMetricsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/metrics',
       queryParameters: {
@@ -2067,7 +2765,7 @@ final class MetricsServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListLogMetricsResponse.fromJson(response);
   }
 
@@ -2076,9 +2774,15 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogMetric> getLogMetric(GetLogMetricRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogMetric> getLogMetric(
+    GetLogMetricRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.metricName}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return LogMetric.fromJson(response);
   }
 
@@ -2087,9 +2791,19 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogMetric> createLogMetric(CreateLogMetricRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogMetric> createLogMetric(
+    CreateLogMetricRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.parent}/metrics');
-    final response = await _client.post(url, body: request.metric);
+    final response = await _client.post(
+      url,
+      body: request.metric,
+      retry: retry ?? noRetry,
+    );
     return LogMetric.fromJson(response);
   }
 
@@ -2098,9 +2812,19 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogMetric> updateLogMetric(UpdateLogMetricRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<LogMetric> updateLogMetric(
+    UpdateLogMetricRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.metricName}');
-    final response = await _client.put(url, body: request.metric);
+    final response = await _client.put(
+      url,
+      body: request.metric,
+      retry: retry ?? noRetry,
+    );
     return LogMetric.fromJson(response);
   }
 
@@ -2109,9 +2833,15 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteLogMetric(DeleteLogMetricRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteLogMetric(
+    DeleteLogMetricRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.metricName}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Provides the `Operations` service functionality in this service.
@@ -2119,9 +2849,13 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/operations',
       queryParameters: {
@@ -2134,7 +2868,7 @@ final class MetricsServiceV2 {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -2144,14 +2878,17 @@ final class MetricsServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -2160,9 +2897,15 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:cancel');
-    await _client.post(url, body: request);
+    await _client.post(url, body: request, retry: retry ?? noRetry);
   }
 
   /// Closes the client and cleans up any resources associated with it.
@@ -2173,22 +2916,46 @@ final class MetricsServiceV2 {
 
 /// Testing fake for [MetricsServiceV2].
 base class FakeMetricsServiceV2 implements MetricsServiceV2 {
-  final Future<ListLogMetricsResponse> Function(ListLogMetricsRequest request)?
+  final Future<ListLogMetricsResponse> Function(
+    ListLogMetricsRequest request, {
+    RetryRunner? retry,
+  })?
   _listLogMetrics;
-  final Future<LogMetric> Function(GetLogMetricRequest request)? _getLogMetric;
-  final Future<LogMetric> Function(CreateLogMetricRequest request)?
+  final Future<LogMetric> Function(
+    GetLogMetricRequest request, {
+    RetryRunner? retry,
+  })?
+  _getLogMetric;
+  final Future<LogMetric> Function(
+    CreateLogMetricRequest request, {
+    RetryRunner? retry,
+  })?
   _createLogMetric;
-  final Future<LogMetric> Function(UpdateLogMetricRequest request)?
+  final Future<LogMetric> Function(
+    UpdateLogMetricRequest request, {
+    RetryRunner? retry,
+  })?
   _updateLogMetric;
-  final Future<void> Function(DeleteLogMetricRequest request)? _deleteLogMetric;
-  final Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+  final Future<void> Function(
+    DeleteLogMetricRequest request, {
+    RetryRunner? retry,
+  })?
+  _deleteLogMetric;
+  final Future<ListOperationsResponse> Function(
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request)?
+  >(Operation<T, S> request, {RetryRunner? retry})?
   _getOperation;
-  final Future<void> Function(CancelOperationRequest request)? _cancelOperation;
+  final Future<void> Function(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  })?
+  _cancelOperation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -2198,20 +2965,40 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   bool isClosed = false;
 
   FakeMetricsServiceV2({
-    Future<ListLogMetricsResponse> Function(ListLogMetricsRequest request)?
+    Future<ListLogMetricsResponse> Function(
+      ListLogMetricsRequest request, {
+      RetryRunner? retry,
+    })?
     listLogMetrics,
-    Future<LogMetric> Function(GetLogMetricRequest request)? getLogMetric,
-    Future<LogMetric> Function(CreateLogMetricRequest request)? createLogMetric,
-    Future<LogMetric> Function(UpdateLogMetricRequest request)? updateLogMetric,
-    Future<void> Function(DeleteLogMetricRequest request)? deleteLogMetric,
-    Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+    Future<LogMetric> Function(
+      GetLogMetricRequest request, {
+      RetryRunner? retry,
+    })?
+    getLogMetric,
+    Future<LogMetric> Function(
+      CreateLogMetricRequest request, {
+      RetryRunner? retry,
+    })?
+    createLogMetric,
+    Future<LogMetric> Function(
+      UpdateLogMetricRequest request, {
+      RetryRunner? retry,
+    })?
+    updateLogMetric,
+    Future<void> Function(DeleteLogMetricRequest request, {RetryRunner? retry})?
+    deleteLogMetric,
+    Future<ListOperationsResponse> Function(
+      ListOperationsRequest request, {
+      RetryRunner? retry,
+    })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request)?
+    >(Operation<T, S> request, {RetryRunner? retry})?
     getOperation,
-    Future<void> Function(CancelOperationRequest request)? cancelOperation,
+    Future<void> Function(CancelOperationRequest request, {RetryRunner? retry})?
+    cancelOperation,
   }) : _listLogMetrics = listLogMetrics,
        _getLogMetric = getLogMetric,
        _createLogMetric = createLogMetric,
@@ -2226,14 +3013,18 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListLogMetricsResponse> listLogMetrics(
-    ListLogMetricsRequest request,
-  ) async {
+    ListLogMetricsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLogMetrics case final listLogMetrics?) {
-      return listLogMetrics(request);
+      return listLogMetrics(request, retry: retry);
     }
     throw UnsupportedError('listLogMetrics');
   }
@@ -2243,12 +3034,18 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogMetric> getLogMetric(GetLogMetricRequest request) async {
+  Future<LogMetric> getLogMetric(
+    GetLogMetricRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getLogMetric case final getLogMetric?) {
-      return getLogMetric(request);
+      return getLogMetric(request, retry: retry);
     }
     throw UnsupportedError('getLogMetric');
   }
@@ -2258,12 +3055,18 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogMetric> createLogMetric(CreateLogMetricRequest request) async {
+  Future<LogMetric> createLogMetric(
+    CreateLogMetricRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createLogMetric case final createLogMetric?) {
-      return createLogMetric(request);
+      return createLogMetric(request, retry: retry);
     }
     throw UnsupportedError('createLogMetric');
   }
@@ -2273,12 +3076,18 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<LogMetric> updateLogMetric(UpdateLogMetricRequest request) async {
+  Future<LogMetric> updateLogMetric(
+    UpdateLogMetricRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateLogMetric case final updateLogMetric?) {
-      return updateLogMetric(request);
+      return updateLogMetric(request, retry: retry);
     }
     throw UnsupportedError('updateLogMetric');
   }
@@ -2288,12 +3097,18 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteLogMetric(DeleteLogMetricRequest request) async {
+  Future<void> deleteLogMetric(
+    DeleteLogMetricRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteLogMetric case final deleteLogMetric?) {
-      return deleteLogMetric(request);
+      return deleteLogMetric(request, retry: retry);
     }
     throw UnsupportedError('deleteLogMetric');
   }
@@ -2303,14 +3118,18 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request);
+      return listOperations(request, retry: retry);
     }
     throw UnsupportedError('listOperations');
   }
@@ -2320,15 +3139,18 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request);
+      return getOperation(request, retry: retry);
     }
     throw UnsupportedError('getOperation');
   }
@@ -2338,12 +3160,18 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_cancelOperation case final cancelOperation?) {
-      return cancelOperation(request);
+      return cancelOperation(request, retry: retry);
     }
     throw UnsupportedError('cancelOperation');
   }
