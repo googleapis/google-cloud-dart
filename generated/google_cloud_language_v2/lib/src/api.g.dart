@@ -33,6 +33,7 @@ library;
 
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:http/http.dart' as http;
 
@@ -99,11 +100,19 @@ final class LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<AnalyzeSentimentResponse> analyzeSentiment(
-    AnalyzeSentimentRequest request,
-  ) async {
+    AnalyzeSentimentRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/documents:analyzeSentiment');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return AnalyzeSentimentResponse.fromJson(response);
   }
 
@@ -114,11 +123,19 @@ final class LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<AnalyzeEntitiesResponse> analyzeEntities(
-    AnalyzeEntitiesRequest request,
-  ) async {
+    AnalyzeEntitiesRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/documents:analyzeEntities');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return AnalyzeEntitiesResponse.fromJson(response);
   }
 
@@ -127,9 +144,19 @@ final class LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ClassifyTextResponse> classifyText(ClassifyTextRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ClassifyTextResponse> classifyText(
+    ClassifyTextRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/documents:classifyText');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return ClassifyTextResponse.fromJson(response);
   }
 
@@ -138,9 +165,19 @@ final class LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ModerateTextResponse> moderateText(ModerateTextRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ModerateTextResponse> moderateText(
+    ModerateTextRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/documents:moderateText');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return ModerateTextResponse.fromJson(response);
   }
 
@@ -149,9 +186,19 @@ final class LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<AnnotateTextResponse> annotateText(AnnotateTextRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<AnnotateTextResponse> annotateText(
+    AnnotateTextRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/documents:annotateText');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return AnnotateTextResponse.fromJson(response);
   }
 
@@ -164,18 +211,29 @@ final class LanguageService {
 /// Testing fake for [LanguageService].
 base class FakeLanguageService implements LanguageService {
   final Future<AnalyzeSentimentResponse> Function(
-    AnalyzeSentimentRequest request,
-  )?
+    AnalyzeSentimentRequest request, {
+    RetryRunner? retry,
+  })?
   _analyzeSentiment;
   final Future<AnalyzeEntitiesResponse> Function(
-    AnalyzeEntitiesRequest request,
-  )?
+    AnalyzeEntitiesRequest request, {
+    RetryRunner? retry,
+  })?
   _analyzeEntities;
-  final Future<ClassifyTextResponse> Function(ClassifyTextRequest request)?
+  final Future<ClassifyTextResponse> Function(
+    ClassifyTextRequest request, {
+    RetryRunner? retry,
+  })?
   _classifyText;
-  final Future<ModerateTextResponse> Function(ModerateTextRequest request)?
+  final Future<ModerateTextResponse> Function(
+    ModerateTextRequest request, {
+    RetryRunner? retry,
+  })?
   _moderateText;
-  final Future<AnnotateTextResponse> Function(AnnotateTextRequest request)?
+  final Future<AnnotateTextResponse> Function(
+    AnnotateTextRequest request, {
+    RetryRunner? retry,
+  })?
   _annotateText;
 
   @override
@@ -186,15 +244,30 @@ base class FakeLanguageService implements LanguageService {
   bool isClosed = false;
 
   FakeLanguageService({
-    Future<AnalyzeSentimentResponse> Function(AnalyzeSentimentRequest request)?
+    Future<AnalyzeSentimentResponse> Function(
+      AnalyzeSentimentRequest request, {
+      RetryRunner? retry,
+    })?
     analyzeSentiment,
-    Future<AnalyzeEntitiesResponse> Function(AnalyzeEntitiesRequest request)?
+    Future<AnalyzeEntitiesResponse> Function(
+      AnalyzeEntitiesRequest request, {
+      RetryRunner? retry,
+    })?
     analyzeEntities,
-    Future<ClassifyTextResponse> Function(ClassifyTextRequest request)?
+    Future<ClassifyTextResponse> Function(
+      ClassifyTextRequest request, {
+      RetryRunner? retry,
+    })?
     classifyText,
-    Future<ModerateTextResponse> Function(ModerateTextRequest request)?
+    Future<ModerateTextResponse> Function(
+      ModerateTextRequest request, {
+      RetryRunner? retry,
+    })?
     moderateText,
-    Future<AnnotateTextResponse> Function(AnnotateTextRequest request)?
+    Future<AnnotateTextResponse> Function(
+      AnnotateTextRequest request, {
+      RetryRunner? retry,
+    })?
     annotateText,
   }) : _analyzeSentiment = analyzeSentiment,
        _analyzeEntities = analyzeEntities,
@@ -207,14 +280,18 @@ base class FakeLanguageService implements LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<AnalyzeSentimentResponse> analyzeSentiment(
-    AnalyzeSentimentRequest request,
-  ) async {
+    AnalyzeSentimentRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_analyzeSentiment case final analyzeSentiment?) {
-      return analyzeSentiment(request);
+      return analyzeSentiment(request, retry: retry);
     }
     throw UnsupportedError('analyzeSentiment');
   }
@@ -226,14 +303,18 @@ base class FakeLanguageService implements LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<AnalyzeEntitiesResponse> analyzeEntities(
-    AnalyzeEntitiesRequest request,
-  ) async {
+    AnalyzeEntitiesRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_analyzeEntities case final analyzeEntities?) {
-      return analyzeEntities(request);
+      return analyzeEntities(request, retry: retry);
     }
     throw UnsupportedError('analyzeEntities');
   }
@@ -243,12 +324,18 @@ base class FakeLanguageService implements LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ClassifyTextResponse> classifyText(ClassifyTextRequest request) async {
+  Future<ClassifyTextResponse> classifyText(
+    ClassifyTextRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_classifyText case final classifyText?) {
-      return classifyText(request);
+      return classifyText(request, retry: retry);
     }
     throw UnsupportedError('classifyText');
   }
@@ -258,12 +345,18 @@ base class FakeLanguageService implements LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ModerateTextResponse> moderateText(ModerateTextRequest request) async {
+  Future<ModerateTextResponse> moderateText(
+    ModerateTextRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_moderateText case final moderateText?) {
-      return moderateText(request);
+      return moderateText(request, retry: retry);
     }
     throw UnsupportedError('moderateText');
   }
@@ -273,12 +366,18 @@ base class FakeLanguageService implements LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<AnnotateTextResponse> annotateText(AnnotateTextRequest request) async {
+  Future<AnnotateTextResponse> annotateText(
+    AnnotateTextRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_annotateText case final annotateText?) {
-      return annotateText(request);
+      return annotateText(request, retry: retry);
     }
     throw UnsupportedError('annotateText');
   }

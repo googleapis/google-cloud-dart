@@ -33,6 +33,7 @@ library;
 import 'package:google_cloud_longrunning/longrunning.dart';
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:google_cloud_type/type.dart';
@@ -104,7 +105,13 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Document> getDocument(GetDocumentRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Document> getDocument(
+    GetDocumentRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}',
       queryParameters: {
@@ -117,7 +124,7 @@ final class Firestore {
           'requestOptions.requestTags': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Document.fromJson(response);
   }
 
@@ -126,9 +133,13 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListDocumentsResponse> listDocuments(
-    ListDocumentsRequest request,
-  ) async {
+    ListDocumentsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/${request.collectionId}',
       queryParameters: {
@@ -148,7 +159,7 @@ final class Firestore {
           'requestOptions.requestTags': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListDocumentsResponse.fromJson(response);
   }
 
@@ -157,7 +168,13 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Document> updateDocument(UpdateDocumentRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Document> updateDocument(
+    UpdateDocumentRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.document!.name}',
       queryParameters: {
@@ -174,7 +191,11 @@ final class Firestore {
           'requestOptions.requestTags': $1,
       },
     );
-    final response = await _client.patch(url, body: request.document);
+    final response = await _client.patch(
+      url,
+      body: request.document,
+      retry: retry ?? noRetry,
+    );
     return Document.fromJson(response);
   }
 
@@ -183,7 +204,13 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteDocument(DeleteDocumentRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteDocument(
+    DeleteDocumentRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}',
       queryParameters: {
@@ -196,7 +223,7 @@ final class Firestore {
           'requestOptions.requestTags': $1,
       },
     );
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Gets multiple documents.
@@ -207,14 +234,23 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Stream<BatchGetDocumentsResponse> batchGetDocuments(
-    BatchGetDocumentsRequest request,
-  ) {
+    BatchGetDocumentsRequest request, {
+    RetryRunner? retry,
+  }) {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:batchGet',
     );
     return _client
-        .postStreaming(url, body: request, enableSse: false)
+        .postStreaming(
+          url,
+          body: request,
+          enableSse: false,
+          retry: retry ?? noRetry,
+        )
         .map(BatchGetDocumentsResponse.fromJson);
   }
 
@@ -223,13 +259,21 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<BeginTransactionResponse> beginTransaction(
-    BeginTransactionRequest request,
-  ) async {
+    BeginTransactionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:beginTransaction',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return BeginTransactionResponse.fromJson(response);
   }
 
@@ -238,11 +282,21 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<CommitResponse> commit(CommitRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<CommitResponse> commit(
+    CommitRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:commit',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return CommitResponse.fromJson(response);
   }
 
@@ -251,11 +305,14 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> rollback(RollbackRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> rollback(RollbackRequest request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:rollback',
     );
-    await _client.post(url, body: request);
+    await _client.post(url, body: request, retry: retry ?? noRetry);
   }
 
   /// Runs a query.
@@ -263,10 +320,21 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Stream<RunQueryResponse> runQuery(RunQueryRequest request) {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Stream<RunQueryResponse> runQuery(
+    RunQueryRequest request, {
+    RetryRunner? retry,
+  }) {
     final url = _endPoint.replace(path: '/v1/${request.parent}:runQuery');
     return _client
-        .postStreaming(url, body: request, enableSse: false)
+        .postStreaming(
+          url,
+          body: request,
+          enableSse: false,
+          retry: retry ?? noRetry,
+        )
         .map(RunQueryResponse.fromJson);
   }
 
@@ -275,14 +343,23 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Stream<ExecutePipelineResponse> executePipeline(
-    ExecutePipelineRequest request,
-  ) {
+    ExecutePipelineRequest request, {
+    RetryRunner? retry,
+  }) {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:executePipeline',
     );
     return _client
-        .postStreaming(url, body: request, enableSse: false)
+        .postStreaming(
+          url,
+          body: request,
+          enableSse: false,
+          retry: retry ?? noRetry,
+        )
         .map(ExecutePipelineResponse.fromJson);
   }
 
@@ -303,14 +380,23 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Stream<RunAggregationQueryResponse> runAggregationQuery(
-    RunAggregationQueryRequest request,
-  ) {
+    RunAggregationQueryRequest request, {
+    RetryRunner? retry,
+  }) {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}:runAggregationQuery',
     );
     return _client
-        .postStreaming(url, body: request, enableSse: false)
+        .postStreaming(
+          url,
+          body: request,
+          enableSse: false,
+          retry: retry ?? noRetry,
+        )
         .map(RunAggregationQueryResponse.fromJson);
   }
 
@@ -321,11 +407,19 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<PartitionQueryResponse> partitionQuery(
-    PartitionQueryRequest request,
-  ) async {
+    PartitionQueryRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.parent}:partitionQuery');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return PartitionQueryResponse.fromJson(response);
   }
 
@@ -334,13 +428,21 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListCollectionIdsResponse> listCollectionIds(
-    ListCollectionIdsRequest request,
-  ) async {
+    ListCollectionIdsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}:listCollectionIds',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return ListCollectionIdsResponse.fromJson(response);
   }
 
@@ -358,11 +460,21 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<BatchWriteResponse> batchWrite(BatchWriteRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<BatchWriteResponse> batchWrite(
+    BatchWriteRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:batchWrite',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return BatchWriteResponse.fromJson(response);
   }
 
@@ -371,7 +483,13 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Document> createDocument(CreateDocumentRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Document> createDocument(
+    CreateDocumentRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/${request.collectionId}',
       queryParameters: {
@@ -384,7 +502,11 @@ final class Firestore {
           'requestOptions.requestTags': $1,
       },
     );
-    final response = await _client.post(url, body: request.document);
+    final response = await _client.post(
+      url,
+      body: request.document,
+      retry: retry ?? noRetry,
+    );
     return Document.fromJson(response);
   }
 
@@ -393,9 +515,13 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}/operations',
       queryParameters: {
@@ -408,7 +534,7 @@ final class Firestore {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -418,14 +544,17 @@ final class Firestore {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -434,9 +563,15 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteOperation(DeleteOperationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteOperation(
+    DeleteOperationRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Provides the `Operations` service functionality in this service.
@@ -444,9 +579,15 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:cancel');
-    await _client.post(url, body: request);
+    await _client.post(url, body: request, retry: retry ?? noRetry);
   }
 
   /// Closes the client and cleans up any resources associated with it.
@@ -457,50 +598,98 @@ final class Firestore {
 
 /// Testing fake for [Firestore].
 base class FakeFirestore implements Firestore {
-  final Future<Document> Function(GetDocumentRequest request)? _getDocument;
-  final Future<ListDocumentsResponse> Function(ListDocumentsRequest request)?
+  final Future<Document> Function(
+    GetDocumentRequest request, {
+    RetryRunner? retry,
+  })?
+  _getDocument;
+  final Future<ListDocumentsResponse> Function(
+    ListDocumentsRequest request, {
+    RetryRunner? retry,
+  })?
   _listDocuments;
-  final Future<Document> Function(UpdateDocumentRequest request)?
+  final Future<Document> Function(
+    UpdateDocumentRequest request, {
+    RetryRunner? retry,
+  })?
   _updateDocument;
-  final Future<void> Function(DeleteDocumentRequest request)? _deleteDocument;
+  final Future<void> Function(
+    DeleteDocumentRequest request, {
+    RetryRunner? retry,
+  })?
+  _deleteDocument;
   final Stream<BatchGetDocumentsResponse> Function(
-    BatchGetDocumentsRequest request,
-  )?
+    BatchGetDocumentsRequest request, {
+    RetryRunner? retry,
+  })?
   _batchGetDocuments;
   final Future<BeginTransactionResponse> Function(
-    BeginTransactionRequest request,
-  )?
+    BeginTransactionRequest request, {
+    RetryRunner? retry,
+  })?
   _beginTransaction;
-  final Future<CommitResponse> Function(CommitRequest request)? _commit;
-  final Future<void> Function(RollbackRequest request)? _rollback;
-  final Stream<RunQueryResponse> Function(RunQueryRequest request)? _runQuery;
+  final Future<CommitResponse> Function(
+    CommitRequest request, {
+    RetryRunner? retry,
+  })?
+  _commit;
+  final Future<void> Function(RollbackRequest request, {RetryRunner? retry})?
+  _rollback;
+  final Stream<RunQueryResponse> Function(
+    RunQueryRequest request, {
+    RetryRunner? retry,
+  })?
+  _runQuery;
   final Stream<ExecutePipelineResponse> Function(
-    ExecutePipelineRequest request,
-  )?
+    ExecutePipelineRequest request, {
+    RetryRunner? retry,
+  })?
   _executePipeline;
   final Stream<RunAggregationQueryResponse> Function(
-    RunAggregationQueryRequest request,
-  )?
+    RunAggregationQueryRequest request, {
+    RetryRunner? retry,
+  })?
   _runAggregationQuery;
-  final Future<PartitionQueryResponse> Function(PartitionQueryRequest request)?
+  final Future<PartitionQueryResponse> Function(
+    PartitionQueryRequest request, {
+    RetryRunner? retry,
+  })?
   _partitionQuery;
   final Future<ListCollectionIdsResponse> Function(
-    ListCollectionIdsRequest request,
-  )?
+    ListCollectionIdsRequest request, {
+    RetryRunner? retry,
+  })?
   _listCollectionIds;
-  final Future<BatchWriteResponse> Function(BatchWriteRequest request)?
+  final Future<BatchWriteResponse> Function(
+    BatchWriteRequest request, {
+    RetryRunner? retry,
+  })?
   _batchWrite;
-  final Future<Document> Function(CreateDocumentRequest request)?
+  final Future<Document> Function(
+    CreateDocumentRequest request, {
+    RetryRunner? retry,
+  })?
   _createDocument;
-  final Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+  final Future<ListOperationsResponse> Function(
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request)?
+  >(Operation<T, S> request, {RetryRunner? retry})?
   _getOperation;
-  final Future<void> Function(DeleteOperationRequest request)? _deleteOperation;
-  final Future<void> Function(CancelOperationRequest request)? _cancelOperation;
+  final Future<void> Function(
+    DeleteOperationRequest request, {
+    RetryRunner? retry,
+  })?
+  _deleteOperation;
+  final Future<void> Function(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  })?
+  _cancelOperation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -510,43 +699,86 @@ base class FakeFirestore implements Firestore {
   bool isClosed = false;
 
   FakeFirestore({
-    Future<Document> Function(GetDocumentRequest request)? getDocument,
-    Future<ListDocumentsResponse> Function(ListDocumentsRequest request)?
+    Future<Document> Function(GetDocumentRequest request, {RetryRunner? retry})?
+    getDocument,
+    Future<ListDocumentsResponse> Function(
+      ListDocumentsRequest request, {
+      RetryRunner? retry,
+    })?
     listDocuments,
-    Future<Document> Function(UpdateDocumentRequest request)? updateDocument,
-    Future<void> Function(DeleteDocumentRequest request)? deleteDocument,
+    Future<Document> Function(
+      UpdateDocumentRequest request, {
+      RetryRunner? retry,
+    })?
+    updateDocument,
+    Future<void> Function(DeleteDocumentRequest request, {RetryRunner? retry})?
+    deleteDocument,
     Stream<BatchGetDocumentsResponse> Function(
-      BatchGetDocumentsRequest request,
-    )?
+      BatchGetDocumentsRequest request, {
+      RetryRunner? retry,
+    })?
     batchGetDocuments,
-    Future<BeginTransactionResponse> Function(BeginTransactionRequest request)?
+    Future<BeginTransactionResponse> Function(
+      BeginTransactionRequest request, {
+      RetryRunner? retry,
+    })?
     beginTransaction,
-    Future<CommitResponse> Function(CommitRequest request)? commit,
-    Future<void> Function(RollbackRequest request)? rollback,
-    Stream<RunQueryResponse> Function(RunQueryRequest request)? runQuery,
-    Stream<ExecutePipelineResponse> Function(ExecutePipelineRequest request)?
+    Future<CommitResponse> Function(
+      CommitRequest request, {
+      RetryRunner? retry,
+    })?
+    commit,
+    Future<void> Function(RollbackRequest request, {RetryRunner? retry})?
+    rollback,
+    Stream<RunQueryResponse> Function(
+      RunQueryRequest request, {
+      RetryRunner? retry,
+    })?
+    runQuery,
+    Stream<ExecutePipelineResponse> Function(
+      ExecutePipelineRequest request, {
+      RetryRunner? retry,
+    })?
     executePipeline,
     Stream<RunAggregationQueryResponse> Function(
-      RunAggregationQueryRequest request,
-    )?
+      RunAggregationQueryRequest request, {
+      RetryRunner? retry,
+    })?
     runAggregationQuery,
-    Future<PartitionQueryResponse> Function(PartitionQueryRequest request)?
+    Future<PartitionQueryResponse> Function(
+      PartitionQueryRequest request, {
+      RetryRunner? retry,
+    })?
     partitionQuery,
     Future<ListCollectionIdsResponse> Function(
-      ListCollectionIdsRequest request,
-    )?
+      ListCollectionIdsRequest request, {
+      RetryRunner? retry,
+    })?
     listCollectionIds,
-    Future<BatchWriteResponse> Function(BatchWriteRequest request)? batchWrite,
-    Future<Document> Function(CreateDocumentRequest request)? createDocument,
-    Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+    Future<BatchWriteResponse> Function(
+      BatchWriteRequest request, {
+      RetryRunner? retry,
+    })?
+    batchWrite,
+    Future<Document> Function(
+      CreateDocumentRequest request, {
+      RetryRunner? retry,
+    })?
+    createDocument,
+    Future<ListOperationsResponse> Function(
+      ListOperationsRequest request, {
+      RetryRunner? retry,
+    })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request)?
+    >(Operation<T, S> request, {RetryRunner? retry})?
     getOperation,
-    Future<void> Function(DeleteOperationRequest request)? deleteOperation,
-    Future<void> Function(CancelOperationRequest request)? cancelOperation,
+    Future<void> Function(DeleteOperationRequest request, {RetryRunner? retry})?
+    deleteOperation,
+    Future<void> Function(CancelOperationRequest request, {RetryRunner? retry})?
+    cancelOperation,
   }) : _getDocument = getDocument,
        _listDocuments = listDocuments,
        _updateDocument = updateDocument,
@@ -572,12 +804,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Document> getDocument(GetDocumentRequest request) async {
+  Future<Document> getDocument(
+    GetDocumentRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getDocument case final getDocument?) {
-      return getDocument(request);
+      return getDocument(request, retry: retry);
     }
     throw UnsupportedError('getDocument');
   }
@@ -587,14 +825,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListDocumentsResponse> listDocuments(
-    ListDocumentsRequest request,
-  ) async {
+    ListDocumentsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listDocuments case final listDocuments?) {
-      return listDocuments(request);
+      return listDocuments(request, retry: retry);
     }
     throw UnsupportedError('listDocuments');
   }
@@ -604,12 +846,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Document> updateDocument(UpdateDocumentRequest request) async {
+  Future<Document> updateDocument(
+    UpdateDocumentRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateDocument case final updateDocument?) {
-      return updateDocument(request);
+      return updateDocument(request, retry: retry);
     }
     throw UnsupportedError('updateDocument');
   }
@@ -619,12 +867,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteDocument(DeleteDocumentRequest request) async {
+  Future<void> deleteDocument(
+    DeleteDocumentRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteDocument case final deleteDocument?) {
-      return deleteDocument(request);
+      return deleteDocument(request, retry: retry);
     }
     throw UnsupportedError('deleteDocument');
   }
@@ -637,13 +891,17 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Stream<BatchGetDocumentsResponse> batchGetDocuments(
-    BatchGetDocumentsRequest request,
-  ) {
+    BatchGetDocumentsRequest request, {
+    RetryRunner? retry,
+  }) {
     if (isClosed) throw StateError('Service is closed');
     if (_batchGetDocuments case final batchGetDocuments?) {
-      return batchGetDocuments(request);
+      return batchGetDocuments(request, retry: retry);
     }
     throw UnsupportedError('batchGetDocuments');
   }
@@ -653,14 +911,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<BeginTransactionResponse> beginTransaction(
-    BeginTransactionRequest request,
-  ) async {
+    BeginTransactionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_beginTransaction case final beginTransaction?) {
-      return beginTransaction(request);
+      return beginTransaction(request, retry: retry);
     }
     throw UnsupportedError('beginTransaction');
   }
@@ -670,12 +932,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<CommitResponse> commit(CommitRequest request) async {
+  Future<CommitResponse> commit(
+    CommitRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_commit case final commit?) {
-      return commit(request);
+      return commit(request, retry: retry);
     }
     throw UnsupportedError('commit');
   }
@@ -685,12 +953,15 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> rollback(RollbackRequest request) async {
+  Future<void> rollback(RollbackRequest request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_rollback case final rollback?) {
-      return rollback(request);
+      return rollback(request, retry: retry);
     }
     throw UnsupportedError('rollback');
   }
@@ -700,11 +971,17 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Stream<RunQueryResponse> runQuery(RunQueryRequest request) {
+  Stream<RunQueryResponse> runQuery(
+    RunQueryRequest request, {
+    RetryRunner? retry,
+  }) {
     if (isClosed) throw StateError('Service is closed');
     if (_runQuery case final runQuery?) {
-      return runQuery(request);
+      return runQuery(request, retry: retry);
     }
     throw UnsupportedError('runQuery');
   }
@@ -714,13 +991,17 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Stream<ExecutePipelineResponse> executePipeline(
-    ExecutePipelineRequest request,
-  ) {
+    ExecutePipelineRequest request, {
+    RetryRunner? retry,
+  }) {
     if (isClosed) throw StateError('Service is closed');
     if (_executePipeline case final executePipeline?) {
-      return executePipeline(request);
+      return executePipeline(request, retry: retry);
     }
     throw UnsupportedError('executePipeline');
   }
@@ -742,13 +1023,17 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Stream<RunAggregationQueryResponse> runAggregationQuery(
-    RunAggregationQueryRequest request,
-  ) {
+    RunAggregationQueryRequest request, {
+    RetryRunner? retry,
+  }) {
     if (isClosed) throw StateError('Service is closed');
     if (_runAggregationQuery case final runAggregationQuery?) {
-      return runAggregationQuery(request);
+      return runAggregationQuery(request, retry: retry);
     }
     throw UnsupportedError('runAggregationQuery');
   }
@@ -760,14 +1045,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<PartitionQueryResponse> partitionQuery(
-    PartitionQueryRequest request,
-  ) async {
+    PartitionQueryRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_partitionQuery case final partitionQuery?) {
-      return partitionQuery(request);
+      return partitionQuery(request, retry: retry);
     }
     throw UnsupportedError('partitionQuery');
   }
@@ -777,14 +1066,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListCollectionIdsResponse> listCollectionIds(
-    ListCollectionIdsRequest request,
-  ) async {
+    ListCollectionIdsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listCollectionIds case final listCollectionIds?) {
-      return listCollectionIds(request);
+      return listCollectionIds(request, retry: retry);
     }
     throw UnsupportedError('listCollectionIds');
   }
@@ -803,12 +1096,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<BatchWriteResponse> batchWrite(BatchWriteRequest request) async {
+  Future<BatchWriteResponse> batchWrite(
+    BatchWriteRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_batchWrite case final batchWrite?) {
-      return batchWrite(request);
+      return batchWrite(request, retry: retry);
     }
     throw UnsupportedError('batchWrite');
   }
@@ -818,12 +1117,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Document> createDocument(CreateDocumentRequest request) async {
+  Future<Document> createDocument(
+    CreateDocumentRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createDocument case final createDocument?) {
-      return createDocument(request);
+      return createDocument(request, retry: retry);
     }
     throw UnsupportedError('createDocument');
   }
@@ -833,14 +1138,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request);
+      return listOperations(request, retry: retry);
     }
     throw UnsupportedError('listOperations');
   }
@@ -850,15 +1159,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request);
+      return getOperation(request, retry: retry);
     }
     throw UnsupportedError('getOperation');
   }
@@ -868,12 +1180,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteOperation(DeleteOperationRequest request) async {
+  Future<void> deleteOperation(
+    DeleteOperationRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteOperation case final deleteOperation?) {
-      return deleteOperation(request);
+      return deleteOperation(request, retry: retry);
     }
     throw UnsupportedError('deleteOperation');
   }
@@ -883,12 +1201,18 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_cancelOperation case final cancelOperation?) {
-      return cancelOperation(request);
+      return cancelOperation(request, retry: retry);
     }
     throw UnsupportedError('cancelOperation');
   }

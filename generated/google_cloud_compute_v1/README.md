@@ -22,6 +22,8 @@ The Google Cloud client library for the Compute Engine API.
 
 The Google Cloud client library for the Compute Engine API.
 
+Compute Engine is an infrastructure as a service (IaaS) product that offers self-managed virtual machine (VM) instances and bare metal instances.
+
 ## Agent Skills
 
 This package supports [Agent Skills](https://agentskills.io/home).
@@ -34,5 +36,3 @@ dart pub add google_cloud_compute_v1
 dart pub get
 dart run skills@ get
 ```
-
-Compute Engine is an infrastructure as a service (IaaS) product that offers self-managed virtual machine (VM) instances and bare metal instances.

@@ -34,6 +34,7 @@ import 'package:google_cloud_iam_v1/iam.dart';
 import 'package:google_cloud_location/location.dart';
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:http/http.dart' as http;
@@ -106,7 +107,13 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListSecretsResponse> listSecrets(ListSecretsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ListSecretsResponse> listSecrets(
+    ListSecretsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/secrets',
       queryParameters: {
@@ -117,7 +124,7 @@ final class SecretManagerService {
         if (request.filter case final $1 when $1.isNotDefault) 'filter': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListSecretsResponse.fromJson(response);
   }
 
@@ -127,14 +134,24 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Secret> createSecret(CreateSecretRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Secret> createSecret(
+    CreateSecretRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/secrets',
       queryParameters: {
         if (request.secretId case final $1 when $1.isNotDefault) 'secretId': $1,
       },
     );
-    final response = await _client.post(url, body: request.secret);
+    final response = await _client.post(
+      url,
+      body: request.secret,
+      retry: retry ?? noRetry,
+    );
     return Secret.fromJson(response);
   }
 
@@ -145,11 +162,19 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<SecretVersion> addSecretVersion(
-    AddSecretVersionRequest request,
-  ) async {
+    AddSecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.parent}:addVersion');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -158,9 +183,15 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Secret> getSecret(GetSecretRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Secret> getSecret(
+    GetSecretRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Secret.fromJson(response);
   }
 
@@ -170,14 +201,24 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Secret> updateSecret(UpdateSecretRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Secret> updateSecret(
+    UpdateSecretRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.secret!.name}',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.secret);
+    final response = await _client.patch(
+      url,
+      body: request.secret,
+      retry: retry ?? noRetry,
+    );
     return Secret.fromJson(response);
   }
 
@@ -186,14 +227,20 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteSecret(DeleteSecretRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<void> deleteSecret(
+    DeleteSecretRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}',
       queryParameters: {
         if (request.etag case final $1 when $1.isNotDefault) 'etag': $1,
       },
     );
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry);
   }
 
   /// Lists `SecretVersions`. This
@@ -202,9 +249,13 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListSecretVersionsResponse> listSecretVersions(
-    ListSecretVersionsRequest request,
-  ) async {
+    ListSecretVersionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/versions',
       queryParameters: {
@@ -215,7 +266,7 @@ final class SecretManagerService {
         if (request.filter case final $1 when $1.isNotDefault) 'filter': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListSecretVersionsResponse.fromJson(response);
   }
 
@@ -228,11 +279,15 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<SecretVersion> getSecretVersion(
-    GetSecretVersionRequest request,
-  ) async {
+    GetSecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return SecretVersion.fromJson(response);
   }
 
@@ -245,11 +300,15 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<AccessSecretVersionResponse> accessSecretVersion(
-    AccessSecretVersionRequest request,
-  ) async {
+    AccessSecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:access');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return AccessSecretVersionResponse.fromJson(response);
   }
 
@@ -262,11 +321,19 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<SecretVersion> disableSecretVersion(
-    DisableSecretVersionRequest request,
-  ) async {
+    DisableSecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:disable');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -279,11 +346,19 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<SecretVersion> enableSecretVersion(
-    EnableSecretVersionRequest request,
-  ) async {
+    EnableSecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:enable');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -297,11 +372,19 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<SecretVersion> destroySecretVersion(
-    DestroySecretVersionRequest request,
-  ) async {
+    DestroySecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:destroy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -316,9 +399,19 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Policy> setIamPolicy(SetIamPolicyRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Policy> setIamPolicy(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.resource}:setIamPolicy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Policy.fromJson(response);
   }
 
@@ -328,7 +421,13 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Policy> getIamPolicy(GetIamPolicyRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Policy> getIamPolicy(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.resource}:getIamPolicy',
       queryParameters: {
@@ -337,7 +436,7 @@ final class SecretManagerService {
           'options.requestedPolicyVersion': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Policy.fromJson(response);
   }
 
@@ -352,13 +451,21 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<TestIamPermissionsResponse> testIamPermissions(
-    TestIamPermissionsRequest request,
-  ) async {
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.resource}:testIamPermissions',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return TestIamPermissionsResponse.fromJson(response);
   }
 
@@ -371,13 +478,21 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<SecretVersion> enableManagedRotation(
-    EnableManagedRotationRequest request,
-  ) async {
+    EnableManagedRotationRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}:enableManagedRotation',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -388,9 +503,19 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<SecretVersion> rotateSecret(RotateSecretRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<SecretVersion> rotateSecret(
+    RotateSecretRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.parent}:rotateSecret');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -399,9 +524,13 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListLocationsResponse> listLocations(
-    ListLocationsRequest request,
-  ) async {
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}/locations',
       queryParameters: {
@@ -412,7 +541,7 @@ final class SecretManagerService {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListLocationsResponse.fromJson(response);
   }
 
@@ -421,9 +550,15 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Location> getLocation(GetLocationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Location> getLocation(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Location.fromJson(response);
   }
 
@@ -435,43 +570,98 @@ final class SecretManagerService {
 
 /// Testing fake for [SecretManagerService].
 base class FakeSecretManagerService implements SecretManagerService {
-  final Future<ListSecretsResponse> Function(ListSecretsRequest request)?
+  final Future<ListSecretsResponse> Function(
+    ListSecretsRequest request, {
+    RetryRunner? retry,
+  })?
   _listSecrets;
-  final Future<Secret> Function(CreateSecretRequest request)? _createSecret;
-  final Future<SecretVersion> Function(AddSecretVersionRequest request)?
+  final Future<Secret> Function(
+    CreateSecretRequest request, {
+    RetryRunner? retry,
+  })?
+  _createSecret;
+  final Future<SecretVersion> Function(
+    AddSecretVersionRequest request, {
+    RetryRunner? retry,
+  })?
   _addSecretVersion;
-  final Future<Secret> Function(GetSecretRequest request)? _getSecret;
-  final Future<Secret> Function(UpdateSecretRequest request)? _updateSecret;
-  final Future<void> Function(DeleteSecretRequest request)? _deleteSecret;
+  final Future<Secret> Function(GetSecretRequest request, {RetryRunner? retry})?
+  _getSecret;
+  final Future<Secret> Function(
+    UpdateSecretRequest request, {
+    RetryRunner? retry,
+  })?
+  _updateSecret;
+  final Future<void> Function(
+    DeleteSecretRequest request, {
+    RetryRunner? retry,
+  })?
+  _deleteSecret;
   final Future<ListSecretVersionsResponse> Function(
-    ListSecretVersionsRequest request,
-  )?
+    ListSecretVersionsRequest request, {
+    RetryRunner? retry,
+  })?
   _listSecretVersions;
-  final Future<SecretVersion> Function(GetSecretVersionRequest request)?
+  final Future<SecretVersion> Function(
+    GetSecretVersionRequest request, {
+    RetryRunner? retry,
+  })?
   _getSecretVersion;
   final Future<AccessSecretVersionResponse> Function(
-    AccessSecretVersionRequest request,
-  )?
+    AccessSecretVersionRequest request, {
+    RetryRunner? retry,
+  })?
   _accessSecretVersion;
-  final Future<SecretVersion> Function(DisableSecretVersionRequest request)?
+  final Future<SecretVersion> Function(
+    DisableSecretVersionRequest request, {
+    RetryRunner? retry,
+  })?
   _disableSecretVersion;
-  final Future<SecretVersion> Function(EnableSecretVersionRequest request)?
+  final Future<SecretVersion> Function(
+    EnableSecretVersionRequest request, {
+    RetryRunner? retry,
+  })?
   _enableSecretVersion;
-  final Future<SecretVersion> Function(DestroySecretVersionRequest request)?
+  final Future<SecretVersion> Function(
+    DestroySecretVersionRequest request, {
+    RetryRunner? retry,
+  })?
   _destroySecretVersion;
-  final Future<Policy> Function(SetIamPolicyRequest request)? _setIamPolicy;
-  final Future<Policy> Function(GetIamPolicyRequest request)? _getIamPolicy;
+  final Future<Policy> Function(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  })?
+  _setIamPolicy;
+  final Future<Policy> Function(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  })?
+  _getIamPolicy;
   final Future<TestIamPermissionsResponse> Function(
-    TestIamPermissionsRequest request,
-  )?
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  })?
   _testIamPermissions;
-  final Future<SecretVersion> Function(EnableManagedRotationRequest request)?
+  final Future<SecretVersion> Function(
+    EnableManagedRotationRequest request, {
+    RetryRunner? retry,
+  })?
   _enableManagedRotation;
-  final Future<SecretVersion> Function(RotateSecretRequest request)?
+  final Future<SecretVersion> Function(
+    RotateSecretRequest request, {
+    RetryRunner? retry,
+  })?
   _rotateSecret;
-  final Future<ListLocationsResponse> Function(ListLocationsRequest request)?
+  final Future<ListLocationsResponse> Function(
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  })?
   _listLocations;
-  final Future<Location> Function(GetLocationRequest request)? _getLocation;
+  final Future<Location> Function(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+  })?
+  _getLocation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -481,42 +671,80 @@ base class FakeSecretManagerService implements SecretManagerService {
   bool isClosed = false;
 
   FakeSecretManagerService({
-    Future<ListSecretsResponse> Function(ListSecretsRequest request)?
+    Future<ListSecretsResponse> Function(
+      ListSecretsRequest request, {
+      RetryRunner? retry,
+    })?
     listSecrets,
-    Future<Secret> Function(CreateSecretRequest request)? createSecret,
-    Future<SecretVersion> Function(AddSecretVersionRequest request)?
+    Future<Secret> Function(CreateSecretRequest request, {RetryRunner? retry})?
+    createSecret,
+    Future<SecretVersion> Function(
+      AddSecretVersionRequest request, {
+      RetryRunner? retry,
+    })?
     addSecretVersion,
-    Future<Secret> Function(GetSecretRequest request)? getSecret,
-    Future<Secret> Function(UpdateSecretRequest request)? updateSecret,
-    Future<void> Function(DeleteSecretRequest request)? deleteSecret,
+    Future<Secret> Function(GetSecretRequest request, {RetryRunner? retry})?
+    getSecret,
+    Future<Secret> Function(UpdateSecretRequest request, {RetryRunner? retry})?
+    updateSecret,
+    Future<void> Function(DeleteSecretRequest request, {RetryRunner? retry})?
+    deleteSecret,
     Future<ListSecretVersionsResponse> Function(
-      ListSecretVersionsRequest request,
-    )?
+      ListSecretVersionsRequest request, {
+      RetryRunner? retry,
+    })?
     listSecretVersions,
-    Future<SecretVersion> Function(GetSecretVersionRequest request)?
+    Future<SecretVersion> Function(
+      GetSecretVersionRequest request, {
+      RetryRunner? retry,
+    })?
     getSecretVersion,
     Future<AccessSecretVersionResponse> Function(
-      AccessSecretVersionRequest request,
-    )?
+      AccessSecretVersionRequest request, {
+      RetryRunner? retry,
+    })?
     accessSecretVersion,
-    Future<SecretVersion> Function(DisableSecretVersionRequest request)?
+    Future<SecretVersion> Function(
+      DisableSecretVersionRequest request, {
+      RetryRunner? retry,
+    })?
     disableSecretVersion,
-    Future<SecretVersion> Function(EnableSecretVersionRequest request)?
+    Future<SecretVersion> Function(
+      EnableSecretVersionRequest request, {
+      RetryRunner? retry,
+    })?
     enableSecretVersion,
-    Future<SecretVersion> Function(DestroySecretVersionRequest request)?
+    Future<SecretVersion> Function(
+      DestroySecretVersionRequest request, {
+      RetryRunner? retry,
+    })?
     destroySecretVersion,
-    Future<Policy> Function(SetIamPolicyRequest request)? setIamPolicy,
-    Future<Policy> Function(GetIamPolicyRequest request)? getIamPolicy,
+    Future<Policy> Function(SetIamPolicyRequest request, {RetryRunner? retry})?
+    setIamPolicy,
+    Future<Policy> Function(GetIamPolicyRequest request, {RetryRunner? retry})?
+    getIamPolicy,
     Future<TestIamPermissionsResponse> Function(
-      TestIamPermissionsRequest request,
-    )?
+      TestIamPermissionsRequest request, {
+      RetryRunner? retry,
+    })?
     testIamPermissions,
-    Future<SecretVersion> Function(EnableManagedRotationRequest request)?
+    Future<SecretVersion> Function(
+      EnableManagedRotationRequest request, {
+      RetryRunner? retry,
+    })?
     enableManagedRotation,
-    Future<SecretVersion> Function(RotateSecretRequest request)? rotateSecret,
-    Future<ListLocationsResponse> Function(ListLocationsRequest request)?
+    Future<SecretVersion> Function(
+      RotateSecretRequest request, {
+      RetryRunner? retry,
+    })?
+    rotateSecret,
+    Future<ListLocationsResponse> Function(
+      ListLocationsRequest request, {
+      RetryRunner? retry,
+    })?
     listLocations,
-    Future<Location> Function(GetLocationRequest request)? getLocation,
+    Future<Location> Function(GetLocationRequest request, {RetryRunner? retry})?
+    getLocation,
   }) : _listSecrets = listSecrets,
        _createSecret = createSecret,
        _addSecretVersion = addSecretVersion,
@@ -542,12 +770,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ListSecretsResponse> listSecrets(ListSecretsRequest request) async {
+  Future<ListSecretsResponse> listSecrets(
+    ListSecretsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listSecrets case final listSecrets?) {
-      return listSecrets(request);
+      return listSecrets(request, retry: retry);
     }
     throw UnsupportedError('listSecrets');
   }
@@ -558,12 +792,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Secret> createSecret(CreateSecretRequest request) async {
+  Future<Secret> createSecret(
+    CreateSecretRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createSecret case final createSecret?) {
-      return createSecret(request);
+      return createSecret(request, retry: retry);
     }
     throw UnsupportedError('createSecret');
   }
@@ -575,14 +815,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<SecretVersion> addSecretVersion(
-    AddSecretVersionRequest request,
-  ) async {
+    AddSecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_addSecretVersion case final addSecretVersion?) {
-      return addSecretVersion(request);
+      return addSecretVersion(request, retry: retry);
     }
     throw UnsupportedError('addSecretVersion');
   }
@@ -592,12 +836,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Secret> getSecret(GetSecretRequest request) async {
+  Future<Secret> getSecret(
+    GetSecretRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getSecret case final getSecret?) {
-      return getSecret(request);
+      return getSecret(request, retry: retry);
     }
     throw UnsupportedError('getSecret');
   }
@@ -608,12 +858,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Secret> updateSecret(UpdateSecretRequest request) async {
+  Future<Secret> updateSecret(
+    UpdateSecretRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateSecret case final updateSecret?) {
-      return updateSecret(request);
+      return updateSecret(request, retry: retry);
     }
     throw UnsupportedError('updateSecret');
   }
@@ -623,12 +879,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<void> deleteSecret(DeleteSecretRequest request) async {
+  Future<void> deleteSecret(
+    DeleteSecretRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteSecret case final deleteSecret?) {
-      return deleteSecret(request);
+      return deleteSecret(request, retry: retry);
     }
     throw UnsupportedError('deleteSecret');
   }
@@ -639,14 +901,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListSecretVersionsResponse> listSecretVersions(
-    ListSecretVersionsRequest request,
-  ) async {
+    ListSecretVersionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listSecretVersions case final listSecretVersions?) {
-      return listSecretVersions(request);
+      return listSecretVersions(request, retry: retry);
     }
     throw UnsupportedError('listSecretVersions');
   }
@@ -660,14 +926,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<SecretVersion> getSecretVersion(
-    GetSecretVersionRequest request,
-  ) async {
+    GetSecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getSecretVersion case final getSecretVersion?) {
-      return getSecretVersion(request);
+      return getSecretVersion(request, retry: retry);
     }
     throw UnsupportedError('getSecretVersion');
   }
@@ -681,14 +951,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<AccessSecretVersionResponse> accessSecretVersion(
-    AccessSecretVersionRequest request,
-  ) async {
+    AccessSecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_accessSecretVersion case final accessSecretVersion?) {
-      return accessSecretVersion(request);
+      return accessSecretVersion(request, retry: retry);
     }
     throw UnsupportedError('accessSecretVersion');
   }
@@ -702,14 +976,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<SecretVersion> disableSecretVersion(
-    DisableSecretVersionRequest request,
-  ) async {
+    DisableSecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_disableSecretVersion case final disableSecretVersion?) {
-      return disableSecretVersion(request);
+      return disableSecretVersion(request, retry: retry);
     }
     throw UnsupportedError('disableSecretVersion');
   }
@@ -723,14 +1001,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<SecretVersion> enableSecretVersion(
-    EnableSecretVersionRequest request,
-  ) async {
+    EnableSecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_enableSecretVersion case final enableSecretVersion?) {
-      return enableSecretVersion(request);
+      return enableSecretVersion(request, retry: retry);
     }
     throw UnsupportedError('enableSecretVersion');
   }
@@ -745,14 +1027,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<SecretVersion> destroySecretVersion(
-    DestroySecretVersionRequest request,
-  ) async {
+    DestroySecretVersionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_destroySecretVersion case final destroySecretVersion?) {
-      return destroySecretVersion(request);
+      return destroySecretVersion(request, retry: retry);
     }
     throw UnsupportedError('destroySecretVersion');
   }
@@ -768,12 +1054,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Policy> setIamPolicy(SetIamPolicyRequest request) async {
+  Future<Policy> setIamPolicy(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_setIamPolicy case final setIamPolicy?) {
-      return setIamPolicy(request);
+      return setIamPolicy(request, retry: retry);
     }
     throw UnsupportedError('setIamPolicy');
   }
@@ -784,12 +1076,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Policy> getIamPolicy(GetIamPolicyRequest request) async {
+  Future<Policy> getIamPolicy(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getIamPolicy case final getIamPolicy?) {
-      return getIamPolicy(request);
+      return getIamPolicy(request, retry: retry);
     }
     throw UnsupportedError('getIamPolicy');
   }
@@ -805,14 +1103,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<TestIamPermissionsResponse> testIamPermissions(
-    TestIamPermissionsRequest request,
-  ) async {
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_testIamPermissions case final testIamPermissions?) {
-      return testIamPermissions(request);
+      return testIamPermissions(request, retry: retry);
     }
     throw UnsupportedError('testIamPermissions');
   }
@@ -826,14 +1128,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<SecretVersion> enableManagedRotation(
-    EnableManagedRotationRequest request,
-  ) async {
+    EnableManagedRotationRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_enableManagedRotation case final enableManagedRotation?) {
-      return enableManagedRotation(request);
+      return enableManagedRotation(request, retry: retry);
     }
     throw UnsupportedError('enableManagedRotation');
   }
@@ -845,12 +1151,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<SecretVersion> rotateSecret(RotateSecretRequest request) async {
+  Future<SecretVersion> rotateSecret(
+    RotateSecretRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_rotateSecret case final rotateSecret?) {
-      return rotateSecret(request);
+      return rotateSecret(request, retry: retry);
     }
     throw UnsupportedError('rotateSecret');
   }
@@ -860,14 +1172,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListLocationsResponse> listLocations(
-    ListLocationsRequest request,
-  ) async {
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLocations case final listLocations?) {
-      return listLocations(request);
+      return listLocations(request, retry: retry);
     }
     throw UnsupportedError('listLocations');
   }
@@ -877,12 +1193,18 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Location> getLocation(GetLocationRequest request) async {
+  Future<Location> getLocation(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getLocation case final getLocation?) {
-      return getLocation(request);
+      return getLocation(request, retry: retry);
     }
     throw UnsupportedError('getLocation');
   }
