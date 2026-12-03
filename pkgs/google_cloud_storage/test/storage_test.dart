@@ -138,57 +138,13 @@ void main() async {
         emitsInOrder([emitsError(isA<StateError>()), emitsDone]),
       );
     });
-
-    test(
-      'custom apiEndpoint with useAuthWithCustomEndpoint: false uses http',
-      () async {
-        late Uri actualUrl;
-        final mockClient = MockClient((request) async {
-          actualUrl = request.url;
-          return http.Response('{"name": "b"}', 200);
-        });
-
-        storage = Storage(
-          apiEndpoint: '127.0.0.1:9199',
-          useAuthWithCustomEndpoint: false,
-          projectId: 'my-project',
-          client: mockClient,
-        );
-        addTearDown(storage.close);
-
-        await storage.bucketMetadata('b');
-        expect(actualUrl.scheme, 'http');
-        expect(actualUrl.host, '127.0.0.1');
-        expect(actualUrl.port, 9199);
-      },
-    );
-
-    test(
-      'custom apiEndpoint with useAuthWithCustomEndpoint: true uses https',
-      () async {
-        late Uri actualUrl;
-        final mockClient = MockClient((request) async {
-          actualUrl = request.url;
-          return http.Response('{"name": "b"}', 200);
-        });
-
-        storage = Storage(
-          apiEndpoint: 'storage.us-central1.rep.googleapis.com',
-          useAuthWithCustomEndpoint: true,
-          projectId: 'my-project',
-          client: mockClient,
-        );
-        addTearDown(storage.close);
-
-        await storage.bucketMetadata('b');
-        expect(actualUrl.scheme, 'https');
-        expect(actualUrl.host, 'storage.us-central1.rep.googleapis.com');
-        expect(actualUrl.port, 443);
-      },
-    );
   });
 
-  group('calculateBaseUrl / calculateClient / calculateProjectId', () {
+  group('correct url/client/project', () {
+    // A table-driven test that verifies that the storage factory correctly
+    // initializes `_projectId`, `_baseUrl`, and `_httpClient` based on
+    // permutations of input arguments to that factory, plus the value of the
+    // `STORAGE_EMULATOR_HOST` environment variable.
     final explicitClient = MockClient((_) async => http.Response('', 200));
     final defaultClient = MockClient((_) async => http.Response('', 200));
     final unauthClient = MockClient((_) async => http.Response('', 200));
@@ -198,7 +154,7 @@ void main() async {
         description: 'default (no endpoint, no emulator)',
         apiEndpoint: null,
         useAuthWithCustomEndpoint: true,
-        emulatorHost: null,
+        storageEmulatorHost: null,
         expectedUrl: Uri.https('storage.googleapis.com'),
         expectedClient: defaultClient,
         expectedProject: 'default-project',
@@ -209,7 +165,7 @@ void main() async {
             'apiEndpoint',
         apiEndpoint: null,
         useAuthWithCustomEndpoint: false,
-        emulatorHost: null,
+        storageEmulatorHost: null,
         expectedUrl: Uri.https('storage.googleapis.com'),
         expectedClient: defaultClient,
         expectedProject: 'default-project',
@@ -218,7 +174,7 @@ void main() async {
         description: 'emulator host (bare host:port)',
         apiEndpoint: null,
         useAuthWithCustomEndpoint: true,
-        emulatorHost: '127.0.0.1:9199',
+        storageEmulatorHost: '127.0.0.1:9199',
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
         expectedProject: Storage.noProject,
@@ -227,7 +183,7 @@ void main() async {
         description: 'emulator host with useAuthWithCustomEndpoint: false',
         apiEndpoint: null,
         useAuthWithCustomEndpoint: false,
-        emulatorHost: '127.0.0.1:9199',
+        storageEmulatorHost: '127.0.0.1:9199',
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
         expectedProject: Storage.noProject,
@@ -236,7 +192,7 @@ void main() async {
         description: 'emulator host with http:// scheme',
         apiEndpoint: null,
         useAuthWithCustomEndpoint: true,
-        emulatorHost: 'http://127.0.0.1:9199',
+        storageEmulatorHost: 'http://127.0.0.1:9199',
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
         expectedProject: Storage.noProject,
@@ -245,7 +201,7 @@ void main() async {
         description: 'emulator host with https:// scheme',
         apiEndpoint: null,
         useAuthWithCustomEndpoint: true,
-        emulatorHost: 'https://localhost:4443',
+        storageEmulatorHost: 'https://localhost:4443',
         expectedUrl: Uri.https('localhost:4443'),
         expectedClient: unauthClient,
         expectedProject: Storage.noProject,
@@ -254,7 +210,7 @@ void main() async {
         description: 'custom apiEndpoint without auth (no emulator)',
         apiEndpoint: '127.0.0.1:9199',
         useAuthWithCustomEndpoint: false,
-        emulatorHost: null,
+        storageEmulatorHost: null,
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
         expectedProject: 'default-project',
@@ -263,7 +219,7 @@ void main() async {
         description: 'custom apiEndpoint without auth overrides emulator',
         apiEndpoint: '127.0.0.1:9199',
         useAuthWithCustomEndpoint: false,
-        emulatorHost: 'localhost:4443',
+        storageEmulatorHost: 'localhost:4443',
         expectedUrl: Uri.http('127.0.0.1:9199'),
         expectedClient: unauthClient,
         expectedProject: 'default-project',
@@ -272,7 +228,7 @@ void main() async {
         description: 'custom apiEndpoint with auth (no emulator)',
         apiEndpoint: 'storage.us-central1.rep.googleapis.com',
         useAuthWithCustomEndpoint: true,
-        emulatorHost: null,
+        storageEmulatorHost: null,
         expectedUrl: Uri.https('storage.us-central1.rep.googleapis.com'),
         expectedClient: defaultClient,
         expectedProject: 'default-project',
@@ -281,7 +237,7 @@ void main() async {
         description: 'custom apiEndpoint with auth overrides emulator',
         apiEndpoint: 'storage.us-central1.rep.googleapis.com',
         useAuthWithCustomEndpoint: true,
-        emulatorHost: '127.0.0.1:9199',
+        storageEmulatorHost: '127.0.0.1:9199',
         expectedUrl: Uri.https('storage.us-central1.rep.googleapis.com'),
         expectedClient: defaultClient,
         expectedProject: 'default-project',
@@ -300,20 +256,20 @@ void main() async {
               final baseUrl = calculateBaseUrl(
                 c.apiEndpoint,
                 c.useAuthWithCustomEndpoint,
-                c.emulatorHost,
+                c.storageEmulatorHost,
               );
               final resolvedClient = await calculateClient(
                 client,
                 c.apiEndpoint,
                 c.useAuthWithCustomEndpoint,
-                c.emulatorHost,
+                c.storageEmulatorHost,
                 defaultClient: () => defaultClient,
                 unauthenticatedClient: () => unauthClient,
               );
               final resolvedProject = await calculateProjectId(
                 projectId,
                 c.apiEndpoint,
-                c.emulatorHost,
+                c.storageEmulatorHost,
                 defaultProject: () => 'default-project',
               );
 
