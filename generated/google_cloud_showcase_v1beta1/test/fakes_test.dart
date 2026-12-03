@@ -115,6 +115,27 @@ void main() async {
           );
         });
 
+        test('registered callback with retry', () async {
+          const expectedRetry = ExponentialRetry.onCodes([Code.cancelled]);
+          final service = FakeEcho(
+            expand: (request, {retry}) async* {
+              expect(request.content, 'Test');
+              expect(retry, same(expectedRetry));
+              yield EchoResponse(content: request.content);
+            },
+          );
+          expect(
+            service.expand(
+              ExpandRequest(content: 'Test'),
+              retry: expectedRetry,
+            ),
+            emitsInOrder([
+              isA<EchoResponse>().having((r) => r.content, 'content', 'Test'),
+              emitsDone,
+            ]),
+          );
+        });
+
         test('no callback', () async {
           final service = FakeEcho();
           await expectLater(
