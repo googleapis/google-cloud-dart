@@ -9506,9 +9506,8 @@ final class ImageConfig extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (aspectRatio != null) 'aspectRatio=$aspectRatio',
-    ].join(',');
+    final $contents = [if (aspectRatio != null) 'aspectRatio=$aspectRatio']
+        .join(',');
     return 'ImageConfig(${$contents})';
   }
 }
@@ -11968,9 +11967,8 @@ final class GenerateAnswerResponse_InputFeedback extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (blockReason != null) 'blockReason=$blockReason',
-    ].join(',');
+    final $contents = [if (blockReason != null) 'blockReason=$blockReason']
+        .join(',');
     return 'InputFeedback(${$contents})';
   }
 }
@@ -12812,9 +12810,8 @@ final class ContextWindowCompressionConfig_SlidingWindow extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (targetTokens != null) 'targetTokens=$targetTokens',
-    ].join(',');
+    final $contents = [if (targetTokens != null) 'targetTokens=$targetTokens']
+        .join(',');
     return 'SlidingWindow(${$contents})';
   }
 }
@@ -14393,9 +14390,8 @@ final class CreateTunedModelRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (tunedModelId != null) 'tunedModelId=$tunedModelId',
-    ].join(',');
+    final $contents = [if (tunedModelId != null) 'tunedModelId=$tunedModelId']
+        .join(',');
     return 'CreateTunedModelRequest(${$contents})';
   }
 }
@@ -15334,9 +15330,8 @@ final class PredictLongRunningGeneratedVideoResponse extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'raiMediaFilteredCount=$raiMediaFilteredCount',
-    ].join(',');
+    final $contents = ['raiMediaFilteredCount=$raiMediaFilteredCount']
+        .join(',');
     return 'PredictLongRunningGeneratedVideoResponse(${$contents})';
   }
 }
@@ -15875,9 +15870,8 @@ final class ChunkData extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (stringValue != null) 'stringValue=$stringValue',
-    ].join(',');
+    final $contents = [if (stringValue != null) 'stringValue=$stringValue']
+        .join(',');
     return 'ChunkData(${$contents})';
   }
 }

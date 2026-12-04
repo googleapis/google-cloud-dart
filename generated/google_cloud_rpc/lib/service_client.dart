@@ -257,9 +257,8 @@ class ServiceClient {
     final encodedBody = body?._asEncodedJson;
     final messages = await retry.run(() async {
       final response = await _send(requestUrl, method, encodedBody);
-      switch (http.MediaType.parse(
-        response.headers['content-type'] ?? '',
-      ).mimeType) {
+      switch (http.MediaType.parse(response.headers['content-type'] ?? '')
+          .mimeType) {
         case 'application/json':
           // The server responded with a non-streaming response, which should
           // be a list of JSON objects. The whole body is read as part of the

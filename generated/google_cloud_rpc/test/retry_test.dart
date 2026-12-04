@@ -275,9 +275,8 @@ void main() {
   group('ExponentialRetry', () {
     test('first try succeeds', () async {
       expect(
-        await const ExponentialRetry.onCodes([
-          Code.unavailable,
-        ]).run(() async => 5),
+        await const ExponentialRetry.onCodes([Code.unavailable])
+            .run(() async => 5),
         5,
       );
     });
@@ -370,12 +369,11 @@ void main() {
     test('retries the errors that retryIf accepts', () async {
       var count = 0;
       expect(
-        await NoDelayRetry(retryIf: (e) => e is BadRequestException).run(
-          () async {
-            if (++count == 1) throw BadRequestException('bad request');
-            return 5;
-          },
-        ),
+        await NoDelayRetry(retryIf: (e) => e is BadRequestException)
+            .run(() async {
+              if (++count == 1) throw BadRequestException('bad request');
+              return 5;
+            }),
         5,
       );
       expect(count, 2);
@@ -384,12 +382,11 @@ void main() {
     test('does not retry the errors that retryIf rejects', () async {
       var count = 0;
       await expectLater(
-        NoDelayRetry(retryIf: (e) => e is BadRequestException).run<int>(
-          () async {
-            ++count;
-            throw http.ClientException('transport failure');
-          },
-        ),
+        NoDelayRetry(retryIf: (e) => e is BadRequestException)
+            .run<int>(() async {
+              ++count;
+              throw http.ClientException('transport failure');
+            }),
         throwsA(isA<http.ClientException>()),
       );
       expect(count, 1);

@@ -31405,8 +31405,7 @@ final class OrganizationSecurityPolicies {
     RetryRunner? retry,
   }) async {
     final url = _endPoint.replace(
-      path:
-          '/compute/v1/locations/global/securityPolicies/listPreconfiguredExpressionSets',
+      path: '/compute/v1/locations/global/securityPolicies/listPreconfiguredExpressionSets',
       queryParameters: {
         'filter': ?request.filter,
         if (request.maxResults case final $1?) 'maxResults': '${$1}',
@@ -84423,9 +84422,8 @@ final class Allowed extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (iPProtocol != null) 'IPProtocol=$iPProtocol',
-    ].join(',');
+    final $contents = [if (iPProtocol != null) 'IPProtocol=$iPProtocol']
+        .join(',');
     return 'Allowed(${$contents})';
   }
 }
@@ -88150,9 +88148,8 @@ final class BackendBackendOrchestrationInfo extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (resourceUri != null) 'resourceUri=$resourceUri',
-    ].join(',');
+    final $contents = [if (resourceUri != null) 'resourceUri=$resourceUri']
+        .join(',');
     return 'BackendBackendOrchestrationInfo(${$contents})';
   }
 }
@@ -88881,9 +88878,8 @@ final class BackendBucketCdnPolicyBypassCacheOnRequestHeader
 
   @override
   String toString() {
-    final $contents = [
-      if (headerName != null) 'headerName=$headerName',
-    ].join(',');
+    final $contents = [if (headerName != null) 'headerName=$headerName']
+        .join(',');
     return 'BackendBucketCdnPolicyBypassCacheOnRequestHeader(${$contents})';
   }
 }
@@ -91234,9 +91230,8 @@ final class BackendServiceCdnPolicyBypassCacheOnRequestHeader
 
   @override
   String toString() {
-    final $contents = [
-      if (headerName != null) 'headerName=$headerName',
-    ].join(',');
+    final $contents = [if (headerName != null) 'headerName=$headerName']
+        .join(',');
     return 'BackendServiceCdnPolicyBypassCacheOnRequestHeader(${$contents})';
   }
 }
@@ -91849,9 +91844,8 @@ final class BackendServiceHapolicy extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (fastIPMove != null) 'fastIPMove=$fastIPMove',
-    ].join(',');
+    final $contents = [if (fastIPMove != null) 'fastIPMove=$fastIPMove']
+        .join(',');
     return 'BackendServiceHAPolicy(${$contents})';
   }
 }
@@ -92001,9 +91995,8 @@ final class BackendServiceHapolicyLeader extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (backendGroup != null) 'backendGroup=$backendGroup',
-    ].join(',');
+    final $contents = [if (backendGroup != null) 'backendGroup=$backendGroup']
+        .join(',');
     return 'BackendServiceHAPolicyLeader(${$contents})';
   }
 }
@@ -92781,9 +92774,8 @@ final class BackendServiceLogConfigLoggingHttpHeader extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (headerName != null) 'headerName=$headerName',
-    ].join(',');
+    final $contents = [if (headerName != null) 'headerName=$headerName']
+        .join(',');
     return 'BackendServiceLogConfigLoggingHttpHeader(${$contents})';
   }
 }
@@ -92980,9 +92972,8 @@ final class BackendServiceOrchestrationInfo extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (resourceUri != null) 'resourceUri=$resourceUri',
-    ].join(',');
+    final $contents = [if (resourceUri != null) 'resourceUri=$resourceUri']
+        .join(',');
     return 'BackendServiceOrchestrationInfo(${$contents})';
   }
 }
@@ -96550,9 +96541,8 @@ final class CapacityAdviceRequestDistributionPolicy extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (targetShape != null) 'targetShape=$targetShape',
-    ].join(',');
+    final $contents = [if (targetShape != null) 'targetShape=$targetShape']
+        .join(',');
     return 'CapacityAdviceRequestDistributionPolicy(${$contents})';
   }
 }
@@ -97422,9 +97412,8 @@ final class CapacityHistoryRequestInstanceProperties extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (machineType != null) 'machineType=$machineType',
-    ].join(',');
+    final $contents = [if (machineType != null) 'machineType=$machineType']
+        .join(',');
     return 'CapacityHistoryRequestInstanceProperties(${$contents})';
   }
 }
@@ -100721,9 +100710,8 @@ final class CustomErrorResponsePolicy extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (errorService != null) 'errorService=$errorService',
-    ].join(',');
+    final $contents = [if (errorService != null) 'errorService=$errorService']
+        .join(',');
     return 'CustomErrorResponsePolicy(${$contents})';
   }
 }
@@ -109461,9 +109449,8 @@ final class Denied extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (iPProtocol != null) 'IPProtocol=$iPProtocol',
-    ].join(',');
+    final $contents = [if (iPProtocol != null) 'IPProtocol=$iPProtocol']
+        .join(',');
     return 'Denied(${$contents})';
   }
 }
@@ -112148,9 +112135,8 @@ final class DiskUpdateKmsKeyRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (kmsKeyName != null) 'kmsKeyName=$kmsKeyName',
-    ].join(',');
+    final $contents = [if (kmsKeyName != null) 'kmsKeyName=$kmsKeyName']
+        .join(',');
     return 'DiskUpdateKmsKeyRequest(${$contents})';
   }
 }
@@ -112461,9 +112447,8 @@ final class DistributionPolicy extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (targetShape != null) 'targetShape=$targetShape',
-    ].join(',');
+    final $contents = [if (targetShape != null) 'targetShape=$targetShape']
+        .join(',');
     return 'DistributionPolicy(${$contents})';
   }
 }
@@ -115690,9 +115675,8 @@ final class FirewallPolicyRuleMatcherLayer4Config extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (ipProtocol != null) 'ipProtocol=$ipProtocol',
-    ].join(',');
+    final $contents = [if (ipProtocol != null) 'ipProtocol=$ipProtocol']
+        .join(',');
     return 'FirewallPolicyRuleMatcherLayer4Config(${$contents})';
   }
 }
@@ -119718,9 +119702,8 @@ final class FutureResourcesSpecLocationPolicyLocation extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (preference != null) 'preference=$preference',
-    ].join(',');
+    final $contents = [if (preference != null) 'preference=$preference']
+        .join(',');
     return 'FutureResourcesSpecLocationPolicyLocation(${$contents})';
   }
 }
@@ -135037,9 +135020,8 @@ final class HealthCheckReference extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (healthCheck != null) 'healthCheck=$healthCheck',
-    ].join(',');
+    final $contents = [if (healthCheck != null) 'healthCheck=$healthCheck']
+        .join(',');
     return 'HealthCheckReference(${$contents})';
   }
 }
@@ -137406,9 +137388,8 @@ final class HttpFaultDelay extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (percentage != null) 'percentage=$percentage',
-    ].join(',');
+    final $contents = [if (percentage != null) 'percentage=$percentage']
+        .join(',');
     return 'HttpFaultDelay(${$contents})';
   }
 }
@@ -138110,9 +138091,8 @@ final class HttpRetryPolicy extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (numRetries != null) 'numRetries=$numRetries',
-    ].join(',');
+    final $contents = [if (numRetries != null) 'numRetries=$numRetries']
+        .join(',');
     return 'HttpRetryPolicy(${$contents})';
   }
 }
@@ -150258,9 +150238,8 @@ final class InstanceGroupManagerStatusBulkInstanceOperation
 
   @override
   String toString() {
-    final $contents = [
-      if (inProgress != null) 'inProgress=$inProgress',
-    ].join(',');
+    final $contents = [if (inProgress != null) 'inProgress=$inProgress']
+        .join(',');
     return 'InstanceGroupManagerStatusBulkInstanceOperation(${$contents})';
   }
 }
@@ -150568,9 +150547,8 @@ final class InstanceGroupManagerStatusStatefulPerInstanceConfigs
 
   @override
   String toString() {
-    final $contents = [
-      if (allEffective != null) 'allEffective=$allEffective',
-    ].join(',');
+    final $contents = [if (allEffective != null) 'allEffective=$allEffective']
+        .join(',');
     return 'InstanceGroupManagerStatusStatefulPerInstanceConfigs(${$contents})';
   }
 }
@@ -151824,9 +151802,8 @@ final class InstanceGroupManagersSetTargetPoolsRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (fingerprint != null) 'fingerprint=$fingerprint',
-    ].join(',');
+    final $contents = [if (fingerprint != null) 'fingerprint=$fingerprint']
+        .join(',');
     return 'InstanceGroupManagersSetTargetPoolsRequest(${$contents})';
   }
 }
@@ -151945,9 +151922,8 @@ final class InstanceGroupManagersSuspendInstancesRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (forceSuspend != null) 'forceSuspend=$forceSuspend',
-    ].join(',');
+    final $contents = [if (forceSuspend != null) 'forceSuspend=$forceSuspend']
+        .join(',');
     return 'InstanceGroupManagersSuspendInstancesRequest(${$contents})';
   }
 }
@@ -152294,9 +152270,8 @@ final class InstanceGroupsSetNamedPortsRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (fingerprint != null) 'fingerprint=$fingerprint',
-    ].join(',');
+    final $contents = [if (fingerprint != null) 'fingerprint=$fingerprint']
+        .join(',');
     return 'InstanceGroupsSetNamedPortsRequest(${$contents})';
   }
 }
@@ -154626,9 +154601,8 @@ final class InstancesSetMachineTypeRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (machineType != null) 'machineType=$machineType',
-    ].join(',');
+    final $contents = [if (machineType != null) 'machineType=$machineType']
+        .join(',');
     return 'InstancesSetMachineTypeRequest(${$contents})';
   }
 }
@@ -158458,9 +158432,8 @@ final class InterconnectAttachmentGroupAttachment extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (attachment != null) 'attachment=$attachment',
-    ].join(',');
+    final $contents = [if (attachment != null) 'attachment=$attachment']
+        .join(',');
     return 'InterconnectAttachmentGroupAttachment(${$contents})';
   }
 }
@@ -158547,9 +158520,8 @@ final class InterconnectAttachmentGroupConfiguredAvailabilitySla
 
   @override
   String toString() {
-    final $contents = [
-      if (effectiveSla != null) 'effectiveSla=$effectiveSla',
-    ].join(',');
+    final $contents = [if (effectiveSla != null) 'effectiveSla=$effectiveSla']
+        .join(',');
     return 'InterconnectAttachmentGroupConfiguredAvailabilitySLA(${$contents})';
   }
 }
@@ -159315,9 +159287,8 @@ final class InterconnectAttachmentGroupsOperationalStatus extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (groupStatus != null) 'groupStatus=$groupStatus',
-    ].join(',');
+    final $contents = [if (groupStatus != null) 'groupStatus=$groupStatus']
+        .join(',');
     return 'InterconnectAttachmentGroupsOperationalStatus(${$contents})';
   }
 }
@@ -161062,9 +161033,8 @@ final class InterconnectGroupConfiguredTopologyCapability extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (supportedSla != null) 'supportedSla=$supportedSla',
-    ].join(',');
+    final $contents = [if (supportedSla != null) 'supportedSla=$supportedSla']
+        .join(',');
     return 'InterconnectGroupConfiguredTopologyCapability(${$contents})';
   }
 }
@@ -161375,9 +161345,8 @@ final class InterconnectGroupInterconnect extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (interconnect != null) 'interconnect=$interconnect',
-    ].join(',');
+    final $contents = [if (interconnect != null) 'interconnect=$interconnect']
+        .join(',');
     return 'InterconnectGroupInterconnect(${$contents})';
   }
 }
@@ -162247,9 +162216,8 @@ final class InterconnectGroupsOperationalStatus extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (groupStatus != null) 'groupStatus=$groupStatus',
-    ].join(',');
+    final $contents = [if (groupStatus != null) 'groupStatus=$groupStatus']
+        .join(',');
     return 'InterconnectGroupsOperationalStatus(${$contents})';
   }
 }
@@ -191174,9 +191142,8 @@ final class LocationPolicy extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (targetShape != null) 'targetShape=$targetShape',
-    ].join(',');
+    final $contents = [if (targetShape != null) 'targetShape=$targetShape']
+        .join(',');
     return 'LocationPolicy(${$contents})';
   }
 }
@@ -191257,9 +191224,8 @@ final class LocationPolicyLocation extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (preference != null) 'preference=$preference',
-    ].join(',');
+    final $contents = [if (preference != null) 'preference=$preference']
+        .join(',');
     return 'LocationPolicyLocation(${$contents})';
   }
 }
@@ -192884,9 +192850,8 @@ final class ManagedInstancePropertiesFromFlexibilityPolicy
 
   @override
   String toString() {
-    final $contents = [
-      if (machineType != null) 'machineType=$machineType',
-    ].join(',');
+    final $contents = [if (machineType != null) 'machineType=$machineType']
+        .join(',');
     return 'ManagedInstancePropertiesFromFlexibilityPolicy(${$contents})';
   }
 }
@@ -196399,9 +196364,8 @@ final class NetworkEndpointGroupsListEndpointsRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (healthStatus != null) 'healthStatus=$healthStatus',
-    ].join(',');
+    final $contents = [if (healthStatus != null) 'healthStatus=$healthStatus']
+        .join(',');
     return 'NetworkEndpointGroupsListEndpointsRequest(${$contents})';
   }
 }
@@ -202088,9 +202052,8 @@ final class NodeGroupsSetNodeTemplateRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (nodeTemplate != null) 'nodeTemplate=$nodeTemplate',
-    ].join(',');
+    final $contents = [if (nodeTemplate != null) 'nodeTemplate=$nodeTemplate']
+        .join(',');
     return 'NodeGroupsSetNodeTemplateRequest(${$contents})';
   }
 }
@@ -212432,9 +212395,8 @@ final class PreservedStatePreservedNetworkIp extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (autoDelete != null) 'autoDelete=$autoDelete',
-    ].join(',');
+    final $contents = [if (autoDelete != null) 'autoDelete=$autoDelete']
+        .join(',');
     return 'PreservedStatePreservedNetworkIp(${$contents})';
   }
 }
@@ -213582,9 +213544,8 @@ final class ProjectsListXpnHostsRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (organization != null) 'organization=$organization',
-    ].join(',');
+    final $contents = [if (organization != null) 'organization=$organization']
+        .join(',');
     return 'ProjectsListXpnHostsRequest(${$contents})';
   }
 }
@@ -213684,9 +213645,8 @@ final class ProjectsSetDefaultNetworkTierRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (networkTier != null) 'networkTier=$networkTier',
-    ].join(',');
+    final $contents = [if (networkTier != null) 'networkTier=$networkTier']
+        .join(',');
     return 'ProjectsSetDefaultNetworkTierRequest(${$contents})';
   }
 }
@@ -217023,9 +216983,8 @@ final class RegionDiskUpdateKmsKeyRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (kmsKeyName != null) 'kmsKeyName=$kmsKeyName',
-    ].join(',');
+    final $contents = [if (kmsKeyName != null) 'kmsKeyName=$kmsKeyName']
+        .join(',');
     return 'RegionDiskUpdateKmsKeyRequest(${$contents})';
   }
 }
@@ -218164,9 +218123,8 @@ final class RegionInstanceGroupManagersSetTargetPoolsRequest
 
   @override
   String toString() {
-    final $contents = [
-      if (fingerprint != null) 'fingerprint=$fingerprint',
-    ].join(',');
+    final $contents = [if (fingerprint != null) 'fingerprint=$fingerprint']
+        .join(',');
     return 'RegionInstanceGroupManagersSetTargetPoolsRequest(${$contents})';
   }
 }
@@ -218323,9 +218281,8 @@ final class RegionInstanceGroupManagersSuspendInstancesRequest
 
   @override
   String toString() {
-    final $contents = [
-      if (forceSuspend != null) 'forceSuspend=$forceSuspend',
-    ].join(',');
+    final $contents = [if (forceSuspend != null) 'forceSuspend=$forceSuspend']
+        .join(',');
     return 'RegionInstanceGroupManagersSuspendInstancesRequest(${$contents})';
   }
 }
@@ -218544,9 +218501,8 @@ final class RegionInstanceGroupsSetNamedPortsRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (fingerprint != null) 'fingerprint=$fingerprint',
-    ].join(',');
+    final $contents = [if (fingerprint != null) 'fingerprint=$fingerprint']
+        .join(',');
     return 'RegionInstanceGroupsSetNamedPortsRequest(${$contents})';
   }
 }
@@ -219065,9 +219021,8 @@ final class RegionSnapshotUpdateKmsKeyRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (kmsKeyName != null) 'kmsKeyName=$kmsKeyName',
-    ].join(',');
+    final $contents = [if (kmsKeyName != null) 'kmsKeyName=$kmsKeyName']
+        .join(',');
     return 'RegionSnapshotUpdateKmsKeyRequest(${$contents})';
   }
 }
@@ -226535,9 +226490,8 @@ final class ResourceStatus extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (physicalHost != null) 'physicalHost=$physicalHost',
-    ].join(',');
+    final $contents = [if (physicalHost != null) 'physicalHost=$physicalHost']
+        .join(',');
     return 'ResourceStatus(${$contents})';
   }
 }
@@ -228614,9 +228568,8 @@ final class RolloutPlanWaveValidationTimeBasedValidationMetadata
 
   @override
   String toString() {
-    final $contents = [
-      if (waitDuration != null) 'waitDuration=$waitDuration',
-    ].join(',');
+    final $contents = [if (waitDuration != null) 'waitDuration=$waitDuration']
+        .join(',');
     return 'RolloutPlanWaveValidationTimeBasedValidationMetadata(${$contents})';
   }
 }
@@ -249148,9 +249101,8 @@ final class SnapshotUpdateKmsKeyRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (kmsKeyName != null) 'kmsKeyName=$kmsKeyName',
-    ].join(',');
+    final $contents = [if (kmsKeyName != null) 'kmsKeyName=$kmsKeyName']
+        .join(',');
     return 'SnapshotUpdateKmsKeyRequest(${$contents})';
   }
 }
@@ -249198,9 +249150,8 @@ final class SourceDiskEncryptionKey extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (sourceDisk != null) 'sourceDisk=$sourceDisk',
-    ].join(',');
+    final $contents = [if (sourceDisk != null) 'sourceDisk=$sourceDisk']
+        .join(',');
     return 'SourceDiskEncryptionKey(${$contents})';
   }
 }
@@ -251453,9 +251404,8 @@ final class StatefulPolicyPreservedStateDiskDevice extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (autoDelete != null) 'autoDelete=$autoDelete',
-    ].join(',');
+    final $contents = [if (autoDelete != null) 'autoDelete=$autoDelete']
+        .join(',');
     return 'StatefulPolicyPreservedStateDiskDevice(${$contents})';
   }
 }
@@ -251527,9 +251477,8 @@ final class StatefulPolicyPreservedStateNetworkIp extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (autoDelete != null) 'autoDelete=$autoDelete',
-    ].join(',');
+    final $contents = [if (autoDelete != null) 'autoDelete=$autoDelete']
+        .join(',');
     return 'StatefulPolicyPreservedStateNetworkIp(${$contents})';
   }
 }
@@ -255506,9 +255455,8 @@ final class SubnetworksExpandIpCidrRangeRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (ipCidrRange != null) 'ipCidrRange=$ipCidrRange',
-    ].join(',');
+    final $contents = [if (ipCidrRange != null) 'ipCidrRange=$ipCidrRange']
+        .join(',');
     return 'SubnetworksExpandIpCidrRangeRequest(${$contents})';
   }
 }
@@ -256287,9 +256235,8 @@ final class Tags extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (fingerprint != null) 'fingerprint=$fingerprint',
-    ].join(',');
+    final $contents = [if (fingerprint != null) 'fingerprint=$fingerprint']
+        .join(',');
     return 'Tags(${$contents})';
   }
 }
@@ -257057,9 +257004,8 @@ final class TargetHttpsProxiesSetQuicOverrideRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (quicOverride != null) 'quicOverride=$quicOverride',
-    ].join(',');
+    final $contents = [if (quicOverride != null) 'quicOverride=$quicOverride']
+        .join(',');
     return 'TargetHttpsProxiesSetQuicOverrideRequest(${$contents})';
   }
 }
@@ -259037,9 +258983,8 @@ final class TargetSslProxiesSetProxyHeaderRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (proxyHeader != null) 'proxyHeader=$proxyHeader',
-    ].join(',');
+    final $contents = [if (proxyHeader != null) 'proxyHeader=$proxyHeader']
+        .join(',');
     return 'TargetSslProxiesSetProxyHeaderRequest(${$contents})';
   }
 }
@@ -259484,9 +259429,8 @@ final class TargetTcpProxiesSetProxyHeaderRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (proxyHeader != null) 'proxyHeader=$proxyHeader',
-    ].join(',');
+    final $contents = [if (proxyHeader != null) 'proxyHeader=$proxyHeader']
+        .join(',');
     return 'TargetTcpProxiesSetProxyHeaderRequest(${$contents})';
   }
 }
@@ -269495,9 +269439,8 @@ final class VmEndpointNatMappings extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (instanceName != null) 'instanceName=$instanceName',
-    ].join(',');
+    final $contents = [if (instanceName != null) 'instanceName=$instanceName']
+        .join(',');
     return 'VmEndpointNatMappings(${$contents})';
   }
 }
@@ -273419,9 +273362,8 @@ final class WireGroupEndpointInterconnect extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (interconnect != null) 'interconnect=$interconnect',
-    ].join(',');
+    final $contents = [if (interconnect != null) 'interconnect=$interconnect']
+        .join(',');
     return 'WireGroupEndpointInterconnect(${$contents})';
   }
 }
