@@ -53338,9 +53338,8 @@ final class ImageConfig extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (aspectRatio != null) 'aspectRatio=$aspectRatio',
-    ].join(',');
+    final $contents = [if (aspectRatio != null) 'aspectRatio=$aspectRatio']
+        .join(',');
     return 'ImageConfig(${$contents})';
   }
 }
@@ -53881,9 +53880,8 @@ final class GenerationConfig_ModelConfig extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'featureSelectionPreference=$featureSelectionPreference',
-    ].join(',');
+    final $contents = ['featureSelectionPreference=$featureSelectionPreference']
+        .join(',');
     return 'ModelConfig(${$contents})';
   }
 }
@@ -57244,9 +57242,8 @@ final class TrainingConfig extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'timeoutTrainingMilliHours=$timeoutTrainingMilliHours',
-    ].join(',');
+    final $contents = ['timeoutTrainingMilliHours=$timeoutTrainingMilliHours']
+        .join(',');
     return 'TrainingConfig(${$contents})';
   }
 }
@@ -59115,9 +59112,8 @@ final class DataItemView extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'hasTruncatedAnnotations=$hasTruncatedAnnotations',
-    ].join(',');
+    final $contents = ['hasTruncatedAnnotations=$hasTruncatedAnnotations']
+        .join(',');
     return 'DataItemView(${$contents})';
   }
 }
@@ -62154,9 +62150,8 @@ final class PublisherModelConfig extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'dataSharingEnabledProvider=$dataSharingEnabledProvider',
-    ].join(',');
+    final $contents = ['dataSharingEnabledProvider=$dataSharingEnabledProvider']
+        .join(',');
     return 'PublisherModelConfig(${$contents})';
   }
 }
@@ -62446,9 +62441,8 @@ final class SpeculativeDecodingSpec extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'speculativeTokenCount=$speculativeTokenCount',
-    ].join(',');
+    final $contents = ['speculativeTokenCount=$speculativeTokenCount']
+        .join(',');
     return 'SpeculativeDecodingSpec(${$contents})';
   }
 }
@@ -67991,9 +67985,8 @@ final class CoherenceInstance extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (prediction != null) 'prediction=$prediction',
-    ].join(',');
+    final $contents = [if (prediction != null) 'prediction=$prediction']
+        .join(',');
     return 'CoherenceInstance(${$contents})';
   }
 }
@@ -68144,9 +68137,8 @@ final class FluencyInstance extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (prediction != null) 'prediction=$prediction',
-    ].join(',');
+    final $contents = [if (prediction != null) 'prediction=$prediction']
+        .join(',');
     return 'FluencyInstance(${$contents})';
   }
 }
@@ -68297,9 +68289,8 @@ final class SafetyInstance extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (prediction != null) 'prediction=$prediction',
-    ].join(',');
+    final $contents = [if (prediction != null) 'prediction=$prediction']
+        .join(',');
     return 'SafetyInstance(${$contents})';
   }
 }
@@ -70680,9 +70671,8 @@ final class PointwiseMetricInstance extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (jsonInstance != null) 'jsonInstance=$jsonInstance',
-    ].join(',');
+    final $contents = [if (jsonInstance != null) 'jsonInstance=$jsonInstance']
+        .join(',');
     return 'PointwiseMetricInstance(${$contents})';
   }
 }
@@ -70967,9 +70957,8 @@ final class PairwiseMetricInstance extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (jsonInstance != null) 'jsonInstance=$jsonInstance',
-    ].join(',');
+    final $contents = [if (jsonInstance != null) 'jsonInstance=$jsonInstance']
+        .join(',');
     return 'PairwiseMetricInstance(${$contents})';
   }
 }
@@ -72292,9 +72281,8 @@ final class RubricBasedInstructionFollowingInstance extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (jsonInstance != null) 'jsonInstance=$jsonInstance',
-    ].join(',');
+    final $contents = [if (jsonInstance != null) 'jsonInstance=$jsonInstance']
+        .join(',');
     return 'RubricBasedInstructionFollowingInstance(${$contents})';
   }
 }
@@ -89993,9 +89981,8 @@ final class DeleteFeatureValuesRequest_SelectTimeRangeAndFeature
 
   @override
   String toString() {
-    final $contents = [
-      'skipOnlineStorageDelete=$skipOnlineStorageDelete',
-    ].join(',');
+    final $contents = ['skipOnlineStorageDelete=$skipOnlineStorageDelete']
+        .join(',');
     return 'SelectTimeRangeAndFeature(${$contents})';
   }
 }
@@ -103182,9 +103169,8 @@ final class MetadataStore_DataplexConfig extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'enabledPipelinesLineage=$enabledPipelinesLineage',
-    ].join(',');
+    final $contents = ['enabledPipelinesLineage=$enabledPipelinesLineage']
+        .join(',');
     return 'DataplexConfig(${$contents})';
   }
 }
@@ -109495,9 +109481,8 @@ final class ModelMonitoringConfig extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'analysisInstanceSchemaUri=$analysisInstanceSchemaUri',
-    ].join(',');
+    final $contents = ['analysisInstanceSchemaUri=$analysisInstanceSchemaUri']
+        .join(',');
     return 'ModelMonitoringConfig(${$contents})';
   }
 }
@@ -109877,9 +109862,8 @@ final class ModelMonitoringObjectiveConfig_ExplanationConfig
 
   @override
   String toString() {
-    final $contents = [
-      'enableFeatureAttributes=$enableFeatureAttributes',
-    ].join(',');
+    final $contents = ['enableFeatureAttributes=$enableFeatureAttributes']
+        .join(',');
     return 'ExplanationConfig(${$contents})';
   }
 }
@@ -112689,9 +112673,8 @@ final class ModelMonitoringStatsDataPoint_TypedValue extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (doubleValue != null) 'doubleValue=$doubleValue',
-    ].join(',');
+    final $contents = [if (doubleValue != null) 'doubleValue=$doubleValue']
+        .join(',');
     return 'TypedValue(${$contents})';
   }
 }
@@ -112747,9 +112730,8 @@ final class ModelMonitoringStatsDataPoint_TypedValue_DistributionDataValue
 
   @override
   String toString() {
-    final $contents = [
-      'distributionDeviation=$distributionDeviation',
-    ].join(',');
+    final $contents = ['distributionDeviation=$distributionDeviation']
+        .join(',');
     return 'DistributionDataValue(${$contents})';
   }
 }
@@ -117200,9 +117182,8 @@ final class NotebookRuntimeTemplateRef extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'notebookRuntimeTemplate=$notebookRuntimeTemplate',
-    ].join(',');
+    final $contents = ['notebookRuntimeTemplate=$notebookRuntimeTemplate']
+        .join(',');
     return 'NotebookRuntimeTemplateRef(${$contents})';
   }
 }
@@ -119270,9 +119251,8 @@ final class OnlineEvaluator_Config extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'maxEvaluatedSamplesPerRun=$maxEvaluatedSamplesPerRun',
-    ].join(',');
+    final $contents = ['maxEvaluatedSamplesPerRun=$maxEvaluatedSamplesPerRun']
+        .join(',');
     return 'Config(${$contents})';
   }
 }
@@ -120895,9 +120875,8 @@ final class ResourceRuntime extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'notebookRuntimeTemplate=$notebookRuntimeTemplate',
-    ].join(',');
+    final $contents = ['notebookRuntimeTemplate=$notebookRuntimeTemplate']
+        .join(',');
     return 'ResourceRuntime(${$contents})';
   }
 }
@@ -121962,9 +121941,8 @@ final class PipelineJob_RuntimeConfig_InputArtifact extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (artifactId != null) 'artifactId=$artifactId',
-    ].join(',');
+    final $contents = [if (artifactId != null) 'artifactId=$artifactId']
+        .join(',');
     return 'InputArtifact(${$contents})';
   }
 }
@@ -133190,9 +133168,8 @@ final class StudySpec_ParameterSpec_CategoricalValueSpec extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (defaultValue != null) 'defaultValue=$defaultValue',
-    ].join(',');
+    final $contents = [if (defaultValue != null) 'defaultValue=$defaultValue']
+        .join(',');
     return 'CategoricalValueSpec(${$contents})';
   }
 }
@@ -133245,9 +133222,8 @@ final class StudySpec_ParameterSpec_DiscreteValueSpec extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (defaultValue != null) 'defaultValue=$defaultValue',
-    ].join(',');
+    final $contents = [if (defaultValue != null) 'defaultValue=$defaultValue']
+        .join(',');
     return 'DiscreteValueSpec(${$contents})';
   }
 }
@@ -133826,9 +133802,8 @@ final class StudySpec_TransferLearningConfig extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'disableTransferLearning=$disableTransferLearning',
-    ].join(',');
+    final $contents = ['disableTransferLearning=$disableTransferLearning']
+        .join(',');
     return 'TransferLearningConfig(${$contents})';
   }
 }
@@ -136854,9 +136829,8 @@ final class WriteTensorboardExperimentDataRequest extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'tensorboardExperiment=$tensorboardExperiment',
-    ].join(',');
+    final $contents = ['tensorboardExperiment=$tensorboardExperiment']
+        .join(',');
     return 'WriteTensorboardExperimentDataRequest(${$contents})';
   }
 }
@@ -139395,9 +139369,8 @@ final class RetrievalConfig extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      if (languageCode != null) 'languageCode=$languageCode',
-    ].join(',');
+    final $contents = [if (languageCode != null) 'languageCode=$languageCode']
+        .join(',');
     return 'RetrievalConfig(${$contents})';
   }
 }
@@ -144155,9 +144128,8 @@ final class RagVectorDbConfig_VertexFeatureStore extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'featureViewResourceName=$featureViewResourceName',
-    ].join(',');
+    final $contents = ['featureViewResourceName=$featureViewResourceName']
+        .join(',');
     return 'VertexFeatureStore(${$contents})';
   }
 }
@@ -145173,9 +145145,8 @@ final class RagFileParsingConfig extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'useAdvancedPdfParsing=$useAdvancedPdfParsing',
-    ].join(',');
+    final $contents = ['useAdvancedPdfParsing=$useAdvancedPdfParsing']
+        .join(',');
     return 'RagFileParsingConfig(${$contents})';
   }
 }
@@ -145209,9 +145180,8 @@ final class RagFileParsingConfig_AdvancedParser extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'useAdvancedPdfParsing=$useAdvancedPdfParsing',
-    ].join(',');
+    final $contents = ['useAdvancedPdfParsing=$useAdvancedPdfParsing']
+        .join(',');
     return 'AdvancedParser(${$contents})';
   }
 }
