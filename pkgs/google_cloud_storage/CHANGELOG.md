@@ -30,6 +30,7 @@
 * Add `RetryRunner.isRetryable` and `RetryRunner.delays`.
 * Send `gcloud-dart/<version>` in the default `User-Agent` header on Dart VM
   requests for API usage attribution.
+* Require Dart 3.13.3.
 
 ## 0.6.5
 

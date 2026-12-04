@@ -146,8 +146,7 @@ void main() {
         () {
           final trace = structuredTraceFromZone('explicit-project');
           expect(trace, {
-            'logging.googleapis.com/trace':
-                'projects/explicit-project/traces/4bf92f3577b34da6a3ce929d0e0e4736',
+            'logging.googleapis.com/trace': 'projects/explicit-project/traces/4bf92f3577b34da6a3ce929d0e0e4736',
             'logging.googleapis.com/spanId': '00f067aa0ba902b7',
             'logging.googleapis.com/trace_sampled': true,
           });
