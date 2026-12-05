@@ -451,6 +451,22 @@ void main() {
       });
     });
 
+    test('keeps using the starting zone clock if iterated in another zone', () {
+      var time = DateTime(2026);
+      final delays = withClock(
+        Clock(() => time),
+        () => const ExponentialRetry.onCodes([
+          Code.unavailable,
+        ], maxRetryInterval: Duration(seconds: 3)).delays().iterator,
+      );
+
+      withClock(Clock.fixed(DateTime(2030)), () {
+        expect(delays.moveNext(), isTrue);
+        time = time.add(const Duration(seconds: 4));
+        expect(delays.moveNext(), isFalse);
+      });
+    });
+
     test('toString includes the retryable codes', () {
       expect(
         const ExponentialRetry.onCodes([

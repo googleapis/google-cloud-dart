@@ -15,21 +15,12 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:clock/clock.dart';
+import 'package:clock/clock.dart' as clock_lib;
 import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
 
 import '../rpc.dart';
 import 'exceptions.dart';
-
-/// A [Clock] that tells the time of the current zone's [clock].
-///
-/// `clock` parameters default to this rather than to `const Clock()`, which
-/// always tells the system time, even in tests that control the time with
-/// `withClock` or `package:fake_async`.
-const _zoneClock = Clock(_zoneNow);
-
-DateTime _zoneNow() => clock.now();
 
 /// An abstract class for running a function with retry logic.
 ///
@@ -39,10 +30,7 @@ sealed class RetryRunner {
 
   /// Runs [body], retrying it while it fails with an error that
   /// [isRetryable] accepts and the retry budget allows.
-  ///
-  /// Time is measured with [clock], which defaults to the clock of the
-  /// current zone.
-  Future<T> run<T>(Future<T> Function() body, {Clock clock = _zoneClock});
+  Future<T> run<T>(Future<T> Function() body);
 
   /// Whether a failure with [error] should be retried.
   ///
@@ -50,10 +38,7 @@ sealed class RetryRunner {
   bool isRetryable(Exception error);
 
   /// A sequence of wait durations for retries or reconnections.
-  ///
-  /// Time is measured with [clock], which defaults to the clock of the
-  /// current zone.
-  Iterable<Duration> delays({Clock clock = _zoneClock, Random? random});
+  Iterable<Duration> delays();
 }
 
 /// Generates a sequence of delays for exponential backoff.
@@ -116,9 +101,10 @@ Iterable<Duration> delaySequence({
   required Duration maxDelay,
   required double delayMultiplier,
   double jitter = 0.0,
-  Clock clock = _zoneClock,
+  clock_lib.Clock? clock,
   Random? random,
 }) {
+  clock ??= clock_lib.clock;
   final noRetriesAfter = maxRetryInterval == null
       ? null
       : clock.fromNowBy(maxRetryInterval);
@@ -141,7 +127,7 @@ Iterable<Duration> _delaySequence({
   required Duration maxDelay,
   required double delayMultiplier,
   required double jitter,
-  required Clock clock,
+  required clock_lib.Clock clock,
   required Random? random,
 }) sync* {
   var reachedMax = false;
@@ -190,17 +176,13 @@ final class NoRetry extends RetryRunner {
   const NoRetry();
 
   @override
-  Future<T> run<T>(
-    Future<T> Function() body, {
-    Clock clock = _zoneClock,
-  }) async => body();
+  Future<T> run<T>(Future<T> Function() body) async => body();
 
   @override
   bool isRetryable(Exception error) => false;
 
   @override
-  Iterable<Duration> delays({Clock clock = _zoneClock, Random? random}) =>
-      const [];
+  Iterable<Duration> delays() => const [];
 
   @override
   String toString() => 'NoRetry()';
@@ -347,24 +329,18 @@ final class ExponentialRetry extends RetryRunner {
   };
 
   @override
-  Iterable<Duration> delays({Clock clock = _zoneClock, Random? random}) =>
-      delaySequence(
-        maxRetries: maxRetries,
-        maxRetryInterval: maxRetryInterval,
-        initialDelay: initialDelay,
-        maxDelay: maxDelay,
-        delayMultiplier: delayMultiplier,
-        jitter: 1.0,
-        clock: clock,
-        random: random,
-      );
+  Iterable<Duration> delays() => delaySequence(
+    maxRetries: maxRetries,
+    maxRetryInterval: maxRetryInterval,
+    initialDelay: initialDelay,
+    maxDelay: maxDelay,
+    delayMultiplier: delayMultiplier,
+    jitter: 1.0,
+  );
 
   @override
-  Future<T> run<T>(
-    Future<T> Function() body, {
-    Clock clock = _zoneClock,
-  }) async {
-    final iterator = delays(clock: clock).iterator;
+  Future<T> run<T>(Future<T> Function() body) async {
+    final iterator = delays().iterator;
 
     while (true) {
       try {
