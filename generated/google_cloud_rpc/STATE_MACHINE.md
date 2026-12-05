@@ -157,9 +157,8 @@ cannot interfere with attempt 2:
   `_cancelResponse(response).ignoreExceptions()`
   ([L494](lib/service_client.dart#L494)) to release the HTTP connection.
 - A late `_send` `Exception` is ignored, while a non-`Exception` `Error` is
-  rethrown uncaught via `Error.throwWithStackTrace`
-  ([L500–L505](lib/service_client.dart#L500-L505)) so programming bugs are not
-  hidden.
+  rethrown uncaught ([L500–L505](lib/service_client.dart#L500-L505)) so
+  programming bugs are not hidden.
 - Late stream callbacks check `identical(attempt, _attempt)` and return without
   mutating state ([L591](lib/service_client.dart#L591),
   [L596](lib/service_client.dart#L596), [L599](lib/service_client.dart#L599)).

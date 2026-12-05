@@ -402,9 +402,11 @@ class ServiceClient {
 ///
 /// Everything that can happen to a call is handled by a method that runs
 /// without waiting for anything, so the state of the call can't change under
-/// it. [_currentAttempt] tells what an abandoned attempt was waiting for tha
+/// it. [_currentAttempt] tells what an abandoned attempt was waiting for that
 /// the attempt is over.
 final class _Call {
+  static final _utf8Json = json.fuse(utf8);
+
   final Uri _url;
   final Future<http.StreamedResponse> Function() _send;
   final RetryRunner _retry;
@@ -505,7 +507,8 @@ final class _Call {
             // Nobody waits for an abandoned attempt, so there is nobody to
             // report an `Exception` to. An `Error` is a bug, so it is still
             // reported, as an uncaught error.
-            Error.throwWithStackTrace(error, stackTrace);
+            // ignore: only_throw_errors
+            throw error;
           }
         },
       ),
@@ -526,11 +529,8 @@ final class _Call {
       });
     } else if (!_isStreaming) {
       _readBody(response, (bytes) {
-        final responseBody = utf8.decode(bytes);
         _controller.add(
-          responseBody.isEmpty
-              ? {}
-              : jsonDecode(responseBody) as Map<String, dynamic>,
+          bytes.isEmpty ? {} : _utf8Json.decode(bytes) as Map<String, dynamic>,
         );
         _succeed();
       });
@@ -541,9 +541,9 @@ final class _Call {
           // be a list of JSON objects. The whole body is read as part of the
           // attempt, so a failure while reading it can be retried.
           _readBody(response, (bytes) {
-            (jsonDecode(utf8.decode(bytes)) as List)
-                .cast<Map<String, dynamic>>()
-                .forEach(_controller.add);
+            for (final map in _utf8Json.decode(bytes) as List<Object?>) {
+              _controller.add(map as Map<String, dynamic>);
+            }
             _succeed();
           });
         case 'text/event-stream':
@@ -717,6 +717,6 @@ extension on JsonEncodable {
 
 extension on Future<void> {
   void ignoreExceptions() {
-    unawaited(catchError((_) {}, test: (e) => e is Exception));
+    unawaited(onError<Exception>((_, _) {}));
   }
 }

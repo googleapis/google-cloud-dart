@@ -2195,7 +2195,7 @@ void main() {
 
     test('ignores Exceptions but not Errors when cancelling an abandoned '
         'response', () async {
-      Future<List<Object>> cancelAbandonedWith(Object cancelError) async {
+      Future<List<Object>> cancelAbandonedWith<T>(Object cancelError) async {
         final requested = Completer<void>();
         final respond = Completer<void>();
         final uncaught = <Object>[];
@@ -2207,7 +2207,7 @@ void main() {
               await respond.future;
               return StreamedResponse(
                 StreamController<List<int>>(
-                  onCancel: () => Future<void>.error(cancelError),
+                  onCancel: () => Future<T>.error(cancelError),
                 ).stream,
                 200,
                 headers: sseHeaders,
@@ -2227,8 +2227,18 @@ void main() {
         return uncaught;
       }
 
-      expect(await cancelAbandonedWith(ClientException('io failure')), isEmpty);
-      expect(await cancelAbandonedWith(StateError('client bug')), [
+      expect(
+        await cancelAbandonedWith<void>(ClientException('io failure')),
+        isEmpty,
+      );
+      expect(
+        await cancelAbandonedWith<int>(ClientException('io failure')),
+        isEmpty,
+      );
+      expect(await cancelAbandonedWith<void>(StateError('client bug')), [
+        isA<StateError>(),
+      ]);
+      expect(await cancelAbandonedWith<int>(StateError('client bug')), [
         isA<StateError>(),
       ]);
     });
