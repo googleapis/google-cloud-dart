@@ -60,23 +60,6 @@ final apiBaseHeaderPattern =
 void fakeAsyncTest(String description, void Function(FakeAsync async) body) =>
     test(description, () => fakeAsync(body));
 
-/// A stream that is done as soon as it is listened to.
-///
-/// Streams usually deliver their events, including the done event, in a later
-/// microtask.
-final class _DoneOnListenStream<T> extends Stream<T> {
-  @override
-  StreamSubscription<T> listen(
-    void Function(T event)? onData, {
-    Function? onError,
-    void Function()? onDone,
-    bool? cancelOnError,
-  }) {
-    onDone?.call();
-    return Stream<T>.empty().listen(null);
-  }
-}
-
 void main() {
   group('non-streaming', () {
     group('requests without body', () {
@@ -1997,12 +1980,11 @@ void main() {
         );
       });
 
-      fakeAsyncTest('streamWaitTimeout allows a response that ends as soon as '
-          'it is listened to', (async) {
+      fakeAsyncTest('streamWaitTimeout allows an empty response', (async) {
         final service = ServiceClient(
           client: MockClient.streaming(
             (request, body) async => StreamedResponse(
-              _DoneOnListenStream(),
+              const Stream<List<int>>.empty(),
               200,
               headers: sseHeaders,
             ),

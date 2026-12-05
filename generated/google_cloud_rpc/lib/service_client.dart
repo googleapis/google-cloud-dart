@@ -589,18 +589,13 @@ final class _Call {
     void Function(T event) onData,
     void Function() onDone,
   ) {
-    final attempt = _currentAttempt;
-    final subscription = stream.listen(
+    _subscription = stream.listen(
       (event) {
-        if (!identical(attempt, _currentAttempt)) return;
         onData(event);
         _restartStallTimer();
       },
-      onError: (Object error, StackTrace stackTrace) {
-        if (identical(attempt, _currentAttempt)) _fail(error, stackTrace);
-      },
+      onError: _fail,
       onDone: () {
-        if (!identical(attempt, _currentAttempt)) return;
         _subscription = null;
         try {
           onDone();
@@ -609,14 +604,7 @@ final class _Call {
         }
       },
     );
-    if (!identical(attempt, _currentAttempt)) {
-      // `stream` ended, and with it the attempt, as soon as it was listened
-      // to.
-      subscription.cancel().ignoreExceptions();
-    } else {
-      _subscription = subscription;
-      if (_controller.isPaused) subscription.pause();
-    }
+    if (_controller.isPaused) _subscription!.pause();
   }
 
   void _pause() {

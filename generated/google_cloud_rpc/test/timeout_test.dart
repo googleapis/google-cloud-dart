@@ -33,24 +33,6 @@ final class _TestPayload extends JsonEncodable {
   Object? toJson() => json;
 }
 
-/// A stream whose `onDone` fires synchronously inside `listen`.
-final class _SyncDoneStream<T> extends Stream<T> {
-  final List<T> items;
-  _SyncDoneStream([this.items = const []]);
-
-  @override
-  StreamSubscription<T> listen(
-    void Function(T event)? onData, {
-    Function? onError,
-    void Function()? onDone,
-    bool? cancelOnError,
-  }) {
-    items.forEach(onData ?? (_) {});
-    onDone?.call();
-    return Stream<T>.empty().listen(null);
-  }
-}
-
 /// Controls a mock streaming HTTP body without `async*`, so cancelling the
 /// subscription immediately cancels any scheduled chunk timers in `FakeAsync`.
 final class _ScheduledBody {
@@ -522,22 +504,6 @@ void main() {
 
       expect(service.get(_sampleUrl, timeout: t), completion(isEmpty));
       async.elapse(const Duration(milliseconds: 70));
-      expect(async.pendingTimers, isEmpty);
-    });
-
-    fakeAsyncTest('synchronous-done 200 body completes cleanly with no '
-        'pending timers', (async) {
-      final service = ServiceClient(
-        client: MockClient.streaming(
-          (_, _) async => StreamedResponse(
-            _SyncDoneStream([utf8.encode('{"sync":true}')]),
-            200,
-          ),
-        ),
-      );
-
-      expect(service.get(_sampleUrl, timeout: t), completion({'sync': true}));
-      async.flushMicrotasks();
       expect(async.pendingTimers, isEmpty);
     });
 

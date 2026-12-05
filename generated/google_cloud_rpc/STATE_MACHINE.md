@@ -96,10 +96,6 @@ Conventions:
   `_retryTimer` with `_delays.current`) if `_canRetry`, `error is Exception`,
   `_retry.isRetryable(error)`, and `_delays.moveNext()` all hold; otherwise it
   calls `_controller.addError` + `_controller.close` (`Done`).
-- In `Sending`, entering `ReadingBody` or `StreamingSse` via
-  [`_listen`](lib/service_client.dart#L583) immediately transitions on to
-  `Backoff` or `Done` if the response stream terminates synchronously during
-  `stream.listen(...)` ([L608–L611](lib/service_client.dart#L608-L611)).
 
 | Event | `WaitingForListen` | `Sending` | `ReadingBody` | `StreamingSse` | `Backoff` | `Done` |
 |---|---|---|---|---|---|---|
@@ -120,7 +116,6 @@ Conventions:
 | `onCancel` | — | **→ `Done` (cancelled)** [`_cancel`](lib/service_client.dart#L639): cancels timers, clears `_attempt` via `_endAttempt()`, returns `null`. | **→ `Done` (cancelled)** [`_cancel`](lib/service_client.dart#L639): detaches `_subscription`, calls `_endAttempt()`, returns `subscription.cancel()` (propagating cancel errors to caller). | **→ `Done` (cancelled)** [`_cancel`](lib/service_client.dart#L639): detaches `_subscription`, calls `_endAttempt()`, returns `subscription.cancel()` (propagating cancel errors to caller). | **→ `Done` (cancelled)** [`_cancel`](lib/service_client.dart#L639): cancels `_retryTimer`, calls `_endAttempt()`, returns `null`. | **Stay `Done`** If listener cancels before draining close/error, [`_cancel`](lib/service_client.dart#L639) is an idempotent no-op returning `null`. |
 | Stale `_send` response (`!identical`) | — | **Stay `Sending`** [`_startAttempt`](lib/service_client.dart#L494): calls [`_cancelResponse`](lib/service_client.dart#L705) with `.ignoreExceptions()`. | **Stay `ReadingBody`** [`_startAttempt`](lib/service_client.dart#L494): calls [`_cancelResponse`](lib/service_client.dart#L705) with `.ignoreExceptions()`. | **Stay `StreamingSse`** [`_startAttempt`](lib/service_client.dart#L494): calls [`_cancelResponse`](lib/service_client.dart#L705) with `.ignoreExceptions()`. | **Stay `Backoff`** [`_startAttempt`](lib/service_client.dart#L494): calls [`_cancelResponse`](lib/service_client.dart#L705) with `.ignoreExceptions()`. | **Stay `Done`** [`_startAttempt`](lib/service_client.dart#L494): calls [`_cancelResponse`](lib/service_client.dart#L705) with `.ignoreExceptions()`. |
 | Stale `_send` error (`!identical`) | — | **Stay `Sending`** [`_startAttempt`](lib/service_client.dart#L500): ignores `Exception`; rethrows `Error` uncaught ([L504](lib/service_client.dart#L504)). | **Stay `ReadingBody`** [`_startAttempt`](lib/service_client.dart#L500): ignores `Exception`; rethrows `Error` uncaught ([L504](lib/service_client.dart#L504)). | **Stay `StreamingSse`** [`_startAttempt`](lib/service_client.dart#L500): ignores `Exception`; rethrows `Error` uncaught ([L504](lib/service_client.dart#L504)). | **Stay `Backoff`** [`_startAttempt`](lib/service_client.dart#L500): ignores `Exception`; rethrows `Error` uncaught ([L504](lib/service_client.dart#L504)). | **Stay `Done`** [`_startAttempt`](lib/service_client.dart#L500): ignores `Exception`; rethrows `Error` uncaught ([L504](lib/service_client.dart#L504)). |
-| Stale stream callback (`!identical`) | — | **Stay `Sending`** [`_listen`](lib/service_client.dart#L591)/[L596](lib/service_client.dart#L596)/[L599](lib/service_client.dart#L599): returns immediately. | **Stay `ReadingBody`** [`_listen`](lib/service_client.dart#L591)/[L596](lib/service_client.dart#L596)/[L599](lib/service_client.dart#L599): returns immediately. | **Stay `StreamingSse`** [`_listen`](lib/service_client.dart#L591)/[L596](lib/service_client.dart#L596)/[L599](lib/service_client.dart#L599): returns immediately. | **Stay `Backoff`** [`_listen`](lib/service_client.dart#L591)/[L596](lib/service_client.dart#L596)/[L599](lib/service_client.dart#L599): returns immediately. | **Stay `Done`** [`_listen`](lib/service_client.dart#L591)/[L596](lib/service_client.dart#L596)/[L599](lib/service_client.dart#L599): returns immediately. |
 
 ### Shared Transition Helpers
 
@@ -135,20 +130,19 @@ Conventions:
   `_stallTimeout == null || _attempt == null || _controller.isPaused`;
   otherwise cancels any running `_stallTimer` and arms a fresh timer.
 
-## Three Subtle Mechanisms in `_Call`
+## Two Subtle Mechanisms in `_Call`
 
 ### 1. `_attempt` Identity Guard
 
 Because `http.Client.send` cannot be aborted when an attempt times out or is
 cancelled ([L479–L481](lib/service_client.dart#L479-L481)), an abandoned
-attempt's `_send` future or response stream may still deliver callbacks later,
-including after a retry has already started a *new* attempt.
+attempt's `_send` future may still settle later, including after a retry has
+already started a *new* attempt.
 
 [`_startAttempt`](lib/service_client.dart#L465) therefore assigns a fresh
 `Object()` token (`final attempt = _attempt = Object()`) and captures `attempt`
-in both the `_send` callbacks ([L485](lib/service_client.dart#L485),
-[L498](lib/service_client.dart#L498)) and
-[`_listen`](lib/service_client.dart#L588) (`identical(attempt, _attempt)`).
+in the `_send` callbacks ([L485](lib/service_client.dart#L485),
+[L498](lib/service_client.dart#L498)).
 [`_endAttempt`](lib/service_client.dart#L677) sets `_attempt = null`. Using
 object identity instead of a boolean ensures a late callback from attempt 1
 cannot interfere with attempt 2:
@@ -159,30 +153,8 @@ cannot interfere with attempt 2:
 - A late `_send` `Exception` is ignored, while a non-`Exception` `Error` is
   rethrown uncaught ([L500–L505](lib/service_client.dart#L500-L505)) so
   programming bugs are not hidden.
-- Late stream callbacks check `identical(attempt, _attempt)` and return without
-  mutating state ([L591](lib/service_client.dart#L591),
-  [L596](lib/service_client.dart#L596), [L599](lib/service_client.dart#L599)).
 
-### 2. Sync-Done Check in `_listen`
-
-In [`_listen`](lib/service_client.dart#L583-L616), `stream.listen(...)` runs
-*before* `_subscription` is assigned
-([L589–L613](lib/service_client.dart#L589-L613)). If `stream` delivers
-`onDone` or `onError` synchronously inside `listen()`, the callback runs
-[`_succeed`](lib/service_client.dart#L650) or
-[`_fail`](lib/service_client.dart#L658) →
-[`_endAttempt`](lib/service_client.dart#L676), clearing `_attempt` before
-`stream.listen(...)` returns.
-
-Checking `if (!identical(attempt, _attempt))` right after `stream.listen(...)`
-([L608–L615](lib/service_client.dart#L608-L615)) catches that case: `_listen`
-cancels the returned subscription (`.ignoreExceptions()`) instead of storing a
-dead subscription on an already-ended attempt. Otherwise it saves
-`_subscription` and immediately pauses it if `_controller.isPaused` is already
-`true` ([L614](lib/service_client.dart#L614)) — for example, when headers
-arrive while the caller is paused.
-
-### 3. One-Microtask Deferred `_pause`
+### 2. One-Microtask Deferred `_pause`
 
 When the caller pauses the stream, [`_pause`](lib/service_client.dart#L618-L632)
 cancels `_stallTimer` immediately ([L619](lib/service_client.dart#L619)) so
