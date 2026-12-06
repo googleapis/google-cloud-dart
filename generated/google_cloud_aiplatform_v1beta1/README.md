@@ -32,6 +32,9 @@ The Google Cloud client library for the Vertex AI API.
 
 The Google Cloud client library for the Vertex AI API.
 
+Train high-quality custom machine learning models with minimal machine
+learning expertise and effort.
+
 ## Agent Skills
 
 This package supports [Agent Skills](https://agentskills.io/home).
@@ -44,9 +47,6 @@ dart pub add google_cloud_aiplatform_v1beta1
 dart pub get
 dart run skills@ get
 ```
-
-Train high-quality custom machine learning models with minimal machine
-learning expertise and effort.
 
 ## Quickstart
 

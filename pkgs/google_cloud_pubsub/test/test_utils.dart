@@ -136,9 +136,9 @@ class FakePublisherClient extends Fake implements generated.PublisherClient {
     recordedRequests.add(request);
     final completer = Completer<generated.PublishResponse>();
     if (publishBehavior case final behavior?) {
-      behavior(
-        request,
-      ).then(completer.complete).catchError(completer.completeError);
+      behavior(request)
+          .then(completer.complete)
+          .catchError(completer.completeError);
     } else {
       final response = generated.PublishResponse()
         ..messageIds.addAll(

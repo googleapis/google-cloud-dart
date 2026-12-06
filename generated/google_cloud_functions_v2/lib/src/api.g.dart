@@ -34,6 +34,7 @@ import 'package:google_cloud_location/location.dart';
 import 'package:google_cloud_longrunning/longrunning.dart';
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:google_cloud_type/type.dart';
 import 'package:http/http.dart' as http;
@@ -105,14 +106,20 @@ final class FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Function$> getFunction(GetFunctionRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Function$> getFunction(
+    GetFunctionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}',
       queryParameters: {
         if (request.revision case final $1 when $1.isNotDefault) 'revision': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Function$.fromJson(response);
   }
 
@@ -121,9 +128,13 @@ final class FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListFunctionsResponse> listFunctions(
-    ListFunctionsRequest request,
-  ) async {
+    ListFunctionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/functions',
       queryParameters: {
@@ -135,7 +146,7 @@ final class FunctionService {
         if (request.orderBy case final $1 when $1.isNotDefault) 'orderBy': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListFunctionsResponse.fromJson(response);
   }
 
@@ -147,14 +158,18 @@ final class FunctionService {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<Function$, OperationMetadata>> createFunction(
-    CreateFunctionRequest request,
-  ) async {
+    CreateFunctionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/functions',
       queryParameters: {
@@ -162,7 +177,11 @@ final class FunctionService {
           'functionId': $1,
       },
     );
-    final response = await _client.post(url, body: request.function);
+    final response = await _client.post(
+      url,
+      body: request.function,
+      retry: retry ?? noRetry,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(Function$.fromJson, OperationMetadata.fromJson),
@@ -175,21 +194,29 @@ final class FunctionService {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<Function$, OperationMetadata>> updateFunction(
-    UpdateFunctionRequest request,
-  ) async {
+    UpdateFunctionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.function!.name}',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.function);
+    final response = await _client.patch(
+      url,
+      body: request.function,
+      retry: retry ?? noRetry,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(Function$.fromJson, OperationMetadata.fromJson),
@@ -204,16 +231,20 @@ final class FunctionService {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<Empty, OperationMetadata>> deleteFunction(
-    DeleteFunctionRequest request,
-  ) async {
+    DeleteFunctionRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.delete(url);
+    final response = await _client.delete(url, retry: retry ?? noRetry);
     return Operation.fromJson(
       response,
       OperationHelper(Empty.fromJson, OperationMetadata.fromJson),
@@ -247,13 +278,21 @@ final class FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<GenerateUploadUrlResponse> generateUploadUrl(
-    GenerateUploadUrlRequest request,
-  ) async {
+    GenerateUploadUrlRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/functions:generateUploadUrl',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return GenerateUploadUrlResponse.fromJson(response);
   }
 
@@ -266,13 +305,21 @@ final class FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<GenerateDownloadUrlResponse> generateDownloadUrl(
-    GenerateDownloadUrlRequest request,
-  ) async {
+    GenerateDownloadUrlRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}:generateDownloadUrl',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return GenerateDownloadUrlResponse.fromJson(response);
   }
 
@@ -281,14 +328,20 @@ final class FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListRuntimesResponse> listRuntimes(ListRuntimesRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<ListRuntimesResponse> listRuntimes(
+    ListRuntimesRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/runtimes',
       queryParameters: {
         if (request.filter case final $1 when $1.isNotDefault) 'filter': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListRuntimesResponse.fromJson(response);
   }
 
@@ -297,9 +350,13 @@ final class FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListLocationsResponse> listLocations(
-    ListLocationsRequest request,
-  ) async {
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/locations',
       queryParameters: {
@@ -310,7 +367,7 @@ final class FunctionService {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListLocationsResponse.fromJson(response);
   }
 
@@ -323,9 +380,19 @@ final class FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Policy> setIamPolicy(SetIamPolicyRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Policy> setIamPolicy(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.resource}:setIamPolicy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Policy.fromJson(response);
   }
 
@@ -335,7 +402,13 @@ final class FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Policy> getIamPolicy(GetIamPolicyRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Policy> getIamPolicy(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.resource}:getIamPolicy',
       queryParameters: {
@@ -344,7 +417,7 @@ final class FunctionService {
           'options.requestedPolicyVersion': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Policy.fromJson(response);
   }
 
@@ -359,13 +432,21 @@ final class FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<TestIamPermissionsResponse> testIamPermissions(
-    TestIamPermissionsRequest request,
-  ) async {
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.resource}:testIamPermissions',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return TestIamPermissionsResponse.fromJson(response);
   }
 
@@ -374,9 +455,13 @@ final class FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/operations',
       queryParameters: {
@@ -389,7 +474,7 @@ final class FunctionService {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -399,14 +484,17 @@ final class FunctionService {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -418,45 +506,75 @@ final class FunctionService {
 
 /// Testing fake for [FunctionService].
 base class FakeFunctionService implements FunctionService {
-  final Future<Function$> Function(GetFunctionRequest request)? _getFunction;
-  final Future<ListFunctionsResponse> Function(ListFunctionsRequest request)?
+  final Future<Function$> Function(
+    GetFunctionRequest request, {
+    RetryRunner? retry,
+  })?
+  _getFunction;
+  final Future<ListFunctionsResponse> Function(
+    ListFunctionsRequest request, {
+    RetryRunner? retry,
+  })?
   _listFunctions;
   final Future<Operation<Function$, OperationMetadata>> Function(
-    CreateFunctionRequest request,
-  )?
+    CreateFunctionRequest request, {
+    RetryRunner? retry,
+  })?
   _createFunction;
   final Future<Operation<Function$, OperationMetadata>> Function(
-    UpdateFunctionRequest request,
-  )?
+    UpdateFunctionRequest request, {
+    RetryRunner? retry,
+  })?
   _updateFunction;
   final Future<Operation<Empty, OperationMetadata>> Function(
-    DeleteFunctionRequest request,
-  )?
+    DeleteFunctionRequest request, {
+    RetryRunner? retry,
+  })?
   _deleteFunction;
   final Future<GenerateUploadUrlResponse> Function(
-    GenerateUploadUrlRequest request,
-  )?
+    GenerateUploadUrlRequest request, {
+    RetryRunner? retry,
+  })?
   _generateUploadUrl;
   final Future<GenerateDownloadUrlResponse> Function(
-    GenerateDownloadUrlRequest request,
-  )?
+    GenerateDownloadUrlRequest request, {
+    RetryRunner? retry,
+  })?
   _generateDownloadUrl;
-  final Future<ListRuntimesResponse> Function(ListRuntimesRequest request)?
+  final Future<ListRuntimesResponse> Function(
+    ListRuntimesRequest request, {
+    RetryRunner? retry,
+  })?
   _listRuntimes;
-  final Future<ListLocationsResponse> Function(ListLocationsRequest request)?
+  final Future<ListLocationsResponse> Function(
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  })?
   _listLocations;
-  final Future<Policy> Function(SetIamPolicyRequest request)? _setIamPolicy;
-  final Future<Policy> Function(GetIamPolicyRequest request)? _getIamPolicy;
+  final Future<Policy> Function(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  })?
+  _setIamPolicy;
+  final Future<Policy> Function(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  })?
+  _getIamPolicy;
   final Future<TestIamPermissionsResponse> Function(
-    TestIamPermissionsRequest request,
-  )?
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  })?
   _testIamPermissions;
-  final Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+  final Future<ListOperationsResponse> Function(
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request)?
+  >(Operation<T, S> request, {RetryRunner? retry})?
   _getOperation;
 
   @override
@@ -467,45 +585,69 @@ base class FakeFunctionService implements FunctionService {
   bool isClosed = false;
 
   FakeFunctionService({
-    Future<Function$> Function(GetFunctionRequest request)? getFunction,
-    Future<ListFunctionsResponse> Function(ListFunctionsRequest request)?
+    Future<Function$> Function(
+      GetFunctionRequest request, {
+      RetryRunner? retry,
+    })?
+    getFunction,
+    Future<ListFunctionsResponse> Function(
+      ListFunctionsRequest request, {
+      RetryRunner? retry,
+    })?
     listFunctions,
     Future<Operation<Function$, OperationMetadata>> Function(
-      CreateFunctionRequest request,
-    )?
+      CreateFunctionRequest request, {
+      RetryRunner? retry,
+    })?
     createFunction,
     Future<Operation<Function$, OperationMetadata>> Function(
-      UpdateFunctionRequest request,
-    )?
+      UpdateFunctionRequest request, {
+      RetryRunner? retry,
+    })?
     updateFunction,
     Future<Operation<Empty, OperationMetadata>> Function(
-      DeleteFunctionRequest request,
-    )?
+      DeleteFunctionRequest request, {
+      RetryRunner? retry,
+    })?
     deleteFunction,
     Future<GenerateUploadUrlResponse> Function(
-      GenerateUploadUrlRequest request,
-    )?
+      GenerateUploadUrlRequest request, {
+      RetryRunner? retry,
+    })?
     generateUploadUrl,
     Future<GenerateDownloadUrlResponse> Function(
-      GenerateDownloadUrlRequest request,
-    )?
+      GenerateDownloadUrlRequest request, {
+      RetryRunner? retry,
+    })?
     generateDownloadUrl,
-    Future<ListRuntimesResponse> Function(ListRuntimesRequest request)?
+    Future<ListRuntimesResponse> Function(
+      ListRuntimesRequest request, {
+      RetryRunner? retry,
+    })?
     listRuntimes,
-    Future<ListLocationsResponse> Function(ListLocationsRequest request)?
+    Future<ListLocationsResponse> Function(
+      ListLocationsRequest request, {
+      RetryRunner? retry,
+    })?
     listLocations,
-    Future<Policy> Function(SetIamPolicyRequest request)? setIamPolicy,
-    Future<Policy> Function(GetIamPolicyRequest request)? getIamPolicy,
+    Future<Policy> Function(SetIamPolicyRequest request, {RetryRunner? retry})?
+    setIamPolicy,
+    Future<Policy> Function(GetIamPolicyRequest request, {RetryRunner? retry})?
+    getIamPolicy,
     Future<TestIamPermissionsResponse> Function(
-      TestIamPermissionsRequest request,
-    )?
+      TestIamPermissionsRequest request, {
+      RetryRunner? retry,
+    })?
     testIamPermissions,
-    Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+    Future<ListOperationsResponse> Function(
+      ListOperationsRequest request, {
+      RetryRunner? retry,
+    })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request)?
+    >(Operation<T, S> request, {RetryRunner? retry})?
     getOperation,
   }) : _getFunction = getFunction,
        _listFunctions = listFunctions,
@@ -527,12 +669,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Function$> getFunction(GetFunctionRequest request) async {
+  Future<Function$> getFunction(
+    GetFunctionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getFunction case final getFunction?) {
-      return getFunction(request);
+      return getFunction(request, retry: retry);
     }
     throw UnsupportedError('getFunction');
   }
@@ -542,14 +690,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListFunctionsResponse> listFunctions(
-    ListFunctionsRequest request,
-  ) async {
+    ListFunctionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listFunctions case final listFunctions?) {
-      return listFunctions(request);
+      return listFunctions(request, retry: retry);
     }
     throw UnsupportedError('listFunctions');
   }
@@ -562,6 +714,9 @@ base class FakeFunctionService implements FunctionService {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -569,12 +724,13 @@ base class FakeFunctionService implements FunctionService {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<Function$, OperationMetadata>> createFunction(
-    CreateFunctionRequest request,
-  ) async {
+    CreateFunctionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createFunction case final createFunction?) {
-      return createFunction(request);
+      return createFunction(request, retry: retry);
     }
     throw UnsupportedError('createFunction');
   }
@@ -585,6 +741,9 @@ base class FakeFunctionService implements FunctionService {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -592,12 +751,13 @@ base class FakeFunctionService implements FunctionService {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<Function$, OperationMetadata>> updateFunction(
-    UpdateFunctionRequest request,
-  ) async {
+    UpdateFunctionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateFunction case final updateFunction?) {
-      return updateFunction(request);
+      return updateFunction(request, retry: retry);
     }
     throw UnsupportedError('updateFunction');
   }
@@ -610,6 +770,9 @@ base class FakeFunctionService implements FunctionService {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -617,12 +780,13 @@ base class FakeFunctionService implements FunctionService {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<Empty, OperationMetadata>> deleteFunction(
-    DeleteFunctionRequest request,
-  ) async {
+    DeleteFunctionRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteFunction case final deleteFunction?) {
-      return deleteFunction(request);
+      return deleteFunction(request, retry: retry);
     }
     throw UnsupportedError('deleteFunction');
   }
@@ -654,14 +818,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<GenerateUploadUrlResponse> generateUploadUrl(
-    GenerateUploadUrlRequest request,
-  ) async {
+    GenerateUploadUrlRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_generateUploadUrl case final generateUploadUrl?) {
-      return generateUploadUrl(request);
+      return generateUploadUrl(request, retry: retry);
     }
     throw UnsupportedError('generateUploadUrl');
   }
@@ -675,14 +843,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<GenerateDownloadUrlResponse> generateDownloadUrl(
-    GenerateDownloadUrlRequest request,
-  ) async {
+    GenerateDownloadUrlRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_generateDownloadUrl case final generateDownloadUrl?) {
-      return generateDownloadUrl(request);
+      return generateDownloadUrl(request, retry: retry);
     }
     throw UnsupportedError('generateDownloadUrl');
   }
@@ -692,12 +864,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<ListRuntimesResponse> listRuntimes(ListRuntimesRequest request) async {
+  Future<ListRuntimesResponse> listRuntimes(
+    ListRuntimesRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listRuntimes case final listRuntimes?) {
-      return listRuntimes(request);
+      return listRuntimes(request, retry: retry);
     }
     throw UnsupportedError('listRuntimes');
   }
@@ -707,14 +885,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListLocationsResponse> listLocations(
-    ListLocationsRequest request,
-  ) async {
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLocations case final listLocations?) {
-      return listLocations(request);
+      return listLocations(request, retry: retry);
     }
     throw UnsupportedError('listLocations');
   }
@@ -728,12 +910,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Policy> setIamPolicy(SetIamPolicyRequest request) async {
+  Future<Policy> setIamPolicy(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_setIamPolicy case final setIamPolicy?) {
-      return setIamPolicy(request);
+      return setIamPolicy(request, retry: retry);
     }
     throw UnsupportedError('setIamPolicy');
   }
@@ -744,12 +932,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Policy> getIamPolicy(GetIamPolicyRequest request) async {
+  Future<Policy> getIamPolicy(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getIamPolicy case final getIamPolicy?) {
-      return getIamPolicy(request);
+      return getIamPolicy(request, retry: retry);
     }
     throw UnsupportedError('getIamPolicy');
   }
@@ -765,14 +959,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<TestIamPermissionsResponse> testIamPermissions(
-    TestIamPermissionsRequest request,
-  ) async {
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_testIamPermissions case final testIamPermissions?) {
-      return testIamPermissions(request);
+      return testIamPermissions(request, retry: retry);
     }
     throw UnsupportedError('testIamPermissions');
   }
@@ -782,14 +980,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request);
+      return listOperations(request, retry: retry);
     }
     throw UnsupportedError('listOperations');
   }
@@ -799,15 +1001,18 @@ base class FakeFunctionService implements FunctionService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request);
+      return getOperation(request, retry: retry);
     }
     throw UnsupportedError('getOperation');
   }

@@ -22,6 +22,8 @@ The Google Cloud client library for the Cloud Logging API.
 
 The Google Cloud client library for the Cloud Logging API.
 
+Writes log entries and manages your Cloud Logging configuration.
+
 ## Agent Skills
 
 This package supports [Agent Skills](https://agentskills.io/home).
@@ -34,5 +36,3 @@ dart pub add google_cloud_logging_v2
 dart pub get
 dart run skills@ get
 ```
-
-Writes log entries and manages your Cloud Logging configuration.
