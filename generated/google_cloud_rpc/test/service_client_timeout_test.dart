@@ -1,0 +1,2079 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:fake_async/fake_async.dart';
+import 'package:google_cloud_protobuf/protobuf.dart' show JsonEncodable;
+import 'package:google_cloud_rpc/exceptions.dart';
+import 'package:google_cloud_rpc/retry.dart';
+import 'package:google_cloud_rpc/service_client.dart';
+import 'package:http/http.dart';
+import 'package:http/testing.dart';
+import 'package:meta/meta.dart' show isTest;
+import 'package:test/test.dart';
+
+final class _TestPayload extends JsonEncodable {
+  final Map<String, Object?> json;
+  _TestPayload(this.json);
+
+  @override
+  Object? toJson() => json;
+}
+
+/// A [Client] whose [send] delegates to a callback that may throw synchronously
+/// (unlike [MockClient], which wraps calls in an `async` method).
+final class _CallbackClient extends BaseClient {
+  final Future<StreamedResponse> Function(BaseRequest request) _onSend;
+
+  _CallbackClient(this._onSend);
+
+  @override
+  Future<StreamedResponse> send(BaseRequest request) => _onSend(request);
+}
+
+@isTest
+void fakeAsyncTest(String description, void Function(FakeAsync async) body) =>
+    test(description, () => fakeAsync(body));
+
+TypeMatcher<TimeoutException> _isTimeout(Duration duration, {Object? message}) {
+  var matcher = isA<TimeoutException>().having(
+    (e) => e.duration,
+    'duration',
+    duration,
+  );
+  if (message != null) {
+    matcher = matcher.having((e) => e.message, 'message', message);
+  }
+  return matcher;
+}
+
+const _sseHeaders = {'content-type': 'text/event-stream'};
+const _jsonHeaders = {'content-type': 'application/json'};
+final _sampleUrl = Uri.https('example.org', '/v1/items', {'filter': 'active'});
+final _samplePayload = _TestPayload({'hello': 'world'});
+
+const _timeout = Duration(milliseconds: 100);
+const _waitTimeout = Duration(milliseconds: 40);
+
+void main() {
+  // ---------------------------------------------------------------------------
+  // 1. Parameter validation, thin method wiring, and client independence.
+  //    All 10 public methods delegate straight to `_makeRequest` /
+  //    `_makeStreamingRequest`; verifying forwarding once lets the rest of the
+  //    suite focus on `_Call` via `get` and `getStreaming`.
+  // ---------------------------------------------------------------------------
+  group('parameter validation and method wiring', () {
+    for (final method in ['DELETE', 'GET', 'PATCH', 'POST', 'PUT']) {
+      Future<Map<String, dynamic>> callUnary(
+        ServiceClient s, {
+        Duration? timeout,
+      }) => switch (method) {
+        'DELETE' => s.delete(_sampleUrl, timeout: timeout),
+        'GET' => s.get(_sampleUrl, timeout: timeout),
+        'PATCH' => s.patch(_sampleUrl, body: _samplePayload, timeout: timeout),
+        'POST' => s.post(_sampleUrl, body: _samplePayload, timeout: timeout),
+        'PUT' => s.put(_sampleUrl, body: _samplePayload, timeout: timeout),
+        _ => throw ArgumentError(method),
+      };
+
+      fakeAsyncTest('unary $method validates and forwards timeout', (async) {
+        var requests = 0;
+        final service = ServiceClient(
+          client: MockClient((_) {
+            ++requests;
+            return Completer<Response>().future;
+          }),
+        );
+
+        for (final invalid in [
+          Duration.zero,
+          const Duration(microseconds: -1),
+        ]) {
+          expect(
+            () => callUnary(service, timeout: invalid),
+            throwsA(
+              isA<ArgumentError>().having((e) => e.name, 'name', 'timeout'),
+            ),
+          );
+        }
+        expect(requests, 0);
+
+        expect(
+          callUnary(service, timeout: _timeout),
+          throwsA(_isTimeout(_timeout)),
+        );
+        async.elapse(_timeout);
+        expect(requests, 1);
+        expect(async.pendingTimersDebugString, isEmpty);
+      });
+
+      Stream<Map<String, dynamic>> callStreaming(
+        ServiceClient s, {
+        Duration? timeout,
+        Duration? wait,
+      }) => switch (method) {
+        'DELETE' => s.deleteStreaming(
+          _sampleUrl,
+          enableSse: true,
+          timeout: timeout,
+          streamWaitTimeout: wait,
+        ),
+        'GET' => s.getStreaming(
+          _sampleUrl,
+          enableSse: true,
+          timeout: timeout,
+          streamWaitTimeout: wait,
+        ),
+        'PATCH' => s.patchStreaming(
+          _sampleUrl,
+          enableSse: true,
+          body: _samplePayload,
+          timeout: timeout,
+          streamWaitTimeout: wait,
+        ),
+        'POST' => s.postStreaming(
+          _sampleUrl,
+          enableSse: true,
+          body: _samplePayload,
+          timeout: timeout,
+          streamWaitTimeout: wait,
+        ),
+        'PUT' => s.putStreaming(
+          _sampleUrl,
+          enableSse: true,
+          body: _samplePayload,
+          timeout: timeout,
+          streamWaitTimeout: wait,
+        ),
+        _ => throw ArgumentError(method),
+      };
+
+      fakeAsyncTest('streaming $method validates and forwards timeout and '
+          'streamWaitTimeout', (async) {
+        var requests = 0;
+        final service = ServiceClient(
+          client: MockClient((_) {
+            ++requests;
+            return Completer<Response>().future;
+          }),
+        );
+
+        for (final invalid in [
+          Duration.zero,
+          const Duration(microseconds: -1),
+        ]) {
+          expect(
+            () => callStreaming(service, timeout: invalid),
+            throwsA(
+              isA<ArgumentError>().having((e) => e.name, 'name', 'timeout'),
+            ),
+          );
+          expect(
+            () => callStreaming(service, wait: invalid),
+            throwsA(
+              isA<ArgumentError>().having(
+                (e) => e.name,
+                'name',
+                'streamWaitTimeout',
+              ),
+            ),
+          );
+        }
+        expect(requests, 0);
+
+        // Test both directions so swapping `timeout` and `streamWaitTimeout`
+        // in a wrapper would fail.
+        expect(
+          callStreaming(service, timeout: _waitTimeout, wait: _timeout),
+          emitsInOrder([emitsError(_isTimeout(_waitTimeout)), emitsDone]),
+        );
+        expect(
+          callStreaming(service, timeout: _timeout, wait: _waitTimeout),
+          emitsInOrder([emitsError(_isTimeout(_waitTimeout)), emitsDone]),
+        );
+        async.elapse(_waitTimeout);
+        expect(requests, 2);
+        expect(async.pendingTimersDebugString, isEmpty);
+      });
+    }
+
+    fakeAsyncTest('concurrent requests on the same ServiceClient have '
+        'independent timeouts', (async) {
+      var fastCancelled = false;
+      final fastBody = StreamController<List<int>>(
+        onCancel: () => fastCancelled = true,
+      );
+      final slowBody = StreamController<List<int>>();
+
+      final service = ServiceClient(
+        client: MockClient.streaming((request, _) async {
+          final isFast = request.url.path.endsWith('/fast');
+          return StreamedResponse(
+            isFast ? fastBody.stream : slowBody.stream,
+            200,
+            headers: _sseHeaders,
+          );
+        }),
+      );
+
+      Object? fastError;
+      service
+          .getStreaming(
+            Uri.https('example.org', '/fast'),
+            enableSse: true,
+            streamWaitTimeout: const Duration(milliseconds: 20),
+          )
+          .listen((_) {}, onError: (Object e) => fastError = e);
+
+      final slowEvents = <Map<String, dynamic>>[];
+      var slowDone = false;
+      service
+          .getStreaming(
+            Uri.https('example.org', '/slow'),
+            enableSse: true,
+            timeout: const Duration(milliseconds: 100),
+            streamWaitTimeout: const Duration(milliseconds: 50),
+          )
+          .listen(slowEvents.add, onDone: () => slowDone = true);
+
+      async.elapse(const Duration(milliseconds: 20));
+      expect(fastError, _isTimeout(const Duration(milliseconds: 20)));
+      expect(fastCancelled, isTrue);
+
+      slowBody.add(utf8.encode('data: {"id":1}\n'));
+      async.elapse(const Duration(milliseconds: 40));
+      slowBody.add(utf8.encode('data: {"id":2}\n'));
+      unawaited(slowBody.close());
+      async.flushMicrotasks();
+
+      expect(slowEvents, [
+        {'id': 1},
+        {'id': 2},
+      ]);
+      expect(slowDone, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // 2. State × Event transition tests (see STATE_MACHINE.md).
+  // ---------------------------------------------------------------------------
+  group('WaitingForListen', () {
+    fakeAsyncTest('stream is cold: elapsing time before listen sends nothing '
+        'and starts no timers', (async) {
+      var sent = 0;
+      final service = ServiceClient(
+        client: MockClient((_) async {
+          ++sent;
+          return Response('data: {"ok":1}\n', 200, headers: _sseHeaders);
+        }),
+      );
+
+      final stream = service.getStreaming(
+        _sampleUrl,
+        enableSse: true,
+        timeout: _timeout,
+        streamWaitTimeout: _waitTimeout,
+      );
+
+      async.elapse(_timeout * 10);
+      expect(sent, 0);
+      expect(async.pendingTimersDebugString, isEmpty);
+
+      expect(
+        stream.toList(),
+        completion([
+          {'ok': 1},
+        ]),
+      );
+      async.flushMicrotasks();
+      expect(sent, 1);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+  });
+
+  group('Sending', () {
+    fakeAsyncTest('unary succeeds before timeout and leaves no timers', (
+      async,
+    ) {
+      final service = ServiceClient(
+        client: MockClient((_) async {
+          await Future<void>.delayed(const Duration(milliseconds: 99));
+          return Response('{"ok":true}', 200);
+        }),
+      );
+
+      expect(
+        service.get(_sampleUrl, timeout: _timeout),
+        completion({'ok': true}),
+      );
+      async.elapse(const Duration(milliseconds: 99));
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest(
+      'unary times out at exact timeout when headers never arrive',
+      (async) {
+        final service = ServiceClient(
+          client: MockClient((_) => Completer<Response>().future),
+        );
+
+        Object? error;
+        Duration? errorAt;
+        unawaited(
+          service.get(_sampleUrl, timeout: _timeout).catchError((Object e) {
+            error = e;
+            errorAt = async.elapsed;
+            return <String, dynamic>{};
+          }),
+        );
+
+        async.elapse(_timeout - const Duration(milliseconds: 1));
+        expect(error, isNull);
+
+        async.elapse(const Duration(milliseconds: 1));
+        expect(
+          error,
+          _isTimeout(
+            _timeout,
+            message: allOf(
+              contains('$_sampleUrl'),
+              contains('did not return any data'),
+            ),
+          ),
+        );
+        expect(errorAt, _timeout);
+        expect(async.pendingTimersDebugString, isEmpty);
+      },
+    );
+
+    fakeAsyncTest('streaming header stall uses the shorter of timeout and '
+        'streamWaitTimeout', (async) {
+      final service = ServiceClient(
+        client: MockClient((_) => Completer<Response>().future),
+      );
+
+      for (final (reqTimeout, waitTimeout, expected) in [
+        (_timeout, null, _timeout),
+        (null, _waitTimeout, _waitTimeout),
+        (_timeout, _waitTimeout, _waitTimeout),
+        (_waitTimeout, _timeout, _waitTimeout),
+        (_waitTimeout, _waitTimeout, _waitTimeout),
+      ]) {
+        final received = <Object>[];
+        var done = false;
+        final start = async.elapsed;
+        Duration? errorAt;
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              timeout: reqTimeout,
+              streamWaitTimeout: waitTimeout,
+            )
+            .listen(
+              received.add,
+              onError: (Object e) {
+                received.add(e);
+                errorAt = async.elapsed - start;
+              },
+              onDone: () => done = true,
+            );
+
+        async.elapse(expected - const Duration(milliseconds: 1));
+        expect(received, isEmpty);
+
+        async.elapse(const Duration(milliseconds: 1));
+        expect(received, [
+          _isTimeout(
+            expected,
+            message: allOf(
+              contains('$_sampleUrl'),
+              contains('did not return any data'),
+            ),
+          ),
+        ]);
+        expect(errorAt, expected);
+        expect(done, isTrue);
+        expect(async.pendingTimersDebugString, isEmpty);
+      }
+    });
+
+    fakeAsyncTest('headers reset streamWaitTimeout so headers and first event '
+        'each get a full wait', (async) {
+      final body = StreamController<List<int>>();
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          await Future<void>.delayed(const Duration(milliseconds: 35));
+          return StreamedResponse(body.stream, 200, headers: _sseHeaders);
+        }),
+      );
+
+      expect(
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              streamWaitTimeout: _waitTimeout, // 40ms
+            )
+            .toList(),
+        completion([
+          {'seq': 1},
+        ]),
+      );
+
+      // 35ms for headers (< 40ms), then 35ms for the first event
+      // (70ms total > 40ms).
+      async.elapse(const Duration(milliseconds: 70));
+      body.add(utf8.encode('data: {"seq":1}\n'));
+      unawaited(body.close());
+      async.flushMicrotasks();
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('client.send() retries sync Exception and never retries '
+        'sync or async Error', (async) {
+      var retryAttempts = 0;
+      final retryService = ServiceClient(
+        client: _CallbackClient((_) {
+          if (++retryAttempts == 1) {
+            throw ClientException('sync transport failure');
+          }
+          return Future.value(
+            StreamedResponse(Stream.value(utf8.encode('{"ok":true}')), 200),
+          );
+        }),
+      );
+      expect(
+        retryService.get(
+          _sampleUrl,
+          timeout: _timeout,
+          retry: const NoDelayRetry.onCodes([Code.unavailable]),
+        ),
+        completion({'ok': true}),
+      );
+      async.elapse(Duration.zero);
+      expect(retryAttempts, 2);
+      expect(async.pendingTimersDebugString, isEmpty);
+
+      for (final isAsync in [false, true]) {
+        var errorAttempts = 0;
+        final errorService = ServiceClient(
+          client: _CallbackClient((_) {
+            ++errorAttempts;
+            if (isAsync) return Future.error(StateError('async client bug'));
+            throw StateError('sync client bug');
+          }),
+        );
+        expect(
+          errorService.get(
+            _sampleUrl,
+            timeout: _timeout,
+            retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
+          ),
+          throwsStateError,
+        );
+        async.elapse(Duration.zero);
+        expect(errorAttempts, 1);
+        expect(async.pendingTimersDebugString, isEmpty);
+      }
+    });
+
+    fakeAsyncTest('2xx streaming with unsupported MIME type cancels response, '
+        'clears timers, and can be retried', (async) {
+      var attempts = 0;
+      var badCancelled = false;
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          if (++attempts == 1) {
+            return StreamedResponse(
+              StreamController<List<int>>(onCancel: () => badCancelled = true)
+                  .stream,
+              200,
+              headers: {'content-type': 'text/plain'},
+            );
+          }
+          return StreamedResponse(
+            Stream.value(utf8.encode('data: {"ok":true}\n')),
+            200,
+            headers: _sseHeaders,
+          );
+        }),
+      );
+
+      // Without retry: fails immediately, cancels response, clears timers.
+      expect(
+        service.getStreaming(
+          _sampleUrl,
+          enableSse: true,
+          timeout: _timeout,
+          streamWaitTimeout: _waitTimeout,
+        ),
+        emitsInOrder([emitsError(isA<ServiceException>()), emitsDone]),
+      );
+      async.flushMicrotasks();
+      expect(badCancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+
+      // With retry accepting ServiceException: cancels bad response & retries.
+      attempts = 0;
+      badCancelled = false;
+      expect(
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              timeout: _timeout,
+              streamWaitTimeout: _waitTimeout,
+              retry: NoDelayRetry(
+                retryIf: (e) => e is ServiceException,
+                maxRetries: 1,
+              ),
+            )
+            .toList(),
+        completion([
+          {'ok': true},
+        ]),
+      );
+      async.elapse(Duration.zero);
+      expect(attempts, 2);
+      expect(badCancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('pausing in Sending stops streamWaitTimeout and pauses the '
+        'body if headers arrive before resume', (async) {
+      final responseCompleter = Completer<StreamedResponse>();
+      var upstreamPaused = false;
+      final body = StreamController<List<int>>(
+        onPause: () => upstreamPaused = true,
+        onResume: () => upstreamPaused = false,
+      );
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) => responseCompleter.future),
+      );
+
+      final received = <Object>[];
+      var done = false;
+      final sub =
+          service
+              .getStreaming(
+                _sampleUrl,
+                enableSse: true,
+                streamWaitTimeout: _waitTimeout,
+              )
+              .listen(
+                received.add,
+                onError: received.add,
+                onDone: () => done = true,
+              )
+            ..pause();
+
+      // Elapse well past streamWaitTimeout while still waiting for headers.
+      async.elapse(_waitTimeout * 4);
+      expect(received, isEmpty);
+
+      // Headers arrive while STILL paused -> `_listen` pauses upstream
+      // immediately and does not start `_stallTimer`.
+      responseCompleter.complete(
+        StreamedResponse(body.stream, 200, headers: _sseHeaders),
+      );
+      async.elapse(_waitTimeout * 4);
+      expect(upstreamPaused, isTrue);
+      expect(received, isEmpty);
+
+      // Resume -> upstream resumes, event arrives promptly, completes cleanly.
+      sub.resume();
+      async.flushMicrotasks();
+      expect(upstreamPaused, isFalse);
+
+      body.add(utf8.encode('data: {"ok":true}\n'));
+      unawaited(body.close());
+      async.flushMicrotasks();
+      expect(received, [
+        {'ok': true},
+      ]);
+      expect(done, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('timeout DOES count time spent paused in Sending', (async) {
+      var lateCancelled = false;
+      final responseCompleter = Completer<StreamedResponse>();
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) => responseCompleter.future),
+      );
+
+      final received = <Object>[];
+      var done = false;
+      final sub =
+          service
+              .getStreaming(_sampleUrl, enableSse: true, timeout: _timeout)
+              .listen(
+                received.add,
+                onError: received.add,
+                onDone: () => done = true,
+              )
+            ..pause();
+
+      async.elapse(_timeout);
+      responseCompleter.complete(
+        StreamedResponse(
+          StreamController<List<int>>(onCancel: () => lateCancelled = true)
+              .stream,
+          200,
+          headers: _sseHeaders,
+        ),
+      );
+      async.flushMicrotasks();
+      expect(lateCancelled, isTrue);
+
+      sub.resume();
+      async.flushMicrotasks();
+      expect(received, [_isTimeout(_timeout)]);
+      expect(done, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+  });
+
+  group('ReadingBody', () {
+    fakeAsyncTest('unary timeout includes header wait and fires even while '
+        'body bytes keep arriving', (async) {
+      var cancelled = false;
+      late final Timer chunkTimer;
+      final body = StreamController<List<int>>(
+        onCancel: () {
+          cancelled = true;
+          chunkTimer.cancel();
+        },
+      );
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          await Future<void>.delayed(const Duration(milliseconds: 40));
+          body.add(utf8.encode('{"a":"'));
+          chunkTimer = Timer.periodic(
+            const Duration(milliseconds: 15),
+            (_) => body.add(utf8.encode('x')),
+          );
+          return StreamedResponse(body.stream, 200);
+        }),
+      );
+
+      Object? error;
+      Duration? errorAt;
+      unawaited(
+        service.get(_sampleUrl, timeout: _timeout).catchError((Object e) {
+          error = e;
+          errorAt = async.elapsed;
+          return <String, dynamic>{};
+        }),
+      );
+
+      async.elapse(_timeout - const Duration(milliseconds: 1));
+      expect(error, isNull);
+      expect(cancelled, isFalse);
+
+      async.elapse(const Duration(milliseconds: 1));
+      expect(
+        error,
+        _isTimeout(_timeout, message: contains('did not complete')),
+      );
+      expect(errorAt, _timeout);
+      expect(cancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('unary times out when error response body stalls and '
+        'cancels response', (async) {
+      var cancelled = false;
+      final body = StreamController<List<int>>(onCancel: () => cancelled = true)
+        ..add(utf8.encode('{"error":'));
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          return StreamedResponse(body.stream, 503);
+        }),
+      );
+
+      expect(
+        service.get(_sampleUrl, timeout: _timeout),
+        throwsA(
+          _isTimeout(_timeout)
+              .having((_) => async.elapsed, 'elapsed', _timeout),
+        ),
+      );
+      async.elapse(_timeout);
+      expect(cancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('streamWaitTimeout allows slow chunked JSON list and error '
+        'bodies as long as each chunk arrives in time', (async) {
+      // JSON list: 3 chunks × 25ms = 75ms (> 40ms waitTimeout).
+      final jsonBody = StreamController<List<int>>();
+      final jsonService = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(jsonBody.stream, 200, headers: _jsonHeaders),
+        ),
+      );
+      expect(
+        jsonService
+            .getStreaming(
+              _sampleUrl,
+              enableSse: false,
+              streamWaitTimeout: _waitTimeout,
+            )
+            .toList(),
+        completion([
+          {'a': 1},
+          {'a': 2},
+        ]),
+      );
+      for (final chunk in ['[{"a":1},', '{"a":2}', ']']) {
+        async.elapse(const Duration(milliseconds: 25));
+        jsonBody.add(utf8.encode(chunk));
+      }
+      unawaited(jsonBody.close());
+      async.flushMicrotasks();
+
+      // Error body: 3 chunks × 25ms = 75ms (> 40ms waitTimeout).
+      final errBody = StreamController<List<int>>();
+      final errService = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async => StreamedResponse(errBody.stream, 400),
+        ),
+      );
+      expect(
+        errService.getStreaming(
+          _sampleUrl,
+          enableSse: true,
+          streamWaitTimeout: _waitTimeout,
+        ),
+        emitsInOrder([
+          emitsError(
+            isA<BadRequestException>().having(
+              (e) => e.message,
+              'message',
+              'the whole body',
+            ),
+          ),
+          emitsDone,
+        ]),
+      );
+      for (final chunk in ['the ', 'whole ', 'body']) {
+        async.elapse(const Duration(milliseconds: 25));
+        errBody.add(utf8.encode(chunk));
+      }
+      unawaited(errBody.close());
+      async.flushMicrotasks();
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('empty 0-byte chunks do not reset streamWaitTimeout on '
+        'JSON list or error bodies', (async) {
+      for (final (status, headers) in [
+        (200, _jsonHeaders),
+        (503, const <String, String>{}),
+      ]) {
+        var cancelled = false;
+        late final Timer emptyTimer;
+        final body = StreamController<List<int>>(
+          onCancel: () {
+            cancelled = true;
+            emptyTimer.cancel();
+          },
+        )..add(utf8.encode('['));
+        emptyTimer = Timer.periodic(
+          const Duration(milliseconds: 8),
+          (_) => body.add(Uint8List(0)),
+        );
+
+        final service = ServiceClient(
+          client: MockClient.streaming(
+            (_, _) async =>
+                StreamedResponse(body.stream, status, headers: headers),
+          ),
+        );
+
+        final received = <Object>[];
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: false,
+              streamWaitTimeout: _waitTimeout,
+            )
+            .listen(received.add, onError: received.add);
+
+        async.elapse(_waitTimeout);
+        expect(received, [
+          _isTimeout(_waitTimeout, message: contains('No data received')),
+        ]);
+        expect(cancelled, isTrue);
+        expect(async.pendingTimersDebugString, isEmpty);
+      }
+    });
+
+    fakeAsyncTest('JSON list or error body stalling for streamWaitTimeout or '
+        'exceeding timeout is cancelled and retried', (async) {
+      for (final (label, status, headers, reqTimeout, waitTimeout, periodic)
+          in [
+            ('JSON wait stall', 200, _jsonHeaders, null, _waitTimeout, false),
+            (
+              'JSON total timeout',
+              200,
+              _jsonHeaders,
+              _timeout,
+              _waitTimeout,
+              true,
+            ),
+            (
+              '503 wait stall',
+              503,
+              const <String, String>{},
+              null,
+              _waitTimeout,
+              false,
+            ),
+          ]) {
+        var attempts = 0;
+        var firstCancelled = false;
+        Timer? chunkTimer;
+        final service = ServiceClient(
+          client: MockClient.streaming((_, _) async {
+            if (++attempts == 1) {
+              final body = StreamController<List<int>>(
+                onCancel: () {
+                  firstCancelled = true;
+                  chunkTimer?.cancel();
+                },
+              )..add(utf8.encode('['));
+              if (periodic) {
+                chunkTimer = Timer.periodic(
+                  const Duration(milliseconds: 20),
+                  (_) => body.add(utf8.encode('{"x":1},')),
+                );
+              }
+              return StreamedResponse(body.stream, status, headers: headers);
+            }
+            return StreamedResponse(
+              Stream.value(utf8.encode('[{"ok":true}]')),
+              200,
+              headers: _jsonHeaders,
+            );
+          }),
+        );
+
+        expect(
+          service
+              .getStreaming(
+                _sampleUrl,
+                enableSse: false,
+                timeout: reqTimeout,
+                streamWaitTimeout: waitTimeout,
+                retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
+              )
+              .toList(),
+          completion([
+            {'ok': true},
+          ]),
+          reason: label,
+        );
+
+        async.elapse(_timeout);
+        expect(attempts, 2, reason: label);
+        expect(firstCancelled, isTrue, reason: label);
+        expect(async.pendingTimersDebugString, isEmpty, reason: label);
+      }
+    });
+
+    fakeAsyncTest('decode failure in ReadingBody onDone clears timers and '
+        'retries only retryable Exceptions', (async) {
+      // FormatException is an Exception -> retried when retryIf accepts it.
+      var jsonAttempts = 0;
+      final retryService = ServiceClient(
+        client: MockClient((_) async {
+          if (++jsonAttempts == 1) {
+            return Response('{not json', 200, headers: _jsonHeaders);
+          }
+          return Response('[{"ok":true}]', 200, headers: _jsonHeaders);
+        }),
+      );
+      expect(
+        retryService
+            .getStreaming(
+              _sampleUrl,
+              enableSse: false,
+              timeout: _timeout,
+              streamWaitTimeout: _waitTimeout,
+              retry: NoDelayRetry(
+                retryIf: (e) => e is FormatException,
+                maxRetries: 1,
+              ),
+            )
+            .toList(),
+        completion([
+          {'ok': true},
+        ]),
+      );
+      async.elapse(Duration.zero);
+      expect(jsonAttempts, 2);
+      expect(async.pendingTimersDebugString, isEmpty);
+
+      // TypeError (JSON object instead of list) is an Error -> never retried.
+      var typeErrorAttempts = 0;
+      final typeErrorService = ServiceClient(
+        client: MockClient((_) async {
+          ++typeErrorAttempts;
+          return Response('{"not":"a list"}', 200, headers: _jsonHeaders);
+        }),
+      );
+      expect(
+        typeErrorService.getStreaming(
+          _sampleUrl,
+          enableSse: false,
+          timeout: _timeout,
+          streamWaitTimeout: _waitTimeout,
+          retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
+        ),
+        emitsInOrder([emitsError(isA<TypeError>()), emitsDone]),
+      );
+      async.flushMicrotasks();
+      expect(typeErrorAttempts, 1);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('pausing while reading a JSON list stops streamWaitTimeout '
+        'and resuming restarts it', (async) {
+      final body = StreamController<List<int>>();
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _jsonHeaders),
+        ),
+      );
+
+      final received = <Object>[];
+      var done = false;
+      final sub = service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: false,
+            streamWaitTimeout: _waitTimeout,
+          )
+          .listen(
+            received.add,
+            onError: received.add,
+            onDone: () => done = true,
+          );
+
+      async.elapse(const Duration(milliseconds: 10));
+      body.add(utf8.encode('[{"ok":'));
+      async.flushMicrotasks();
+
+      // Pause for 5x streamWaitTimeout: must not time out.
+      sub.pause();
+      async.elapse(_waitTimeout * 5);
+      expect(received, isEmpty);
+
+      // Resume: finish within streamWaitTimeout succeeds.
+      sub.resume();
+      async.elapse(const Duration(milliseconds: 15));
+      body.add(utf8.encode('true}]'));
+      unawaited(body.close());
+      async.flushMicrotasks();
+
+      expect(received, [
+        {'ok': true},
+      ]);
+      expect(done, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('cancelling while reading JSON list or error body clears '
+        'active timeout timers', (async) {
+      for (final (status, headers) in [
+        (200, _jsonHeaders),
+        (503, const <String, String>{}),
+      ]) {
+        var cancelled = false;
+        final body = StreamController<List<int>>(
+          onCancel: () => cancelled = true,
+        )..add(utf8.encode('[{"a":'));
+        final service = ServiceClient(
+          client: MockClient.streaming(
+            (_, _) async =>
+                StreamedResponse(body.stream, status, headers: headers),
+          ),
+        );
+
+        final sub = service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: false,
+              timeout: _timeout,
+              streamWaitTimeout: _waitTimeout,
+            )
+            .listen((_) {});
+
+        async.elapse(const Duration(milliseconds: 10));
+        expect(cancelled, isFalse);
+
+        unawaited(sub.cancel());
+        async.flushMicrotasks();
+        expect(cancelled, isTrue);
+        expect(async.pendingTimersDebugString, isEmpty);
+      }
+    });
+  });
+
+  group('StreamingSse', () {
+    fakeAsyncTest('allows an empty SSE response and cleans up timers', (async) {
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async => StreamedResponse(
+            const Stream<List<int>>.empty(),
+            200,
+            headers: _sseHeaders,
+          ),
+        ),
+      );
+
+      expect(
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              timeout: _timeout,
+              streamWaitTimeout: _waitTimeout,
+            )
+            .toList(),
+        completion(isEmpty),
+      );
+      async.flushMicrotasks();
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('delivers events incrementally over a stream longer than '
+        'streamWaitTimeout', (async) {
+      final body = StreamController<List<int>>();
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
+
+      final arrivals = <(int, int)>[];
+      var done = false;
+      service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            streamWaitTimeout: _waitTimeout, // 40ms
+          )
+          .listen((event) {
+            arrivals.add((event['i'] as int, async.elapsed.inMilliseconds));
+          }, onDone: () => done = true);
+
+      for (var i = 1; i <= 5; ++i) {
+        async.elapse(const Duration(milliseconds: 25));
+        body.add(utf8.encode('data: {"i":$i}\n'));
+      }
+      unawaited(body.close());
+      async.flushMicrotasks();
+
+      expect(arrivals, [for (var i = 1; i <= 5; ++i) (i, 25 * i)]);
+      expect(done, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('stalling after 200 SSE headers before first event times out '
+        'and does not retry', (async) {
+      var attempts = 0;
+      var cancelled = false;
+      final body = StreamController<List<int>>(
+        onCancel: () => cancelled = true,
+      );
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          ++attempts;
+          await Future<void>.delayed(const Duration(milliseconds: 15));
+          return StreamedResponse(body.stream, 200, headers: _sseHeaders);
+        }),
+      );
+
+      final received = <Object>[];
+      Duration? errorAt;
+      service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            streamWaitTimeout: _waitTimeout,
+            retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
+          )
+          .listen(
+            received.add,
+            onError: (Object e) {
+              received.add(e);
+              errorAt = async.elapsed;
+            },
+          );
+
+      // 15ms for headers + 40ms waitTimeout = 55ms.
+      async.elapse(const Duration(milliseconds: 54));
+      expect(received, isEmpty);
+
+      async.elapse(const Duration(milliseconds: 1));
+      expect(received, [
+        _isTimeout(_waitTimeout, message: contains('No data received')),
+      ]);
+      expect(errorAt, const Duration(milliseconds: 55));
+      expect(attempts, 1, reason: 'must not retry after SSE response starts');
+      expect(cancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('stalling after an event times out and does not retry', (
+      async,
+    ) {
+      var attempts = 0;
+      var cancelled = false;
+      final body = StreamController<List<int>>(onCancel: () => cancelled = true)
+        ..add(utf8.encode('data: {"n":1}\n'));
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          ++attempts;
+          return StreamedResponse(body.stream, 200, headers: _sseHeaders);
+        }),
+      );
+
+      expect(
+        service.getStreaming(
+          _sampleUrl,
+          enableSse: true,
+          streamWaitTimeout: _waitTimeout,
+          retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
+        ),
+        emitsInOrder([
+          {'n': 1},
+          emitsError(_isTimeout(_waitTimeout)),
+          emitsDone,
+        ]),
+      );
+      async.elapse(_waitTimeout);
+      expect(attempts, 1);
+      expect(cancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('non-event SSE bytes (comments and incomplete lines) do not '
+        'reset streamWaitTimeout', (async) {
+      for (final (label, prefix, chunk) in [
+        ('SSE comments', '', ': keepalive\n'),
+        ('incomplete data line', 'data: {"long":"', 'a'),
+      ]) {
+        var cancelled = false;
+        late final Timer timer;
+        final body = StreamController<List<int>>(
+          onCancel: () {
+            cancelled = true;
+            timer.cancel();
+          },
+        );
+        if (prefix.isNotEmpty) body.add(utf8.encode(prefix));
+        timer = Timer.periodic(
+          const Duration(milliseconds: 8),
+          (_) => body.add(utf8.encode(chunk)),
+        );
+
+        final service = ServiceClient(
+          client: MockClient.streaming(
+            (_, _) async =>
+                StreamedResponse(body.stream, 200, headers: _sseHeaders),
+          ),
+        );
+
+        final received = <Object>[];
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              streamWaitTimeout: _waitTimeout,
+            )
+            .listen(received.add, onError: received.add);
+
+        async.elapse(_waitTimeout);
+        expect(received, [_isTimeout(_waitTimeout)], reason: label);
+        expect(cancelled, isTrue, reason: label);
+        expect(async.pendingTimersDebugString, isEmpty, reason: label);
+      }
+    });
+
+    fakeAsyncTest('completes SSE event split across prefix, multi-byte UTF-8, '
+        'and comments within streamWaitTimeout', (async) {
+      final rocket = utf8.encode('🚀');
+      final body = StreamController<List<int>>();
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
+
+      expect(
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              streamWaitTimeout: _waitTimeout,
+            )
+            .toList(),
+        completion([
+          {'rocket': '🚀'},
+          {'done': true},
+        ]),
+      );
+
+      // Total time to complete first event is 35ms (< 40ms waitTimeout).
+      async.elapse(const Duration(milliseconds: 10));
+      body.add(utf8.encode(': comment\nda'));
+      async.elapse(const Duration(milliseconds: 10));
+      body.add([...utf8.encode('ta: {"rocket":"'), ...rocket.sublist(0, 2)]);
+      async.elapse(const Duration(milliseconds: 15));
+      body.add([...rocket.sublist(2), ...utf8.encode('"}\n')]);
+      // Second event without trailing newline, flushed on close.
+      async.elapse(const Duration(milliseconds: 30));
+      body.add(utf8.encode('data: {"done":true}'));
+      unawaited(body.close());
+      async.flushMicrotasks();
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('timeout includes wait for headers and limits the whole '
+        'stream even when events keep arriving', (async) {
+      var cancelled = false;
+      late final Timer eventTimer;
+      final body = StreamController<List<int>>(
+        onCancel: () {
+          cancelled = true;
+          eventTimer.cancel();
+        },
+      );
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          // 30ms for headers (< 40ms waitTimeout), then events every 15ms
+          // (at 45, 60, 75, 90ms) until the 100ms total deadline fires.
+          await Future<void>.delayed(const Duration(milliseconds: 30));
+          eventTimer = Timer.periodic(
+            const Duration(milliseconds: 15),
+            (_) => body.add(utf8.encode('data: {"ok":1}\n')),
+          );
+          return StreamedResponse(body.stream, 200, headers: _sseHeaders);
+        }),
+      );
+
+      final received = <Object>[];
+      var done = false;
+      Duration? errorAt;
+      service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            timeout: _timeout, // 100ms
+            streamWaitTimeout: _waitTimeout, // 40ms
+          )
+          .listen(
+            received.add,
+            onError: (Object e) {
+              received.add(e);
+              errorAt = async.elapsed;
+            },
+            onDone: () => done = true,
+          );
+
+      async.elapse(_timeout);
+      expect(received, [
+        for (var i = 0; i < 4; ++i) {'ok': 1},
+        _isTimeout(_timeout, message: contains('did not complete')),
+      ]);
+      expect(errorAt, _timeout);
+      expect(done, isTrue);
+      expect(cancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('dual timeout: streamWaitTimeout firing first immediately '
+        'cancels a longer timeout timer', (async) {
+      var cancelled = false;
+      final body = StreamController<List<int>>(onCancel: () => cancelled = true)
+        ..add(utf8.encode('data: {"n":1}\n'));
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
+
+      final received = <Object>[];
+      service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            timeout: const Duration(milliseconds: 500),
+            streamWaitTimeout: _waitTimeout,
+          )
+          .listen(received.add, onError: received.add);
+
+      async.elapse(_waitTimeout);
+      expect(received, [
+        {'n': 1},
+        _isTimeout(_waitTimeout),
+      ]);
+      expect(cancelled, isTrue);
+      expect(
+        async.pendingTimersDebugString,
+        isEmpty,
+        reason: '500ms deadline timer must be cancelled immediately',
+      );
+    });
+
+    fakeAsyncTest('dual timeout: simultaneous expiry emits one '
+        'TimeoutException and cancels upstream once', (async) {
+      var cancelCount = 0;
+      final body = StreamController<List<int>>(onCancel: () => ++cancelCount);
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
+
+      final received = <Object>[];
+      var doneCount = 0;
+      service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            timeout: _timeout, // Fires at 100ms
+            streamWaitTimeout: _waitTimeout, // 60ms + 40ms = 100ms
+          )
+          .listen(
+            received.add,
+            onError: received.add,
+            onDone: () => ++doneCount,
+          );
+
+      async.elapse(const Duration(milliseconds: 30));
+      body.add(utf8.encode('data: {"n":1}\n'));
+      async.elapse(const Duration(milliseconds: 30));
+      body.add(utf8.encode('data: {"n":2}\n'));
+      async.elapse(_timeout);
+
+      expect(received, [
+        {'n': 1},
+        {'n': 2},
+        isA<TimeoutException>(),
+      ]);
+      expect(doneCount, 1);
+      expect(cancelCount, 1);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('mid-stream ClientException and FormatException clean up '
+        'both timers and do not retry', (async) {
+      for (final malformedJson in [false, true]) {
+        var attempts = 0;
+        var cancelled = false;
+        final body = StreamController<List<int>>(
+          onCancel: () => cancelled = true,
+        )..add(utf8.encode('data: {"ok":1}\n'));
+        final service = ServiceClient(
+          client: MockClient.streaming((_, _) async {
+            ++attempts;
+            return StreamedResponse(body.stream, 200, headers: _sseHeaders);
+          }),
+        );
+
+        final received = <Object>[];
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              timeout: _timeout,
+              streamWaitTimeout: _waitTimeout,
+              retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
+            )
+            .listen(received.add, onError: received.add);
+
+        async.elapse(const Duration(milliseconds: 10));
+        if (malformedJson) {
+          body.add(utf8.encode('data: {not json}\n'));
+        } else {
+          body.addError(ClientException('mid-stream reset'));
+        }
+        async.flushMicrotasks();
+
+        expect(received, [
+          {'ok': 1},
+          malformedJson ? isA<FormatException>() : isA<ClientException>(),
+        ]);
+        expect(attempts, 1);
+        expect(cancelled, isTrue);
+        expect(async.pendingTimersDebugString, isEmpty);
+      }
+    });
+
+    fakeAsyncTest('pausing stops streamWaitTimeout and resuming restarts it', (
+      async,
+    ) {
+      var cancelled = false;
+      final body = StreamController<List<int>>(onCancel: () => cancelled = true)
+        ..add(utf8.encode('data: {"i":1}\n'));
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
+
+      final received = <Object>[];
+      final sub = service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            streamWaitTimeout: _waitTimeout,
+          )
+          .listen(received.add, onError: received.add);
+
+      // Event 1 delivered, then wait half of streamWaitTimeout before pausing.
+      async.elapse(_waitTimeout ~/ 2);
+      expect(received, [
+        {'i': 1},
+      ]);
+
+      // Pause for 5x streamWaitTimeout: must not time out.
+      sub.pause();
+      async.elapse(_waitTimeout * 5);
+      expect(received, hasLength(1));
+      expect(cancelled, isFalse);
+
+      // Resume: server stays silent -> must time out after streamWaitTimeout.
+      sub.resume();
+      async.elapse(_waitTimeout - const Duration(milliseconds: 1));
+      expect(received, hasLength(1));
+      async.elapse(const Duration(milliseconds: 1));
+      expect(received, [
+        {'i': 1},
+        _isTimeout(_waitTimeout),
+      ]);
+      expect(cancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('timeout counts time spent paused while streaming', (async) {
+      var cancelled = false;
+      final body = StreamController<List<int>>(onCancel: () => cancelled = true)
+        ..add(utf8.encode('data: {"i":1}\n'));
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
+
+      final received = <Object>[];
+      var done = false;
+      late final StreamSubscription<Map<String, dynamic>> sub;
+      sub = service
+          .getStreaming(_sampleUrl, enableSse: true, timeout: _timeout)
+          .listen(
+            (event) {
+              received.add(event);
+              sub.pause(Future<void>.delayed(_timeout * 3));
+            },
+            onError: received.add,
+            onDone: () => done = true,
+          );
+
+      async.elapse(_timeout);
+      expect(cancelled, isTrue);
+
+      async.elapse(_timeout * 2);
+      expect(received, [
+        {'i': 1},
+        _isTimeout(_timeout),
+      ]);
+      expect(done, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('cancelling while paused cancels response and clears both '
+        'timers', (async) {
+      var cancelled = false;
+      final body = StreamController<List<int>>(
+        // Return a Future created in the FakeAsync zone (returning null yields
+        // the root-zone `_nullFuture`, which `FakeAsync.flushMicrotasks` does
+        // not drain).
+        onCancel: () {
+          cancelled = true;
+          return Future<void>.value();
+        },
+      )..add(utf8.encode('data: {"i":1}\n'));
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
+
+      final received = <Object>[];
+      late final StreamSubscription<Map<String, dynamic>> sub;
+      sub = service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            timeout: _timeout,
+            streamWaitTimeout: _waitTimeout,
+          )
+          .listen((event) {
+            received.add(event);
+            sub.pause();
+          }, onError: received.add);
+
+      async.flushMicrotasks();
+      expect(received, [
+        {'i': 1},
+      ]);
+
+      var cancelDone = false;
+      unawaited(sub.cancel().then((_) => cancelDone = true));
+      async.flushMicrotasks();
+      expect(cancelDone, isTrue);
+      expect(cancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+  });
+
+  group('Backoff and retries', () {
+    fakeAsyncTest('retries timed-out unary and streaming attempts with fresh '
+        'per-attempt timeout budget even when backoff exceeds timeout', (
+      async,
+    ) {
+      var unaryAttempts = 0;
+      var streamAttempts = 0;
+      final service = ServiceClient(
+        client: MockClient.streaming((request, _) async {
+          if (request.url.queryParameters['alt'] == 'sse') {
+            if (++streamAttempts == 1) {
+              return Completer<StreamedResponse>().future;
+            }
+            await Future<void>.delayed(const Duration(milliseconds: 80));
+            return StreamedResponse(
+              Stream.value(utf8.encode('data: {"s":2}\n')),
+              200,
+              headers: _sseHeaders,
+            );
+          }
+          if (++unaryAttempts == 1) {
+            return Completer<StreamedResponse>().future;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 80));
+          return StreamedResponse(Stream.value(utf8.encode('{"u":2}')), 200);
+        }),
+      );
+
+      // 5s backoff delay >> 100ms timeout; Attempt 2 takes 80ms (< 100ms).
+      const retry = ExponentialRetry.onCodes(
+        [Code.deadlineExceeded],
+        initialDelay: Duration(seconds: 5),
+        maxDelay: Duration(seconds: 5),
+      );
+
+      expect(
+        service.get(_sampleUrl, timeout: _timeout, retry: retry),
+        completion({'u': 2}),
+      );
+      expect(
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              timeout: _timeout,
+              retry: retry,
+            )
+            .toList(),
+        completion([
+          {'s': 2},
+        ]),
+      );
+
+      async.elapse(const Duration(seconds: 6));
+      expect(unaryAttempts, 2);
+      expect(streamAttempts, 2);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('stops retrying when maxRetryInterval budget runs out', (
+      async,
+    ) {
+      var attempts = 0;
+      final service = ServiceClient(
+        client: MockClient((_) {
+          ++attempts;
+          return Completer<Response>().future;
+        }),
+      );
+
+      expect(
+        service.get(
+          _sampleUrl,
+          timeout: _timeout,
+          retry: const ExponentialRetry.onCodes([
+            Code.deadlineExceeded,
+          ], maxRetryInterval: Duration(seconds: 10)),
+        ),
+        throwsA(_isTimeout(_timeout)),
+      );
+      async.elapse(const Duration(minutes: 2));
+      expect(attempts, greaterThan(1));
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('pausing during backoff keeps Attempt 2 paused even if '
+        'Attempt 2 headers arrive before resume', (async) {
+      var attempts = 0;
+      var attempt2Paused = false;
+      final attempt2Body = StreamController<List<int>>(
+        onPause: () => attempt2Paused = true,
+        onResume: () => attempt2Paused = false,
+      );
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          if (++attempts == 1) {
+            return StreamedResponse(Stream.value(utf8.encode('busy')), 503);
+          }
+          return StreamedResponse(
+            attempt2Body.stream,
+            200,
+            headers: _sseHeaders,
+          );
+        }),
+      );
+
+      final received = <Object>[];
+      var done = false;
+      final sub = service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            streamWaitTimeout: _waitTimeout,
+            retry: const ExponentialRetry.onCodes(
+              [Code.unavailable],
+              initialDelay: Duration(milliseconds: 50),
+              maxDelay: Duration(milliseconds: 50),
+            ),
+          )
+          .listen(
+            received.add,
+            onError: received.add,
+            onDone: () => done = true,
+          );
+
+      // Attempt 1 fails with 503 -> enters Backoff. Pause while in Backoff.
+      async.flushMicrotasks();
+      expect(attempts, 1);
+      sub.pause();
+
+      // Backoff expires, Attempt 2 starts and returns headers while still
+      // paused. Elapse well past streamWaitTimeout: must not time out.
+      async.elapse(const Duration(milliseconds: 300));
+      expect(attempts, 2);
+      expect(attempt2Paused, isTrue);
+      expect(received, isEmpty);
+
+      sub.resume();
+      async.flushMicrotasks();
+      expect(attempt2Paused, isFalse);
+
+      attempt2Body.add(utf8.encode('data: {"ok":2}\n'));
+      unawaited(attempt2Body.close());
+      async.flushMicrotasks();
+      expect(received, [
+        {'ok': 2},
+      ]);
+      expect(done, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('pausing and resuming during backoff does not start a '
+        'stall timer', (async) {
+      var attempts = 0;
+      final service = ServiceClient(
+        client: MockClient((_) async {
+          if (++attempts == 1) return Response('busy', 503);
+          return Response('data: {"ok":2}\n', 200, headers: _sseHeaders);
+        }),
+      );
+
+      final received = <Object>[];
+      var done = false;
+      final sub = service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            streamWaitTimeout: _waitTimeout, // 40ms
+            // Deterministic backoff much longer than streamWaitTimeout via a
+            // custom RetryRunner? ExponentialRetry uses full jitter, so use a
+            // large initialDelay and elapse enough to finish after resuming.
+            retry: const ExponentialRetry.onCodes(
+              [Code.unavailable],
+              initialDelay: Duration(seconds: 10),
+              maxDelay: Duration(seconds: 10),
+            ),
+          )
+          .listen(
+            received.add,
+            onError: received.add,
+            onDone: () => done = true,
+          );
+
+      // Attempt 1 fails with 503 -> Backoff has only 1 timer (_retryTimer).
+      async.flushMicrotasks();
+      expect(attempts, 1);
+      expect(async.pendingTimers, hasLength(1));
+
+      // Pause and resume while still in Backoff: must NOT arm _stallTimer.
+      sub
+        ..pause()
+        ..resume();
+      async.flushMicrotasks();
+      expect(
+        async.pendingTimers,
+        hasLength(1),
+        reason: 'only _retryTimer should be active in Backoff',
+      );
+
+      async.elapse(const Duration(seconds: 11));
+      expect(attempts, 2);
+      expect(received, [
+        {'ok': 2},
+      ]);
+      expect(done, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+  });
+
+  group('Done, abandoned attempts, and subtle races', () {
+    fakeAsyncTest('Attempt 1 late response arriving while Attempt 2 is in '
+        'flight is discarded and cancelled', (async) {
+      final attempt1Completer = Completer<StreamedResponse>();
+      var attempt1Cancelled = false;
+      final attempt1Body = StreamController<List<int>>(
+        onCancel: () => attempt1Cancelled = true,
+      )..add(utf8.encode('{"stale":true}'));
+      var attempts = 0;
+
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) {
+          if (++attempts == 1) return attempt1Completer.future;
+          return Future.delayed(
+            const Duration(milliseconds: 50),
+            () => StreamedResponse(
+              Stream.value(utf8.encode('{"fresh":true}')),
+              200,
+            ),
+          );
+        }),
+      );
+
+      expect(
+        service.get(
+          _sampleUrl,
+          timeout: _timeout,
+          retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
+        ),
+        completion({'fresh': true}),
+      );
+
+      // Attempt 1 times out at 100ms; Attempt 2 starts and is still in Sending.
+      async.elapse(_timeout + const Duration(milliseconds: 10));
+      expect(attempts, 2);
+
+      // Attempt 1 resolves late while Attempt 2 is active.
+      attempt1Completer.complete(StreamedResponse(attempt1Body.stream, 200));
+      async.elapse(const Duration(milliseconds: 50));
+      expect(attempt1Cancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('Attempt 1 late send error while Attempt 2 is active ignores '
+        'Exception and rethrows Error', (async) {
+      for (final lateError in <Object>[
+        ClientException('late transport error'),
+        StateError('late client bug'),
+      ]) {
+        var attempts = 0;
+        final uncaught = <Object>[];
+
+        runZonedGuarded(() {
+          // Created inside the guarded zone so error propagation stays in zone.
+          final attempt1Completer = Completer<StreamedResponse>();
+          final service = ServiceClient(
+            client: MockClient.streaming((_, _) {
+              if (++attempts == 1) return attempt1Completer.future;
+              return Future.delayed(
+                const Duration(milliseconds: 50),
+                () => StreamedResponse(
+                  Stream.value(utf8.encode('{"fresh":true}')),
+                  200,
+                ),
+              );
+            }),
+          );
+
+          expect(
+            service.get(
+              _sampleUrl,
+              timeout: _timeout,
+              retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
+            ),
+            completion({'fresh': true}),
+          );
+
+          async.elapse(_timeout + const Duration(milliseconds: 10));
+          expect(attempts, 2);
+          attempt1Completer.completeError(lateError);
+          async.elapse(const Duration(milliseconds: 50));
+        }, (e, _) => uncaught.add(e));
+
+        if (lateError is Exception) {
+          expect(uncaught, isEmpty);
+        } else {
+          expect(uncaught, [lateError]);
+        }
+        expect(async.pendingTimersDebugString, isEmpty);
+      }
+    });
+
+    fakeAsyncTest('timeout cleanup ignores Exception but surfaces Error from '
+        'response.stream.cancel()', (async) {
+      for (final cancelError in <Object>[
+        ClientException('broken pipe on cancel'),
+        StateError('bug in cancel'),
+      ]) {
+        var cancelled = false;
+        final uncaught = <Object>[];
+
+        runZonedGuarded(() {
+          final body = StreamController<List<int>>(
+            onCancel: () {
+              cancelled = true;
+              return Future<void>.error(cancelError);
+            },
+          )..add(utf8.encode('{"a":'));
+          final service = ServiceClient(
+            client: MockClient.streaming(
+              (_, _) async => StreamedResponse(body.stream, 200),
+            ),
+          );
+
+          expect(
+            service.get(_sampleUrl, timeout: _timeout),
+            throwsA(_isTimeout(_timeout)),
+          );
+          async
+            ..elapse(_timeout)
+            ..flushMicrotasks();
+        }, (e, _) => uncaught.add(e));
+
+        expect(cancelled, isTrue);
+        if (cancelError is Exception) {
+          expect(uncaught, isEmpty);
+        } else {
+          expect(uncaught, [cancelError]);
+        }
+        expect(async.pendingTimersDebugString, isEmpty);
+      }
+    });
+
+    fakeAsyncTest('cancelOnError true and false both cancel response exactly '
+        'once on timeout', (async) {
+      for (final cancelOnError in [false, true]) {
+        var cancelCount = 0;
+        final body = StreamController<List<int>>(onCancel: () => ++cancelCount)
+          ..add(utf8.encode('data: {"i":1}\n'));
+        final service = ServiceClient(
+          client: MockClient.streaming(
+            (_, _) async =>
+                StreamedResponse(body.stream, 200, headers: _sseHeaders),
+          ),
+        );
+
+        final received = <Object>[];
+        var doneCount = 0;
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              streamWaitTimeout: _waitTimeout,
+            )
+            .listen(
+              received.add,
+              onError: received.add,
+              onDone: () => ++doneCount,
+              cancelOnError: cancelOnError,
+            );
+
+        async.elapse(_waitTimeout);
+        expect(received, [
+          {'i': 1},
+          _isTimeout(_waitTimeout),
+        ]);
+        expect(doneCount, cancelOnError ? 0 : 1);
+        expect(cancelCount, 1);
+        expect(async.pendingTimersDebugString, isEmpty);
+      }
+    });
+
+    // The next three tests exercise the three guards inside `_pause`'s
+    // deferred microtask (see `STATE_MACHINE.md`):
+    // `subscription != null && !subscription.isPaused && _controller.isPaused`.
+    fakeAsyncTest('deferred _pause guard 1: response ending in same turn '
+        'cancels deadline timer before pause takes effect', (async) {
+      final service = ServiceClient(
+        client: MockClient(
+          // With trailing newline, the event arrives just before onDone.
+          (_) async =>
+              Response('data: {"fruit":"apple"}\n', 200, headers: _sseHeaders),
+        ),
+      );
+
+      final received = <Object>[];
+      var done = false;
+      late final StreamSubscription<Map<String, dynamic>> sub;
+      sub = service
+          .getStreaming(_sampleUrl, enableSse: true, timeout: _timeout)
+          .listen(
+            (event) {
+              received.add(event);
+              // Pause longer than timeout on the final event.
+              sub.pause(Future<void>.delayed(_timeout * 2));
+            },
+            onError: received.add,
+            onDone: () => done = true,
+          );
+
+      async.elapse(_timeout * 2);
+      expect(received, [
+        {'fruit': 'apple'},
+      ]);
+      expect(done, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('deferred _pause guard 2: headers arriving before pause '
+        'microtask runs does not double-pause the subscription', (async) {
+      // A synchronous completer lets `_onResponse` -> `_listen` pause
+      // `_subscription` *before* `_pause`'s scheduled microtask runs. Without
+      // `!subscription.isPaused`, the microtask would pause it a second time
+      // and a single `resume()` would hang.
+      final responseCompleter = Completer<StreamedResponse>.sync();
+      final body = StreamController<List<int>>()
+        ..add(utf8.encode('data: {"ok":1}\n'));
+      unawaited(body.close());
+
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) => responseCompleter.future),
+      );
+
+      final received = <Object>[];
+      var done = false;
+      // Pause schedules the deferred microtask; completing synchronously runs
+      // `_listen` (which pauses `_subscription`) before that microtask fires.
+      final sub =
+          service
+              .getStreaming(
+                _sampleUrl,
+                enableSse: true,
+                streamWaitTimeout: _waitTimeout,
+              )
+              .listen(
+                received.add,
+                onError: received.add,
+                onDone: () => done = true,
+              )
+            ..pause();
+      responseCompleter.complete(
+        StreamedResponse(body.stream, 200, headers: _sseHeaders),
+      );
+      async.flushMicrotasks();
+      expect(received, isEmpty);
+
+      // A single resume must be enough to deliver the event and finish.
+      sub.resume();
+      async.flushMicrotasks();
+      expect(received, [
+        {'ok': 1},
+      ]);
+      expect(done, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('deferred _pause guard 3: synchronous pause() followed by '
+        'resume() does not leave subscription paused', (async) {
+      final body = StreamController<List<int>>();
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
+
+      final received = <Object>[];
+      var done = false;
+      final sub = service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            streamWaitTimeout: _waitTimeout,
+          )
+          .listen(
+            received.add,
+            onError: received.add,
+            onDone: () => done = true,
+          );
+
+      // Enter StreamingSse first so `_subscription` is non-null.
+      async.flushMicrotasks();
+
+      // Pause and resume in the same turn, before `_pause`'s microtask fires.
+      sub
+        ..pause()
+        ..resume();
+      async.flushMicrotasks();
+
+      body.add(utf8.encode('data: {"ok":1}\n'));
+      unawaited(body.close());
+      async.flushMicrotasks();
+      expect(received, [
+        {'ok': 1},
+      ]);
+      expect(done, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+  });
+}
