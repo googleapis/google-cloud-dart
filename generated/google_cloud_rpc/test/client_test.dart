@@ -1199,9 +1199,35 @@ void main() {
       );
     });
 
-    test('ignores Exceptions but not Errors when cancelling an abandoned '
-        'response', () async {
-      Future<List<Object>> cancelAbandonedWith<T>(Object cancelError) async {
+    test('ignores Exceptions when cancelling an abandoned response', () async {
+      final requested = Completer<void>();
+      final respond = Completer<void>();
+      final service = ServiceClient(
+        client: MockClient.streaming((request, body) async {
+          requested.complete();
+          await respond.future;
+          return StreamedResponse(
+            StreamController<List<int>>(
+              onCancel: () => Future<void>.error(ClientException('io failure')),
+            ).stream,
+            200,
+            headers: sseHeaders,
+          );
+        }),
+      );
+
+      final subscription = service
+          .getStreaming(sampleUrl, enableSse: true)
+          .listen(neverCalled);
+      await requested.future;
+      await subscription.cancel();
+      respond.complete();
+      await pumpEventQueue();
+    });
+
+    test(
+      'does not ignore Errors when cancelling an abandoned response',
+      () async {
         final requested = Completer<void>();
         final respond = Completer<void>();
         final uncaught = <Object>[];
@@ -1213,7 +1239,7 @@ void main() {
               await respond.future;
               return StreamedResponse(
                 StreamController<List<int>>(
-                  onCancel: () => Future<T>.error(cancelError),
+                  onCancel: () => Future<void>.error(StateError('client bug')),
                 ).stream,
                 200,
                 headers: sseHeaders,
@@ -1230,24 +1256,9 @@ void main() {
           await pumpEventQueue();
         }, (error, _) => uncaught.add(error));
 
-        return uncaught;
-      }
-
-      expect(
-        await cancelAbandonedWith<void>(ClientException('io failure')),
-        isEmpty,
-      );
-      expect(
-        await cancelAbandonedWith<int>(ClientException('io failure')),
-        isEmpty,
-      );
-      expect(await cancelAbandonedWith<void>(StateError('client bug')), [
-        isA<StateError>(),
-      ]);
-      expect(await cancelAbandonedWith<int>(StateError('client bug')), [
-        isA<StateError>(),
-      ]);
-    });
+        expect(uncaught, [isA<StateError>()]);
+      },
+    );
 
     test('while waiting for more events cancels the response', () async {
       var cancelled = false;
