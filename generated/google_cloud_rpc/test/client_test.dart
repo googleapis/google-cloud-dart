@@ -1135,53 +1135,69 @@ void main() {
       },
     );
 
-    for (final (description, contentType, chunk, enableSse) in [
-      ('a JSON list', 'application/json', '[{"fruit":"apple"},', false),
-      (
-        'an event stream',
-        'text/event-stream',
-        'data: {"fruit":"apple"}\n',
-        true,
-      ),
-    ]) {
-      test('forwards errors from cancelling $description response', () async {
-        final ready = Completer<void>();
-        final body = StreamController<List<int>>(
-          onListen: () {
-            if (!enableSse) ready.complete();
-          },
-          onCancel: () => Future<void>.error(ClientException('cancel failed')),
-        )..add(utf8.encode(chunk));
-        final service = ServiceClient(
-          client: MockClient.streaming(
-            (request, _) async => StreamedResponse(
-              body.stream,
-              200,
-              headers: {'content-type': contentType},
-            ),
+    test('forwards errors from cancelling a JSON list response', () async {
+      final reading = Completer<void>();
+      final body = StreamController<List<int>>(
+        onListen: reading.complete,
+        onCancel: () => Future<void>.error(ClientException('cancel failed')),
+      )..add(utf8.encode('[{"fruit":"apple"},'));
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (request, _) async => StreamedResponse(
+            body.stream,
+            200,
+            headers: {'content-type': 'application/json'},
           ),
-        );
+        ),
+      );
 
-        final subscription = service
-            .getStreaming(sampleUrl, enableSse: enableSse)
-            .listen((_) {
-              if (enableSse) ready.complete();
-            });
-        await ready.future;
-        await pumpEventQueue();
+      final subscription = service
+          .getStreaming(sampleUrl, enableSse: false)
+          .listen(neverCalled);
+      await reading.future;
+      await pumpEventQueue();
 
-        await expectLater(
-          subscription.cancel(),
-          throwsA(
-            isA<ClientException>().having(
-              (e) => e.message,
-              'message',
-              'cancel failed',
-            ),
+      await expectLater(
+        subscription.cancel(),
+        throwsA(
+          isA<ClientException>().having(
+            (e) => e.message,
+            'message',
+            'cancel failed',
           ),
-        );
-      });
-    }
+        ),
+      );
+    });
+
+    test('forwards errors from cancelling an event stream response', () async {
+      final received = Completer<void>();
+      final body = StreamController<List<int>>(
+        onCancel: () => Future<void>.error(ClientException('cancel failed')),
+      )..add(utf8.encode('data: {"fruit":"apple"}\n'));
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (request, _) async =>
+              StreamedResponse(body.stream, 200, headers: sseHeaders),
+        ),
+      );
+
+      final subscription = service
+          .getStreaming(sampleUrl, enableSse: true)
+          .listen((_) => received.complete());
+      await received.future;
+      await pumpEventQueue();
+
+      await expectLater(
+        subscription.cancel(),
+        throwsA(
+          isA<ClientException>().having(
+            (e) => e.message,
+            'message',
+            'cancel failed',
+          ),
+        ),
+      );
+    });
 
     test('ignores Exceptions but not Errors when cancelling an abandoned '
         'response', () async {
