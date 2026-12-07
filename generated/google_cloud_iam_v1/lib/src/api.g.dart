@@ -531,9 +531,8 @@ final class GetPolicyOptions extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'requestedPolicyVersion=$requestedPolicyVersion',
-    ].join(',');
+    final $contents = ['requestedPolicyVersion=$requestedPolicyVersion']
+        .join(',');
     return 'GetPolicyOptions(${$contents})';
   }
 }

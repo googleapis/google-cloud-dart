@@ -7622,9 +7622,8 @@ final class CopyLogEntriesResponse extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'logEntriesCopiedCount=$logEntriesCopiedCount',
-    ].join(',');
+    final $contents = ['logEntriesCopiedCount=$logEntriesCopiedCount']
+        .join(',');
     return 'CopyLogEntriesResponse(${$contents})';
   }
 }

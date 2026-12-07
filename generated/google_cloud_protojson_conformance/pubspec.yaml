@@ -22,7 +22,7 @@ issue_tracker: https://github.com/googleapis/google-cloud-dart/issues
 publish_to: none
 
 environment:
-  sdk: ^3.9.0
+  sdk: ^3.13.3
 
 resolution: workspace
 

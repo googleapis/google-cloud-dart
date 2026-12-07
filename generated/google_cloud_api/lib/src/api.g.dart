@@ -1971,9 +1971,8 @@ final class SelectiveGapicGeneration extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'generateOmittedAsInternal=$generateOmittedAsInternal',
-    ].join(',');
+    final $contents = ['generateOmittedAsInternal=$generateOmittedAsInternal']
+        .join(',');
     return 'SelectiveGapicGeneration(${$contents})';
   }
 }
