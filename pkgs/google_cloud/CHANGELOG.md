@@ -1,5 +1,7 @@
 ## 0.5.1-wip
 
+- Require Dart 3.13.3.
+
 ## 0.5.0
 
 ### `google_cloud.dart`

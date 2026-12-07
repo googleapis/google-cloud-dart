@@ -13,6 +13,7 @@
 // limitations under the License.
 
 import 'dart:io';
+
 import 'package:google_cloud_logging_v2/logging.dart';
 import 'package:googleapis_auth/auth_io.dart' as auth;
 import 'package:test/test.dart';
