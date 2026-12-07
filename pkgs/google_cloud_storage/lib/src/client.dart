@@ -19,6 +19,7 @@ import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:http/http.dart' as http;
+import 'package:meta/meta.dart';
 
 import '../google_cloud_storage.dart';
 import 'bucket.dart';
@@ -39,6 +40,64 @@ import 'resumeable_upload.dart';
 import 'storage_emulator_host_web.dart'
     if (dart.library.io) 'storage_emulator_host_vm.dart';
 import 'version.dart';
+
+final _httpPattern = RegExp(r'^https?://');
+
+@internal
+@visibleForTesting
+FutureOr<http.Client> calculateClient(
+  FutureOr<http.Client>? client,
+  String? apiEndpoint,
+  bool useAuthWithCustomEndpoint,
+  String? emulatorHost, {
+  FutureOr<http.Client> Function() defaultClient = defaultHttpClient,
+  http.Client Function() unauthenticatedClient = http.Client.new,
+}) => switch ((client, apiEndpoint, useAuthWithCustomEndpoint, emulatorHost)) {
+  (final client?, _, _, _) => client,
+  (_, _?, false, _) => unauthenticatedClient(),
+  (_, _?, true, _) => defaultClient(),
+  (_, _, _, _?) => unauthenticatedClient(),
+  (null, null, _, null) => defaultClient(),
+};
+
+@internal
+@visibleForTesting
+FutureOr<String> calculateProjectId(
+  String? projectId,
+  String? apiEndpoint,
+  String? emulatorHost, {
+  FutureOr<String> Function() defaultProject = defaultProjectId,
+}) => switch ((projectId, apiEndpoint, emulatorHost)) {
+  (final String projectId, _, _) => projectId,
+  (_, _?, _) => defaultProject(),
+  // The project id is not meaningful when using the emulator.
+  // This is the default project ID used by the Python client:
+  // https://github.com/googleapis/python-storage/blob/4d98e32c82811b4925367d2fee134cb0b2c0dae7/google/cloud/storage/client.py#L152
+  (null, _, _?) => Storage.noProject,
+  (null, null, null) => defaultProject(),
+};
+
+@internal
+@visibleForTesting
+Uri calculateBaseUrl(
+  String? apiEndpoint,
+  bool useAuthWithCustomEndpoint,
+  String? emulatorHost,
+) {
+  if (apiEndpoint != null) {
+    if (useAuthWithCustomEndpoint) return Uri.https(apiEndpoint);
+    return Uri.http(apiEndpoint);
+  }
+
+  if (emulatorHost case String host) {
+    if (_httpPattern.hasMatch(host)) {
+      return Uri.parse(host);
+    }
+    return Uri.http(host);
+  }
+
+  return Uri.https('storage.googleapis.com');
+}
 
 class _JsonEncodableWrapper implements JsonEncodable {
   final Object json;
@@ -65,8 +124,6 @@ final class Storage {
   // Valid project ids cannot contain '<' or '>' and must start with a letter.
   static const String noProject = '<none>';
 
-  static final _httpPattern = RegExp(r'^https?://');
-
   Future<String> get _requiredProjectId async {
     final id = await _projectId;
     if (id == noProject) {
@@ -75,30 +132,9 @@ final class Storage {
     return id;
   }
 
-  static FutureOr<http.Client> _calculateClient(
-    FutureOr<http.Client>? client,
-    String? emulatorHost,
-  ) => switch ((client, emulatorHost)) {
-    (final client?, _) => client,
-    (null, _?) => http.Client(),
-    (null, null) => defaultHttpClient(),
-  };
-
   static Map<String, String> _headers(ServiceClient serviceClient) => {
     'x-goog-api-client': serviceClient.clientHeader,
     'user-agent': ?serviceClient.userAgentHeader,
-  };
-
-  static FutureOr<String> _calculateProjectId(
-    String? projectId,
-    String? emulatorHost,
-  ) => switch ((projectId, emulatorHost)) {
-    (final String projectId, _) => projectId,
-    // The project id is not meaningful when using the emulator.
-    // This is the default project ID used by the Python client:
-    // https://github.com/googleapis/python-storage/blob/4d98e32c82811b4925367d2fee134cb0b2c0dae7/google/cloud/storage/client.py#L152
-    (null, _?) => '<none>',
-    (null, null) => defaultProjectId(),
   };
 
   FutureOr<ServiceClient> get _serviceClient {
@@ -108,26 +144,6 @@ final class Storage {
     Future<ServiceClient> newServiceClient() async => _cachedServiceClient ??=
         ServiceClient(client: await _httpClient, gcclVersion: packageVersion);
     return newServiceClient();
-  }
-
-  static Uri _calculateBaseUrl(
-    String? apiEndpoint,
-    bool useAuthWithCustomEndpoint,
-    String? emulatorHost,
-  ) {
-    if (apiEndpoint != null) {
-      if (useAuthWithCustomEndpoint) return Uri.https(apiEndpoint);
-      return Uri.http(apiEndpoint);
-    }
-
-    if (emulatorHost case String host) {
-      if (_httpPattern.hasMatch(host)) {
-        return Uri.parse(host);
-      }
-      return Uri.http(host);
-    }
-
-    return Uri.https('storage.googleapis.com');
   }
 
   Storage._(this._projectId, this._baseUrl, this._httpClient);
@@ -159,7 +175,16 @@ final class Storage {
   /// You can also change the API endpoint by passing [apiEndpoint]. For
   /// example, `'localhost:9199'`. If the endpoint does not require credentials
   /// or TLS (e.g. the emulator) then set [useAuthWithCustomEndpoint] to
-  /// `false`.
+  /// `false`. It is not meaningful to set [useAuthWithCustomEndpoint] if
+  /// [apiEndpoint] is not set. If the `STORAGE_EMULATOR_HOST` environment
+  /// variable and [apiEndpoint] are both set, [apiEndpoint] has priority.
+  ///
+  /// > [!CAUTION]
+  /// > A [client] that you pass is always used, so any credentials that it
+  /// > adds are sent unencrypted when the URL is `http://`. That happens when
+  /// > [apiEndpoint] is used with [useAuthWithCustomEndpoint] set to `false`,
+  /// > and when `STORAGE_EMULATOR_HOST` is used without an `https://` prefix.
+
   ///
   /// Methods retry failed requests using [defaultRetry] if the operation is
   /// [idempotent][], and don't retry them otherwise. Pass a `retry` argument
@@ -179,10 +204,16 @@ final class Storage {
     // Ensure that the same value of `storageEmulatorHost` is used everywhere in
     // the constructor.
     final emulatorHost = storageEmulatorHost;
+
     return Storage._(
-      _calculateProjectId(projectId, emulatorHost),
-      _calculateBaseUrl(apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
-      _calculateClient(client, emulatorHost),
+      calculateProjectId(projectId, apiEndpoint, emulatorHost),
+      calculateBaseUrl(apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
+      calculateClient(
+        client,
+        apiEndpoint,
+        useAuthWithCustomEndpoint,
+        emulatorHost,
+      ),
     );
   }
 

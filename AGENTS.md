@@ -3,14 +3,11 @@
 - Read the [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md) before starting work.
 - Run `dart format .` before declaring yourself done.
 - Run `dart analyze .` and fix any issues before declaring yourself done.
-- Run `dart run example update` (and verify with `dart run example validate`)
+- Run `dart run snippets update` (and verify with `dart run snippets validate`)
   when modifying `README.md` code blocks or `example/` files.
 - Update the package's `CHANGELOG.md` with any new features, public API
   changes, or bug fixes before declaring yourself done.
 - Wrap Markdown (`*.md`) files at 80 columns.
-- After changing a file under `pkgs/*/example/`, run
-  `dart run tool/update_excerpts.dart` to update the `README.md` code excerpts
-  (CI fails if they are out of date).
 - Update this file if you discover something useful about developing in this
   repository.
 

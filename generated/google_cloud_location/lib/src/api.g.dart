@@ -33,6 +33,7 @@ library;
 
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:http/http.dart' as http;
 
@@ -97,9 +98,13 @@ final class Locations {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<ListLocationsResponse> listLocations(
-    ListLocationsRequest request,
-  ) async {
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}',
       queryParameters: {
@@ -110,7 +115,7 @@ final class Locations {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return ListLocationsResponse.fromJson(response);
   }
 
@@ -119,9 +124,15 @@ final class Locations {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Location> getLocation(GetLocationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Location> getLocation(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(url, retry: retry ?? noRetry);
     return Location.fromJson(response);
   }
 
@@ -133,9 +144,16 @@ final class Locations {
 
 /// Testing fake for [Locations].
 base class FakeLocations implements Locations {
-  final Future<ListLocationsResponse> Function(ListLocationsRequest request)?
+  final Future<ListLocationsResponse> Function(
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  })?
   _listLocations;
-  final Future<Location> Function(GetLocationRequest request)? _getLocation;
+  final Future<Location> Function(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+  })?
+  _getLocation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -145,9 +163,13 @@ base class FakeLocations implements Locations {
   bool isClosed = false;
 
   FakeLocations({
-    Future<ListLocationsResponse> Function(ListLocationsRequest request)?
+    Future<ListLocationsResponse> Function(
+      ListLocationsRequest request, {
+      RetryRunner? retry,
+    })?
     listLocations,
-    Future<Location> Function(GetLocationRequest request)? getLocation,
+    Future<Location> Function(GetLocationRequest request, {RetryRunner? retry})?
+    getLocation,
   }) : _listLocations = listLocations,
        _getLocation = getLocation;
 
@@ -156,14 +178,18 @@ base class FakeLocations implements Locations {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<ListLocationsResponse> listLocations(
-    ListLocationsRequest request,
-  ) async {
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLocations case final listLocations?) {
-      return listLocations(request);
+      return listLocations(request, retry: retry);
     }
     throw UnsupportedError('listLocations');
   }
@@ -173,12 +199,18 @@ base class FakeLocations implements Locations {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Location> getLocation(GetLocationRequest request) async {
+  Future<Location> getLocation(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getLocation case final getLocation?) {
-      return getLocation(request);
+      return getLocation(request, retry: retry);
     }
     throw UnsupportedError('getLocation');
   }

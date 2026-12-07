@@ -31,6 +31,7 @@ library;
 
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:google_cloud_type/type.dart';
 import 'package:http/http.dart' as http;
@@ -121,9 +122,19 @@ final class IAMPolicy {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Policy> setIamPolicy(SetIamPolicyRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Policy> setIamPolicy(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.resource}:setIamPolicy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Policy.fromJson(response);
   }
 
@@ -134,9 +145,19 @@ final class IAMPolicy {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Policy> getIamPolicy(GetIamPolicyRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  Future<Policy> getIamPolicy(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.resource}:getIamPolicy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return Policy.fromJson(response);
   }
 
@@ -151,13 +172,21 @@ final class IAMPolicy {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   Future<TestIamPermissionsResponse> testIamPermissions(
-    TestIamPermissionsRequest request,
-  ) async {
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.resource}:testIamPermissions',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+    );
     return TestIamPermissionsResponse.fromJson(response);
   }
 
@@ -169,11 +198,20 @@ final class IAMPolicy {
 
 /// Testing fake for [IAMPolicy].
 base class FakeIAMPolicy implements IAMPolicy {
-  final Future<Policy> Function(SetIamPolicyRequest request)? _setIamPolicy;
-  final Future<Policy> Function(GetIamPolicyRequest request)? _getIamPolicy;
+  final Future<Policy> Function(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  })?
+  _setIamPolicy;
+  final Future<Policy> Function(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  })?
+  _getIamPolicy;
   final Future<TestIamPermissionsResponse> Function(
-    TestIamPermissionsRequest request,
-  )?
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  })?
   _testIamPermissions;
 
   @override
@@ -184,11 +222,14 @@ base class FakeIAMPolicy implements IAMPolicy {
   bool isClosed = false;
 
   FakeIAMPolicy({
-    Future<Policy> Function(SetIamPolicyRequest request)? setIamPolicy,
-    Future<Policy> Function(GetIamPolicyRequest request)? getIamPolicy,
+    Future<Policy> Function(SetIamPolicyRequest request, {RetryRunner? retry})?
+    setIamPolicy,
+    Future<Policy> Function(GetIamPolicyRequest request, {RetryRunner? retry})?
+    getIamPolicy,
     Future<TestIamPermissionsResponse> Function(
-      TestIamPermissionsRequest request,
-    )?
+      TestIamPermissionsRequest request, {
+      RetryRunner? retry,
+    })?
     testIamPermissions,
   }) : _setIamPolicy = setIamPolicy,
        _getIamPolicy = getIamPolicy,
@@ -202,12 +243,18 @@ base class FakeIAMPolicy implements IAMPolicy {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Policy> setIamPolicy(SetIamPolicyRequest request) async {
+  Future<Policy> setIamPolicy(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_setIamPolicy case final setIamPolicy?) {
-      return setIamPolicy(request);
+      return setIamPolicy(request, retry: retry);
     }
     throw UnsupportedError('setIamPolicy');
   }
@@ -219,12 +266,18 @@ base class FakeIAMPolicy implements IAMPolicy {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
-  Future<Policy> getIamPolicy(GetIamPolicyRequest request) async {
+  Future<Policy> getIamPolicy(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getIamPolicy case final getIamPolicy?) {
-      return getIamPolicy(request);
+      return getIamPolicy(request, retry: retry);
     }
     throw UnsupportedError('getIamPolicy');
   }
@@ -240,14 +293,18 @@ base class FakeIAMPolicy implements IAMPolicy {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
   @override
   Future<TestIamPermissionsResponse> testIamPermissions(
-    TestIamPermissionsRequest request,
-  ) async {
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_testIamPermissions case final testIamPermissions?) {
-      return testIamPermissions(request);
+      return testIamPermissions(request, retry: retry);
     }
     throw UnsupportedError('testIamPermissions');
   }
@@ -474,9 +531,8 @@ final class GetPolicyOptions extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'requestedPolicyVersion=$requestedPolicyVersion',
-    ].join(',');
+    final $contents = ['requestedPolicyVersion=$requestedPolicyVersion']
+        .join(',');
     return 'GetPolicyOptions(${$contents})';
   }
 }

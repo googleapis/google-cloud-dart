@@ -14,6 +14,8 @@
 
 import 'dart:async';
 
+import 'package:google_cloud/google_cloud.dart'
+    show MetadataServerException, computeProjectId;
 import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_rpc/service_client.dart' show clientDartVersion;
 import 'package:grpc/grpc.dart';
@@ -28,27 +30,61 @@ const _pubsubScopes = ['https://www.googleapis.com/auth/pubsub'];
 
 /// API for flexible, reliable, large-scale messaging.
 ///
+/// Use [PubSub.create] to construct a client.
+///
 /// See [Google Cloud Pub/Sub](https://cloud.google.com/pubsub).
 final class PubSub {
   /// The project ID of this client.
   final String projectId;
   final ClientChannel _channel;
-  final bool _isEmulator;
+  final CallOptions _callOptions;
   grpc.PublisherClient? _publisherClient;
   grpc.SubscriberClient? _subscriberClient;
-  final FutureOr<BaseAuthenticator>? _authenticator;
   bool _isClosed = false;
 
-  static String? _calculateProjectId(
+  static bool _isValidProjectId(String projectId) =>
+      projectId.isNotEmpty && !projectId.contains('/');
+
+  static void _validateExplicitProjectId(String projectId) {
+    if (!_isValidProjectId(projectId)) {
+      throw ArgumentError.value(
+        projectId,
+        'projectId',
+        'Must be a non-empty project ID without "/"',
+      );
+    }
+  }
+
+  static void _validateDiscoveredProjectId(String projectId) {
+    if (!_isValidProjectId(projectId)) {
+      throw FormatException(
+        'Invalid Google Cloud project ID "$projectId": '
+        'must be non-empty and not contain "/"',
+      );
+    }
+  }
+
+  static Future<String> _resolveProjectId(
     String? projectId,
     Uri? emulatorHost,
-  ) => switch ((projectId, emulatorHost)) {
-    (final String projectId, _) => projectId,
-    // When the emulator is active (emulatorHost is not null), we fall back
-    // to 'test-project' if GOOGLE_CLOUD_PROJECT is not set in the environment.
-    (null, _?) => projectFromEnvironment ?? 'test-project',
-    (null, null) => projectFromEnvironment,
-  };
+  ) async {
+    if (projectId != null) {
+      _validateExplicitProjectId(projectId);
+      return projectId;
+    }
+    if (emulatorHost != null) {
+      // When the emulator is active, fall back to 'test-project' if
+      // GOOGLE_CLOUD_PROJECT is not set in the environment.
+      if (projectFromEnvironment case final environmentProjectId?) {
+        _validateDiscoveredProjectId(environmentProjectId);
+        return environmentProjectId;
+      }
+      return 'test-project';
+    }
+    final resolved = projectFromEnvironment ?? await computeProjectId();
+    _validateDiscoveredProjectId(resolved);
+    return resolved;
+  }
 
   static ClientChannel _calculateChannel(
     String? apiEndpoint,
@@ -79,12 +115,14 @@ final class PubSub {
 
   PubSub._(
     this.projectId,
-    this._channel,
-    this._isEmulator,
-    this._authenticator, {
+    this._channel, {
+    BaseAuthenticator? authenticator,
     grpc.SubscriberClient? subscriberClient,
     grpc.PublisherClient? publisherClient,
-  }) : _subscriberClient = subscriberClient,
+  }) : _callOptions = authenticator == null
+           ? _defaultCallOptions
+           : _defaultCallOptions.mergedWith(authenticator.toCallOptions),
+       _subscriberClient = subscriberClient,
        _publisherClient = publisherClient;
 
   @visibleForTesting
@@ -93,14 +131,15 @@ final class PubSub {
     required ClientChannel channel,
     grpc.SubscriberClient? subscriberClient,
     grpc.PublisherClient? publisherClient,
-  }) => PubSub._(
-    projectId,
-    channel,
-    false,
-    null,
-    subscriberClient: subscriberClient,
-    publisherClient: publisherClient,
-  );
+  }) {
+    _validateExplicitProjectId(projectId);
+    return PubSub._(
+      projectId,
+      channel,
+      subscriberClient: subscriberClient,
+      publisherClient: publisherClient,
+    );
+  }
 
   /// Turns the protobuf-generated [grpc.ReceivedMessage] into a
   /// [ReceivedMessage].
@@ -122,47 +161,65 @@ final class PubSub {
     ),
   );
 
-  /// Constructs a client used to communicate with [Google Cloud Pub/Sub][].
+  /// Creates a client for communicating with [Google Cloud Pub/Sub][].
   ///
-  /// The [projectId] is the Google Cloud Project ID. If not provided, it will
-  /// be inferred from the environment.
+  /// By default, the client connects to `pubsub.googleapis.com` over TLS,
+  /// discovers the [Google Cloud project ID][] from the environment, and
+  /// authenticates requests using [Application Default Credentials][] loaded
+  /// via [applicationDefaultCredentialsAuthenticator]. Call and `await` [close]
+  /// when done to shut down the underlying gRPC channel.
   ///
-  /// Project ID inference strategies:
-  /// 1. Reads the `GOOGLE_CLOUD_PROJECT` environment variable.
-  /// 2. If the `PUBSUB_EMULATOR_HOST` environment variable is set (indicating
-  ///    the emulator is active), it defaults to `'test-project'`.
+  /// Pass [projectId] to target a specific Google Cloud project. If `projectId`
+  /// is omitted, the project ID is discovered in order from:
+  /// 1. Environment variables (`GOOGLE_CLOUD_PROJECT`, `GCP_PROJECT`,
+  ///    `GCLOUD_PROJECT`, `CLOUDSDK_CORE_PROJECT`).
+  /// 2. The service account JSON file at `GOOGLE_APPLICATION_CREDENTIALS`.
+  /// 3. The default project in the `gcloud` CLI configuration.
+  /// 4. The Compute Engine / Cloud Run metadata server.
   ///
-  /// It is an error if [projectId] is not provided and cannot be
-  /// inferred from the environment.
+  /// Pass [authenticator] to supply custom gRPC credentials instead of
+  /// [Application Default Credentials][].
   ///
-  /// For authentication, an explicit [authenticator] can be supplied to obtain
-  /// and refresh access credentials for authenticating gRPC requests.
+  /// Pass [apiEndpoint] (for example, `'us-east1-pubsub.googleapis.com'`) to
+  /// connect to a custom endpoint over TLS instead of `pubsub.googleapis.com`.
   ///
-  /// If no [authenticator] is provided:
-  /// - When running against the Pub/Sub emulator, requests are made without
-  ///   authentication.
-  /// - Otherwise, Application Default Credentials (ADC) are used automatically.
-  factory PubSub({
+  /// To target the [Pub/Sub emulator][], set the `PUBSUB_EMULATOR_HOST`
+  /// environment variable to the emulator's address (for example,
+  /// `'localhost:8085'`). When `PUBSUB_EMULATOR_HOST` is set and `apiEndpoint`
+  /// is omitted, the client connects without TLS or authentication, and
+  /// `projectId` defaults to `GOOGLE_CLOUD_PROJECT` or `'test-project'` if
+  /// omitted.
+  ///
+  /// It is an error if [projectId] is empty or contains `'/'`.
+  ///
+  /// Throws a [MetadataServerException] if `projectId` is omitted and no
+  /// project ID can be discovered.
+  /// Throws a [FormatException] if a discovered project ID is empty or contains
+  /// `'/'`.
+  /// Throws an [Exception] if `authenticator` is omitted (outside the emulator)
+  /// and a local [Application Default Credentials][] file cannot be read,
+  /// parsed, or refreshed (when no local credentials file is present, metadata
+  /// server credentials are fetched lazily on the first request).
+  ///
+  /// [Google Cloud Pub/Sub]: https://cloud.google.com/pubsub
+  /// [Google Cloud project ID]: https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects
+  /// [Application Default Credentials]: https://cloud.google.com/docs/authentication/application-default-credentials
+  /// [Pub/Sub emulator]: https://cloud.google.com/pubsub/docs/emulator
+  static Future<PubSub> create({
     String? projectId,
     String? apiEndpoint,
     BaseAuthenticator? authenticator,
-  }) {
-    final emulatorHost = pubSubEmulatorHost;
-    final resolvedProjectId = _calculateProjectId(projectId, emulatorHost);
-    if (resolvedProjectId == null) {
-      throw ArgumentError(
-        'A project ID is required, but none was provided or could be '
-        'inferred from the environment.',
-      );
-    }
+  }) async {
+    final emulatorHost = apiEndpoint == null ? pubSubEmulatorHost : null;
+    final resolvedProjectId = await _resolveProjectId(projectId, emulatorHost);
+    final resolvedAuthenticator = emulatorHost != null
+        ? null
+        : (authenticator ??
+              await applicationDefaultCredentialsAuthenticator(_pubsubScopes));
     return PubSub._(
       resolvedProjectId,
       _calculateChannel(apiEndpoint, emulatorHost),
-      emulatorHost != null,
-      authenticator ??
-          (emulatorHost != null
-              ? null
-              : applicationDefaultCredentialsAuthenticator(_pubsubScopes)),
+      authenticator: resolvedAuthenticator,
     );
   }
 
@@ -171,12 +228,6 @@ final class PubSub {
       'x-goog-api-client': 'gl-dart/$clientDartVersion gccl/$packageVersion',
     },
   );
-
-  Future<CallOptions> get _callOptions async {
-    if (_isEmulator) return _defaultCallOptions;
-    final authenticator = await _authenticator;
-    return _defaultCallOptions.mergedWith(authenticator?.toCallOptions);
-  }
 
   grpc.PublisherClient get _publisher =>
       _publisherClient ??= grpc.PublisherClient(_channel);
@@ -265,7 +316,7 @@ final class PubSub {
     final result = topicName(topic, publishSettings: publishSettings);
     final topicProto = grpc.Topic()..name = topic;
     try {
-      await _publisher.createTopic(topicProto, options: await _callOptions);
+      await _publisher.createTopic(topicProto, options: _callOptions);
       return result;
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
@@ -282,7 +333,7 @@ final class PubSub {
   Future<void> deleteTopic(String topic) async {
     final request = grpc.DeleteTopicRequest()..topic = topic;
     try {
-      await _publisher.deleteTopic(request, options: await _callOptions);
+      await _publisher.deleteTopic(request, options: _callOptions);
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
     }
@@ -353,10 +404,7 @@ final class PubSub {
     }
 
     try {
-      final response = await _publisher.publish(
-        request,
-        options: await _callOptions,
-      );
+      final response = await _publisher.publish(request, options: _callOptions);
       return response.messageIds;
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
@@ -405,7 +453,7 @@ final class PubSub {
     try {
       await _subscriber.createSubscription(
         subscriptionProto,
-        options: await _callOptions,
+        options: _callOptions,
       );
       return result;
     } on GrpcError catch (e) {
@@ -425,10 +473,7 @@ final class PubSub {
     final request = grpc.DeleteSubscriptionRequest()
       ..subscription = subscription;
     try {
-      await _subscriber.deleteSubscription(
-        request,
-        options: await _callOptions,
-      );
+      await _subscriber.deleteSubscription(request, options: _callOptions);
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
     }
@@ -460,10 +505,7 @@ final class PubSub {
       ..maxMessages = maxMessages;
 
     try {
-      final response = await _subscriber.pull(
-        request,
-        options: await _callOptions,
-      );
+      final response = await _subscriber.pull(request, options: _callOptions);
 
       return response.receivedMessages
           .map(
@@ -498,17 +540,10 @@ final class PubSub {
     FutureOr<void> Function(List<String> ackIds, int ackDeadlineSeconds)?
     modifyDeadlineHandler,
   }) {
-    // An explicit `StreamController` is used instead of an `async*` generator
-    // so we can check `controller.hasListener` after `await _callOptions`.
-    // Calling `_subscriber.streamingPull` starts the HTTP/2 request and
-    // subscribes to `requestStream` immediately, even before `responseStream`
-    // is listened to; if the caller cancels while awaiting `_callOptions`, an
-    // `async*` generator would still start the gRPC call and then exit at
-    // `yield*` without ever cancelling `responseStream`.
-    //
-    // Once started, `controller.addStream(..., cancelOnError: true)` forwards
-    // pause, resume, and cancel to `responseStream` and cancels the RPC on the
-    // first error so `controller.close()` completes immediately.
+    // Use `StreamController` with `addStream(..., cancelOnError: true)` instead
+    // of `async*`: `yield*` uses `cancelOnError: false` (leaving
+    // `responseStream` uncancelled on error), and `await for` does not forward
+    // `pause`/`resume` to `responseStream` while waiting for messages.
     late final StreamController<ReceivedMessage> controller;
     controller = StreamController<ReceivedMessage>(
       onListen: () async {
@@ -518,13 +553,9 @@ final class PubSub {
               'Cannot stream messages using a closed PubSub client.',
             );
           }
-          final options = await _callOptions;
-          // The listener may have removed itself during the asynchronous gap
-          // awaiting `options`.
-          if (!controller.hasListener) return;
           final responseStream = _subscriber.streamingPull(
             requestStream,
-            options: options,
+            options: _callOptions,
           );
           if (onConnected != null) {
             // Any RPC or connection errors are forwarded to `responseStream`
@@ -696,7 +727,7 @@ final class PubSub {
       ..ackIds.addAll(ackIds);
 
     try {
-      await _subscriber.acknowledge(request, options: await _callOptions);
+      await _subscriber.acknowledge(request, options: _callOptions);
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
     }
@@ -747,7 +778,7 @@ final class PubSub {
       ..ackDeadlineSeconds = ackDeadlineSeconds;
 
     try {
-      await _subscriber.modifyAckDeadline(request, options: await _callOptions);
+      await _subscriber.modifyAckDeadline(request, options: _callOptions);
     } on GrpcError catch (e) {
       throw _mapGrpcError(e);
     }

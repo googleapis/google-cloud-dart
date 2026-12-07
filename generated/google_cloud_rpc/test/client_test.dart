@@ -568,9 +568,8 @@ void main() {
       final service = ServiceClient(
         client: MockClient.streaming(
           (request, body) async => StreamedResponse(
-            StreamController<List<int>>(
-              onCancel: () => cancelled = true,
-            ).stream,
+            StreamController<List<int>>(onCancel: () => cancelled = true)
+                .stream,
             200,
             headers: {'content-type': 'text/html'},
           ),
@@ -602,9 +601,8 @@ void main() {
         final service = ServiceClient(
           client: MockClient.streaming(
             (request, body) async => StreamedResponse(
-              StreamController<List<int>>(
-                onCancel: () => cancelled = true,
-              ).stream,
+              StreamController<List<int>>(onCancel: () => cancelled = true)
+                  .stream,
               200,
               headers: headers,
             ),
@@ -1232,9 +1230,8 @@ void main() {
           client: MockClient.streaming((request, body) async {
             await Future<void>.delayed(timeout * 2);
             return StreamedResponse(
-              StreamController<List<int>>(
-                onCancel: () => cancelled = true,
-              ).stream,
+              StreamController<List<int>>(onCancel: () => cancelled = true)
+                  .stream,
               200,
             );
           }),
@@ -1280,9 +1277,8 @@ void main() {
           client: MockClient.streaming((request, body) async {
             await Future<void>.delayed(timeout * 2);
             return StreamedResponse(
-              StreamController<List<int>>(
-                onCancel: () => cancelled = true,
-              ).stream,
+              StreamController<List<int>>(onCancel: () => cancelled = true)
+                  .stream,
               503,
             );
           }),
@@ -2061,9 +2057,8 @@ void main() {
           requested.complete();
           await respond.future;
           return StreamedResponse(
-            StreamController<List<int>>(
-              onCancel: () => cancelled = true,
-            ).stream,
+            StreamController<List<int>>(onCancel: () => cancelled = true)
+                .stream,
             200,
             headers: sseHeaders,
           );

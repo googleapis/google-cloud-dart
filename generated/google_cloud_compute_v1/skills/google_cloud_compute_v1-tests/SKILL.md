@@ -279,7 +279,7 @@ import 'package:google_cloud_compute_v1/compute.dart';
 import 'package:google_cloud_compute_v1/testing.dart';
 
 final fake = FakeFirewallPolicies(
-  listAssociations: (request) async {
+  listAssociations: (request, {retry}) async {
     // Assert request contents here if needed.
     return FirewallPoliciesListAssociationsResponse();
   },
@@ -293,14 +293,16 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_compute_v1/compute.dart';
 import 'package:google_cloud_compute_v1/testing.dart';
 
 final class MyFakeFirewallPolicies extends FakeFirewallPolicies {
   @override
   Future<FirewallPoliciesListAssociationsResponse> listAssociations(
-    ListAssociationsFirewallPolicyRequest request,
-  ) async {
+    ListAssociationsFirewallPolicyRequest request, {
+    RetryRunner? retry,
+  }) async {
     // Assert request contents here if needed.
     return FirewallPoliciesListAssociationsResponse();
   }
@@ -323,7 +325,7 @@ Future<void> functionUnderTest(FirewallPolicies service) async {
 void main() {
   test('test', () async {
     final fake = FakeFirewallPolicies(
-      listAssociations: (request) async {
+      listAssociations: (request, {retry}) async {
           // Assert request contents here.
           return FirewallPoliciesListAssociationsResponse();
       },

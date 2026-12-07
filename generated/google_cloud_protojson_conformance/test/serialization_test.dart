@@ -2183,8 +2183,7 @@ void main() async {
             TestAllTypesProto3(optionalAny: Any.from(message)),
             {
               'optionalAny': {
-                '@type':
-                    'type.googleapis.com/protobuf_test_messages.proto3.ForeignMessage',
+                '@type': 'type.googleapis.com/protobuf_test_messages.proto3.ForeignMessage',
                 'c': 5,
               },
             },
@@ -2411,8 +2410,7 @@ void main() async {
             {
               'repeatedAny': [
                 {
-                  '@type':
-                      'type.googleapis.com/protobuf_test_messages.proto3.ForeignMessage',
+                  '@type': 'type.googleapis.com/protobuf_test_messages.proto3.ForeignMessage',
                   'c': 5,
                 },
                 {
@@ -2420,8 +2418,7 @@ void main() async {
                   'value': null,
                 },
                 {
-                  '@type':
-                      'type.googleapis.com/protobuf_test_messages.proto3.ForeignMessage',
+                  '@type': 'type.googleapis.com/protobuf_test_messages.proto3.ForeignMessage',
                   'c': 6,
                 },
               ],

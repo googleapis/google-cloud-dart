@@ -30,6 +30,13 @@
 * Add `RetryRunner.isRetryable` and `RetryRunner.delays`.
 * Send `gcloud-dart/<version>` in the default `User-Agent` header on Dart VM
   requests for API usage attribution.
+* Require Dart 3.13.3.
+
+## 0.6.5
+
+* Fix `Storage` ignoring `useAuthWithCustomEndpoint` when creating the default
+  HTTP client, and ensure explicit `apiEndpoint` takes priority over
+  `STORAGE_EMULATOR_HOST`.
 
 ## 0.6.4
 
