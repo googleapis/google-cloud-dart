@@ -451,7 +451,7 @@ libraries:
       - test/client_test.dart
       - test/exceptions_test.dart
       - test/retry_test.dart
-      - test/service_client_timeout_test.dart
+      - test/service_client_lifecycle_test.dart
       - test/status_test.dart
       - lib/src/rpc.p.dart
     dart:

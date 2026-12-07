@@ -12,6 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+// Tests for `ServiceClient`'s async call lifecycle (`_Call` in
+// `lib/service_client.dart`): timeouts, retries, pause/resume, cancellation,
+// and abandoned attempts, organized around `STATE_MACHINE.md`.
+//
+// Wire-format, header, encoding/decoding, and basic retry forwarding tests
+// live in `client_test.dart`.
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -647,6 +654,40 @@ void main() {
       expect(done, isTrue);
       expect(async.pendingTimersDebugString, isEmpty);
     });
+
+    fakeAsyncTest('cancelling while waiting for the response stops retrying', (
+      async,
+    ) {
+      var requests = 0;
+      final service = ServiceClient(
+        client: MockClient((request) {
+          ++requests;
+          return Completer<Response>().future;
+        }),
+      );
+
+      final subscription = service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            timeout: _timeout,
+            retry: const ExponentialRetry.onCodes([Code.deadlineExceeded]),
+          )
+          .listen(neverCalled);
+      // Let the first attempt send its request.
+      async.flushMicrotasks();
+
+      // The waiting attempt would time out and be retried, but nobody is
+      // listening, so `cancel` doesn't report its failure.
+      unawaited(subscription.cancel());
+      async.elapse(_timeout);
+      expect(requests, 1, reason: 'there should be no more attempts');
+      expect(
+        async.pendingTimersDebugString,
+        isEmpty,
+        reason: '`ExponentialRetry` should not have scheduled a retry',
+      );
+    });
   });
 
   group('ReadingBody', () {
@@ -1037,6 +1078,82 @@ void main() {
         expect(cancelled, isTrue);
         expect(async.pendingTimersDebugString, isEmpty);
       }
+    });
+
+    test(
+      'cancel() does not complete until upstream onCancel() finishes',
+      () async {
+        final reading = Completer<void>();
+        final finishCancel = Completer<void>();
+        var cancelStarted = false;
+        var cancelCompleted = false;
+        final jsonList = StreamController<List<int>>(
+          onListen: reading.complete,
+          onCancel: () {
+            cancelStarted = true;
+            return finishCancel.future;
+          },
+        )..add(utf8.encode('[{"fruit":"apple"},'));
+        final service = ServiceClient(
+          client: MockClient.streaming(
+            (request, body) async =>
+                StreamedResponse(jsonList.stream, 200, headers: _jsonHeaders),
+          ),
+        );
+
+        final subscription = service
+            .getStreaming(_sampleUrl, enableSse: false)
+            .listen(neverCalled);
+        await reading.future;
+        final cancelling = subscription.cancel().then((_) {
+          cancelCompleted = true;
+        });
+        expect(
+          cancelStarted,
+          isTrue,
+          reason: 'the response should be cancelled',
+        );
+        await pumpEventQueue();
+        expect(
+          cancelCompleted,
+          isFalse,
+          reason: '`cancel()` should wait for response cancellation to finish',
+        );
+        finishCancel.complete();
+        await cancelling;
+        expect(cancelCompleted, isTrue);
+      },
+    );
+
+    test('forwards errors from cancelling a JSON list response', () async {
+      final reading = Completer<void>();
+      final body = StreamController<List<int>>(
+        onListen: reading.complete,
+        onCancel: () => Future<void>.error(ClientException('cancel failed')),
+      )..add(utf8.encode('[{"fruit":"apple"},'));
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (request, _) async =>
+              StreamedResponse(body.stream, 200, headers: _jsonHeaders),
+        ),
+      );
+
+      final subscription = service
+          .getStreaming(_sampleUrl, enableSse: false)
+          .listen(neverCalled);
+      await reading.future;
+      await pumpEventQueue();
+
+      await expectLater(
+        subscription.cancel(),
+        throwsA(
+          isA<ClientException>().having(
+            (e) => e.message,
+            'message',
+            'cancel failed',
+          ),
+        ),
+      );
     });
   });
 
@@ -1566,6 +1683,63 @@ void main() {
       expect(cancelled, isTrue);
       expect(async.pendingTimersDebugString, isEmpty);
     });
+
+    test(
+      'cancelling while waiting for more events cancels the response',
+      () async {
+        var cancelled = false;
+        final events = StreamController<List<int>>(
+          onCancel: () => cancelled = true,
+        )..add(utf8.encode('data: {"fruit":"apple"}\n'));
+        final service = ServiceClient(
+          client: MockClient.streaming(
+            (request, body) async =>
+                StreamedResponse(events.stream, 200, headers: _sseHeaders),
+          ),
+        );
+
+        final received = Completer<void>();
+        final subscription = service
+            .getStreaming(_sampleUrl, enableSse: true)
+            .listen((_) => received.complete());
+        await received.future;
+        // Let the request wait for more events, which the server never sends.
+        await pumpEventQueue();
+
+        await subscription.cancel();
+        expect(cancelled, isTrue, reason: 'the response should be cancelled');
+      },
+    );
+
+    test('forwards errors from cancelling an event stream response', () async {
+      final received = Completer<void>();
+      final body = StreamController<List<int>>(
+        onCancel: () => Future<void>.error(ClientException('cancel failed')),
+      )..add(utf8.encode('data: {"fruit":"apple"}\n'));
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (request, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
+
+      final subscription = service
+          .getStreaming(_sampleUrl, enableSse: true)
+          .listen((_) => received.complete());
+      await received.future;
+      await pumpEventQueue();
+
+      await expectLater(
+        subscription.cancel(),
+        throwsA(
+          isA<ClientException>().having(
+            (e) => e.message,
+            'message',
+            'cancel failed',
+          ),
+        ),
+      );
+    });
   });
 
   group('Backoff and retries', () {
@@ -1827,6 +2001,45 @@ void main() {
         expect(async.pendingTimersDebugString, isEmpty, reason: label);
       }
     });
+
+    fakeAsyncTest('cancelling while waiting to retry stops waiting', (async) {
+      var requestCount = 0;
+      final service = ServiceClient(
+        client: MockClient((request) async {
+          ++requestCount;
+          return Response('', 503);
+        }),
+      );
+
+      // Not `neverCalled`, whose timers would be counted as pending below.
+      final received = <Object>[];
+      final subscription = service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            retry: const ExponentialRetry.onCodes([Code.unavailable]),
+          )
+          .listen(received.add, onError: received.add);
+      // Let the first attempt fail, so that the request waits to retry it.
+      async.flushMicrotasks();
+      expect(requestCount, 1);
+      expect(
+        async.pendingTimers,
+        hasLength(1),
+        reason: 'the request should be waiting to retry',
+      );
+
+      unawaited(subscription.cancel());
+      async.flushMicrotasks();
+      expect(
+        async.pendingTimersDebugString,
+        isEmpty,
+        reason: 'the wait to retry should stop',
+      );
+      async.elapse(const Duration(minutes: 5));
+      expect(requestCount, 1, reason: 'there should be no more attempts');
+      expect(received, isEmpty);
+    });
   });
 
   group('Done, abandoned attempts, and subtle races', () {
@@ -1920,6 +2133,154 @@ void main() {
         expect(async.pendingTimersDebugString, isEmpty);
       }
     });
+
+    test(
+      'cancelling before response is received cancels the late response',
+      () async {
+        final requested = Completer<void>();
+        final respond = Completer<void>();
+        var cancelled = false;
+        final service = ServiceClient(
+          client: MockClient.streaming((request, body) async {
+            requested.complete();
+            await respond.future;
+            return StreamedResponse(
+              StreamController<List<int>>(onCancel: () => cancelled = true)
+                  .stream,
+              200,
+              headers: _sseHeaders,
+            );
+          }),
+        );
+
+        final subscription = service
+            .getStreaming(_sampleUrl, enableSse: true)
+            .listen(neverCalled);
+        await requested.future;
+        final cancelling = subscription.cancel();
+        respond.complete();
+        await pumpEventQueue();
+        expect(
+          cancelled,
+          isTrue,
+          reason: 'nothing reads a response that starts after cancelling',
+        );
+        await cancelling;
+      },
+    );
+
+    test('ignores Exceptions when cancelling an abandoned response', () async {
+      final requested = Completer<void>();
+      final respond = Completer<void>();
+      final service = ServiceClient(
+        client: MockClient.streaming((request, body) async {
+          requested.complete();
+          await respond.future;
+          return StreamedResponse(
+            StreamController<List<int>>(
+              onCancel: () => Future<void>.error(ClientException('io failure')),
+            ).stream,
+            200,
+            headers: _sseHeaders,
+          );
+        }),
+      );
+
+      final subscription = service
+          .getStreaming(_sampleUrl, enableSse: true)
+          .listen(neverCalled);
+      await requested.future;
+      await subscription.cancel();
+      respond.complete();
+      await pumpEventQueue();
+    });
+
+    test(
+      'does not ignore Errors when cancelling an abandoned response',
+      () async {
+        final requested = Completer<void>();
+        final respond = Completer<void>();
+        final uncaught = <Object>[];
+
+        await runZonedGuarded(() async {
+          final service = ServiceClient(
+            client: MockClient.streaming((request, body) async {
+              requested.complete();
+              await respond.future;
+              return StreamedResponse(
+                StreamController<List<int>>(
+                  onCancel: () => Future<void>.error(StateError('client bug')),
+                ).stream,
+                200,
+                headers: _sseHeaders,
+              );
+            }),
+          );
+
+          final subscription = service
+              .getStreaming(_sampleUrl, enableSse: true)
+              .listen(neverCalled);
+          await requested.future;
+          await subscription.cancel();
+          respond.complete();
+          await pumpEventQueue();
+        }, (error, _) => uncaught.add(error));
+
+        expect(uncaught, [isA<StateError>()]);
+      },
+    );
+
+    test(
+      'ignores Exceptions from a request that fails after cancelling',
+      () async {
+        final requested = Completer<void>();
+        final respond = Completer<void>();
+        final service = ServiceClient(
+          client: MockClient((request) async {
+            requested.complete();
+            await respond.future;
+            return Future.error(ClientException('io failure'));
+          }),
+        );
+
+        final subscription = service
+            .getStreaming(_sampleUrl, enableSse: true)
+            .listen(neverCalled);
+        await requested.future;
+        await subscription.cancel();
+        respond.complete();
+        await pumpEventQueue();
+      },
+    );
+
+    test(
+      'does not ignore Errors from a request that fails after cancelling',
+      () async {
+        final requested = Completer<void>();
+        final respond = Completer<void>();
+        final uncaught = <Object>[];
+
+        await runZonedGuarded(() async {
+          final service = ServiceClient(
+            client: MockClient((request) async {
+              requested.complete();
+              await respond.future;
+              return Future.error(StateError('client bug'));
+            }),
+          );
+
+          final subscription = service
+              .getStreaming(_sampleUrl, enableSse: true)
+              .listen(neverCalled);
+          await requested.future;
+          await subscription.cancel();
+          respond.complete();
+          await pumpEventQueue();
+        }, (error, _) => uncaught.add(error));
+
+        expect(uncaught, [isA<StateError>()]);
+      },
+    );
 
     fakeAsyncTest('timeout cleanup ignores Exception but surfaces Error from '
         'response.stream.cancel()', (async) {
