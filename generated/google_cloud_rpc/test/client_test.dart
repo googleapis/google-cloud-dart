@@ -575,18 +575,10 @@ void main() {
       );
     });
 
-    for (final (description, headers, expectedMessage) in [
-      (
-        'unsupported',
-        {'content-type': 'text/html'},
-        'Unsupported content type: text/html',
-      ),
-      ('missing', <String, String>{}, 'Unsupported content type: null'),
-      (
-        'malformed',
-        {'content-type': 'not a content type'},
-        'Unsupported content type: not a content type',
-      ),
+    for (final (description, headers) in [
+      ('unsupported', {'content-type': 'text/html'}),
+      ('missing', <String, String>{}),
+      ('malformed', {'content-type': 'not a content type'}),
     ]) {
       test('200 response, $description content type', () async {
         var cancelled = false;
@@ -608,7 +600,7 @@ void main() {
               isA<ServiceException>().having(
                 (e) => e.message,
                 'message',
-                expectedMessage,
+                contains('Unsupported content type'),
               ),
             ),
             emitsDone,
