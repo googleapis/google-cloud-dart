@@ -12,12 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Tests for `ServiceClient`'s async call lifecycle (`_Call` in
-// `lib/service_client.dart`): timeouts, retries, pause/resume, cancellation,
-// and abandoned attempts, organized around `STATE_MACHINE.md`.
-//
-// Wire-format, header, encoding/decoding, and basic retry forwarding tests
-// live in `client_test.dart`.
+/// Tests for `ServiceClient`'s async call lifecycle (`_Call` in
+/// `lib/service_client.dart`): timeouts, retries, pause/resume, cancellation,
+/// and abandoned attempts.
+library;
 
 import 'dart:async';
 import 'dart:convert';
@@ -76,12 +74,6 @@ const _timeout = Duration(milliseconds: 100);
 const _waitTimeout = Duration(milliseconds: 40);
 
 void main() {
-  // ---------------------------------------------------------------------------
-  // 1. Parameter validation, thin method wiring, and client independence.
-  //    All 10 public methods delegate straight to `_makeRequest` /
-  //    `_makeStreamingRequest`; verifying forwarding once lets the rest of the
-  //    suite focus on `_Call` via `get` and `getStreaming`.
-  // ---------------------------------------------------------------------------
   group('parameter validation and method wiring', () {
     for (final method in ['DELETE', 'GET', 'PATCH', 'POST', 'PUT']) {
       Future<Map<String, dynamic>> callUnary(
