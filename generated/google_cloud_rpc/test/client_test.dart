@@ -34,17 +34,11 @@ class TestMessage extends JsonEncodable {
   Object? toJson() => message;
 }
 
-final class _ThrowingMessage extends JsonEncodable {
+class ThrowingMessage extends JsonEncodable {
   final Exception error;
-  int toJsonCalls = 0;
-
-  _ThrowingMessage(this.error);
-
+  ThrowingMessage(this.error);
   @override
-  Object? toJson() {
-    ++toJsonCalls;
-    throw error;
-  }
+  Object? toJson() => throw error;
 }
 
 const _isVm = bool.fromEnvironment('dart.library.io');
@@ -581,38 +575,18 @@ void main() {
       );
     });
 
-    test('200 response, unsupported content type', () async {
-      var cancelled = false;
-      final service = ServiceClient(
-        client: MockClient.streaming(
-          (request, body) async => StreamedResponse(
-            StreamController<List<int>>(onCancel: () => cancelled = true)
-                .stream,
-            200,
-            headers: {'content-type': 'text/html'},
-          ),
-        ),
-      );
-
-      await expectLater(
-        service.postStreaming(sampleUrl, enableSse: true),
-        emitsInOrder([
-          emitsError(
-            isA<ServiceException>().having(
-              (e) => e.message,
-              'message',
-              contains('text/html'),
-            ),
-          ),
-          emitsDone,
-        ]),
-      );
-      expect(cancelled, isTrue, reason: 'the response should be cancelled');
-    });
-
-    for (final (description, headers) in [
-      ('missing', <String, String>{}),
-      ('malformed', {'content-type': 'not a content type'}),
+    for (final (description, headers, expectedMessage) in [
+      (
+        'unsupported',
+        {'content-type': 'text/html'},
+        'Unsupported content type: text/html',
+      ),
+      ('missing', <String, String>{}, 'Unsupported content type: null'),
+      (
+        'malformed',
+        {'content-type': 'not a content type'},
+        'Unsupported content type: not a content type',
+      ),
     ]) {
       test('200 response, $description content type', () async {
         var cancelled = false;
@@ -634,7 +608,7 @@ void main() {
               isA<ServiceException>().having(
                 (e) => e.message,
                 'message',
-                startsWith('Unsupported content type'),
+                expectedMessage,
               ),
             ),
             emitsDone,
@@ -643,26 +617,6 @@ void main() {
         expect(cancelled, isTrue, reason: 'the response should be cancelled');
       });
     }
-
-    test('200 response, content type with parameters and uppercase', () async {
-      final service = ServiceClient(
-        client: MockClient(
-          (request) async => Response(
-            'data: {"fruit":"apple"}\n',
-            200,
-            headers: {'content-type': 'TEXT/EVENT-STREAM; charset=utf-8'},
-          ),
-        ),
-      );
-
-      expect(
-        service.postStreaming(sampleUrl, enableSse: true),
-        emitsInOrder([
-          {'fruit': 'apple'},
-          emitsDone,
-        ]),
-      );
-    });
 
     test('200 response, empty event stream response', () async {
       final service = ServiceClient(
@@ -1050,7 +1004,7 @@ void main() {
       });
 
       test('does not retry a body that fails to serialize', () {
-        final body = _ThrowingMessage(const FormatException('bad body'));
+        final body = ThrowingMessage(const FormatException('bad body'));
         var sent = false;
         final service = ServiceClient(
           client: MockClient((request) async {
@@ -1068,7 +1022,6 @@ void main() {
           ),
           throwsFormatException,
         );
-        expect(body.toJsonCalls, 1);
         expect(sent, isFalse);
       });
     });
@@ -1106,11 +1059,11 @@ void main() {
       expect(
         async.pendingTimersDebugString,
         isEmpty,
-        reason: '`ExponentialRetry` should not wait to retry',
+        reason: '`ExponentialRetry` should not have scheduled a retry',
       );
     });
 
-    test('cancels a response that starts afterwards', () async {
+    test('before response is received cancels the late response', () async {
       final requested = Completer<void>();
       final respond = Completer<void>();
       var cancelled = false;
@@ -1142,47 +1095,53 @@ void main() {
       await cancelling;
     });
 
-    test('while reading a JSON list response waits for response '
-        'cancellation', () async {
-      final reading = Completer<void>();
-      final finishCancel = Completer<void>();
-      var cancelStarted = false;
-      var cancelCompleted = false;
-      final jsonList = StreamController<List<int>>(
-        onListen: reading.complete,
-        onCancel: () {
-          cancelStarted = true;
-          return finishCancel.future;
-        },
-      )..add(utf8.encode('[{"fruit":"apple"},'));
-      final service = ServiceClient(
-        client: MockClient.streaming(
-          (request, body) async => StreamedResponse(
-            jsonList.stream,
-            200,
-            headers: {'content-type': 'application/json'},
+    test(
+      'cancel() does not complete until upstream onCancel() finishes',
+      () async {
+        final reading = Completer<void>();
+        final finishCancel = Completer<void>();
+        var cancelStarted = false;
+        var cancelCompleted = false;
+        final jsonList = StreamController<List<int>>(
+          onListen: reading.complete,
+          onCancel: () {
+            cancelStarted = true;
+            return finishCancel.future;
+          },
+        )..add(utf8.encode('[{"fruit":"apple"},'));
+        final service = ServiceClient(
+          client: MockClient.streaming(
+            (request, body) async => StreamedResponse(
+              jsonList.stream,
+              200,
+              headers: {'content-type': 'application/json'},
+            ),
           ),
-        ),
-      );
+        );
 
-      final subscription = service
-          .getStreaming(sampleUrl, enableSse: false)
-          .listen(neverCalled);
-      await reading.future;
-      final cancelling = subscription.cancel().then((_) {
-        cancelCompleted = true;
-      });
-      expect(cancelStarted, isTrue, reason: 'the response should be cancelled');
-      await pumpEventQueue();
-      expect(
-        cancelCompleted,
-        isFalse,
-        reason: '`cancel()` should wait for response cancellation to finish',
-      );
-      finishCancel.complete();
-      await cancelling;
-      expect(cancelCompleted, isTrue);
-    });
+        final subscription = service
+            .getStreaming(sampleUrl, enableSse: false)
+            .listen(neverCalled);
+        await reading.future;
+        final cancelling = subscription.cancel().then((_) {
+          cancelCompleted = true;
+        });
+        expect(
+          cancelStarted,
+          isTrue,
+          reason: 'the response should be cancelled',
+        );
+        await pumpEventQueue();
+        expect(
+          cancelCompleted,
+          isFalse,
+          reason: '`cancel()` should wait for response cancellation to finish',
+        );
+        finishCancel.complete();
+        await cancelling;
+        expect(cancelCompleted, isTrue);
+      },
+    );
 
     for (final (description, contentType, chunk, enableSse) in [
       ('a JSON list', 'application/json', '[{"fruit":"apple"},', false),

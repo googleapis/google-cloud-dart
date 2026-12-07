@@ -649,15 +649,20 @@ final class _Call {
   /// Makes another attempt if `retry` says so. Otherwise, the call fails.
   void _fail(Object error, StackTrace stackTrace) {
     _endAttempt();
-    if (_canRetry &&
-        error is Exception &&
-        _retry.isRetryable(error) &&
-        _delays.moveNext()) {
-      _retryTimer = Timer(_delays.current, _startAttempt);
-    } else {
-      _controller.addError(error, stackTrace);
-      unawaited(_controller.close());
+    try {
+      if (_canRetry &&
+          error is Exception &&
+          _retry.isRetryable(error) &&
+          _delays.moveNext()) {
+        _retryTimer = Timer(_delays.current, _startAttempt);
+        return;
+      }
+    } catch (e, s) {
+      error = e;
+      stackTrace = s;
     }
+    _controller.addError(error, stackTrace);
+    unawaited(_controller.close());
   }
 
   void _timeOut(String message, Duration duration) =>

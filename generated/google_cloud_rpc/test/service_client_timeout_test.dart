@@ -1775,6 +1775,58 @@ void main() {
       expect(done, isTrue);
       expect(async.pendingTimersDebugString, isEmpty);
     });
+
+    fakeAsyncTest('throwing retryIf fails the call instead of hanging', (
+      async,
+    ) {
+      final retry = ExponentialRetry(
+        retryIf: (e) => (e as ServiceException).statusCode == 503,
+        maxRetries: 3,
+      );
+
+      for (final (label, send) in [
+        (
+          'ClientException',
+          (Request _) => Future<Response>.error(ClientException('network')),
+        ),
+        ('TimeoutException', (Request _) => Completer<Response>().future),
+      ]) {
+        var attempts = 0;
+        final uncaught = <Object>[];
+
+        runZonedGuarded(() {
+          final service = ServiceClient(
+            client: MockClient((request) {
+              ++attempts;
+              return send(request);
+            }),
+          );
+
+          expect(
+            service.get(_sampleUrl, timeout: _timeout, retry: retry),
+            throwsA(isA<TypeError>()),
+            reason: 'unary $label',
+          );
+          expect(
+            service.getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              timeout: _timeout,
+              streamWaitTimeout: _waitTimeout,
+              retry: retry,
+            ),
+            emitsInOrder([emitsError(isA<TypeError>()), emitsDone]),
+            reason: 'streaming $label',
+          );
+
+          async.elapse(_timeout);
+        }, (e, _) => uncaught.add(e));
+
+        expect(attempts, 2, reason: label);
+        expect(uncaught, isEmpty, reason: label);
+        expect(async.pendingTimersDebugString, isEmpty, reason: label);
+      }
+    });
   });
 
   group('Done, abandoned attempts, and subtle races', () {

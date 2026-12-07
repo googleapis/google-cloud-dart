@@ -94,8 +94,9 @@ Conventions:
 - **→ `Backoff` / `Done`** means [`_fail`](lib/service_client.dart#L658) runs
   [`_endAttempt`](lib/service_client.dart#L676), then enters `Backoff` (arms
   `_retryTimer` with `_delays.current`) if `_canRetry`, `error is Exception`,
-  `_retry.isRetryable(error)`, and `_delays.moveNext()` all hold; otherwise it
-  calls `_controller.addError` + `_controller.close` (`Done`).
+  `_retry.isRetryable(error)`, and `_delays.moveNext()` all hold; otherwise (or
+  if the retry check throws, forwarding that error) it calls
+  `_controller.addError` + `_controller.close` (`Done`).
 
 | Event | `WaitingForListen` | `Sending` | `ReadingBody` | `StreamingSse` | `Backoff` | `Done` |
 |---|---|---|---|---|---|---|
