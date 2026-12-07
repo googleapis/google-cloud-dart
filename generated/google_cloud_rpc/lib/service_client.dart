@@ -40,6 +40,39 @@ String get _baseClientName =>
 const String _contentTypeKey = 'content-type';
 const String _typeJson = 'application/json';
 
+/// Encodes the value of a path variable for the path of a request URL.
+///
+/// [value] is written as by string interpolation. Characters with a meaning
+/// in a URL path, such as `%`, `/`, `?` and `#`, are percent-encoded as by
+/// [Uri.encodeComponent], so the server decodes exactly that text again.
+/// [multiSegment] is `true` for variables that span several segments, such as
+/// `{name=projects/*/secrets/*}` or `{name=**}`: the `/` separators are kept
+/// and every segment is encoded on its own. This follows the rules for path
+/// variables in
+/// [`google/api/http.proto`](https://github.com/googleapis/googleapis/blob/master/google/api/http.proto).
+///
+/// Throws an [ArgumentError] if [value] is `null`, or if a segment is empty,
+/// `.` or `..`. Such a value names no resource, and [Uri] removes `.` and `..`
+/// segments together with the segment before them, so the request would
+/// address another resource.
+String encodePathVariable(Object? value, {required bool multiSegment}) {
+  if (value == null) {
+    throw ArgumentError.notNull('value');
+  }
+  final text = '$value';
+  final segments = multiSegment ? text.split('/') : [text];
+  for (final segment in segments) {
+    if (segment.isEmpty || segment == '.' || segment == '..') {
+      throw ArgumentError.value(
+        value,
+        'value',
+        'must not contain an empty, "." or ".." path segment',
+      );
+    }
+  }
+  return segments.map(Uri.encodeComponent).join('/');
+}
+
 /// A low-level mechanism to communicate with Google APIs.
 ///
 /// Every request method takes a `retry` argument that decides whether, and
