@@ -439,6 +439,7 @@ libraries:
       - path: google/rpc
     copyright_year: "2025"
     keep:
+      - AGENTS.md
       - CHANGELOG.md
       - state_machine.svg
       - lib/exceptions.dart
