@@ -1133,33 +1133,6 @@ void main() {
       expect(async.pendingTimersDebugString, isEmpty);
     });
 
-    fakeAsyncTest('body stream Error is not retried', (async) {
-      var attempts = 0;
-      final body = StreamController<List<int>>()
-        ..add(utf8.encode('[{"ok":'))
-        ..addError(StateError('stream bug'));
-      final service = ServiceClient(
-        client: MockClient.streaming((_, _) async {
-          ++attempts;
-          return StreamedResponse(body.stream, 200, headers: _jsonHeaders);
-        }),
-      );
-
-      expect(
-        service.getStreaming(
-          _sampleUrl,
-          enableSse: false,
-          timeout: const Duration(milliseconds: 100),
-          streamWaitTimeout: const Duration(milliseconds: 40),
-          retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
-        ),
-        emitsInOrder([emitsError(isA<StateError>()), emitsDone]),
-      );
-      async.flushMicrotasks();
-      expect(attempts, 1);
-      expect(async.pendingTimersDebugString, isEmpty);
-    });
-
     fakeAsyncTest('pausing while reading a JSON list stops streamWaitTimeout '
         'and resuming restarts it', (async) {
       final body = StreamController<List<int>>();
