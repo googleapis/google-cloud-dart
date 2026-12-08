@@ -441,6 +441,7 @@ libraries:
     keep:
       - AGENTS.md
       - CHANGELOG.md
+      - DEVELOPER_GUIDE.md
       - state_machine.svg
       - lib/exceptions.dart
       - lib/retry.dart
