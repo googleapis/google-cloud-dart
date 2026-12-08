@@ -1,3 +1,8 @@
+## 0.6.2-wip
+
+- Omit `inner_stack_trace` from the error log when the inner stack trace has
+  no frames, such as `StackTrace.empty`.
+
 ## 0.6.1
 
 - Require Dart 3.13.3.

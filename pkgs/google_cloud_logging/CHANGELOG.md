@@ -1,3 +1,10 @@
+## 0.7.1-wip
+
+- Fixed `StructuredLogger` and `createStructuredLog` throwing
+  `Bad state: No element` for a stack trace with no frames, such as
+  `StackTrace.empty`. The `stack_trace` and source location are omitted
+  instead.
+
 ## 0.7.0
 
 - **BREAKING:** Re-exported `LogEntry` (from `package:google_cloud_logging_v2`)

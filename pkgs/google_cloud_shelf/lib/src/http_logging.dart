@@ -264,8 +264,10 @@ Middleware cloudLoggingMiddleware(String projectId) {
               ...error.toJson(),
               if (error.innerError != null)
                 'inner_error': '${error.innerError}',
-              if (error.innerStack != null)
-                'inner_stack_trace': formatStackTrace(error.innerStack!),
+              if (error.innerStack case final innerStack?
+                  when formatStackTrace(innerStack).traces
+                      .any((t) => t.frames.isNotEmpty))
+                'inner_stack_trace': formatStackTrace(innerStack),
             }
           : null;
 
