@@ -40,12 +40,12 @@ Each state and orthogonal dock card maps 1-to-1 to a top-level `group(...)` in
 | *(pre-`_Call`)* | — | — | — | — | — | [`ServiceClient`](lib/service_client.dart#L162-L274) methods | [`Parameter Validation and Method Wiring`](test/service_client_lifecycle_test.dart#L74) |
 | **Waiting for Listen** | top-level | `null` | `true` | `null` | none | [`_Call`](lib/service_client.dart#L441-L459) constructor | [`Waiting for Listen`](test/service_client_lifecycle_test.dart#L284) |
 | **Awaiting Headers** | **Active Attempt** › **Retryable** | token | `true` | `null` | `_deadlineTimer`¹, `_stallTimer`² | [`_startAttempt`](lib/service_client.dart#L469-L515) | [`Awaiting Headers`](test/service_client_lifecycle_test.dart#L337) |
-| **Buffering Body** | **Active Attempt** › **Retryable** | token | `true` | non-empty bytes | `_deadlineTimer`¹, `_stallTimer`² | [`_onResponse`](lib/service_client.dart#L517-L547) → [`_readBody`](lib/service_client.dart#L569-L580) | [`Buffering Body`](test/service_client_lifecycle_test.dart#L782) |
-| **Streaming SSE** | **Active Attempt** *(no retry)* | token | `false` | decoded SSE maps | `_deadlineTimer`¹, `_stallTimer`² | [`_onResponse`](lib/service_client.dart#L548-L557) → [`_listen`](lib/service_client.dart#L586-L607) | [`Streaming SSE`](test/service_client_lifecycle_test.dart#L1323) |
-| **Retry Backoff** | top-level | `null` | `true` | `null` | `_retryTimer` | [`_fail`](lib/service_client.dart#L656) | [`Retry Backoff`](test/service_client_lifecycle_test.dart#L1924) |
-| **Done** *(Succeeded / Failed / Cancelled)* | top-level (terminal) | `null` | last value | `null` | none | [`_succeed`](lib/service_client.dart#L641-L644), [`_fail`](lib/service_client.dart#L663-L664), [`_cancel`](lib/service_client.dart#L630-L638) | [`Done`](test/service_client_lifecycle_test.dart#L2235) |
-| **Abandoned Attempts and Cleanup** *(dock)* | orthogonal (all states) | `!identical` guard | — | — | — | [`_startAttempt`](lib/service_client.dart#L490-L512), [`_endAttempt`](lib/service_client.dart#L672-L678), [`_cancel`](lib/service_client.dart#L630-L638) | [`Abandoned Attempts and Cleanup`](test/service_client_lifecycle_test.dart#L2276) |
-| **Pause and Resume** *(dock)* | orthogonal (`_controller.isPaused`) | any | — | paused via microtask / `_listen` | `_stallTimer` stopped; `_deadlineTimer` & `_retryTimer` run | [`_pause`](lib/service_client.dart#L609-L623), [`_resume`](lib/service_client.dart#L625-L628), [`_listen`](lib/service_client.dart#L606) | [`Pause and Resume`](test/service_client_lifecycle_test.dart#L2559) |
+| **Buffering Body** | **Active Attempt** › **Retryable** | token | `true` | non-empty bytes | `_deadlineTimer`¹, `_stallTimer`² | [`_onResponse`](lib/service_client.dart#L517-L547) → [`_readBody`](lib/service_client.dart#L569-L580) | [`Buffering Body`](test/service_client_lifecycle_test.dart#L783) |
+| **Streaming SSE** | **Active Attempt** *(no retry)* | token | `false` | decoded SSE maps | `_deadlineTimer`¹, `_stallTimer`² | [`_onResponse`](lib/service_client.dart#L548-L557) → [`_listen`](lib/service_client.dart#L586-L607) | [`Streaming SSE`](test/service_client_lifecycle_test.dart#L1297) |
+| **Retry Backoff** | top-level | `null` | `true` | `null` | `_retryTimer` | [`_fail`](lib/service_client.dart#L656) | [`Retry Backoff`](test/service_client_lifecycle_test.dart#L1898) |
+| **Done** *(Succeeded / Failed / Cancelled)* | top-level (terminal) | `null` | last value | `null` | none | [`_succeed`](lib/service_client.dart#L641-L644), [`_fail`](lib/service_client.dart#L663-L664), [`_cancel`](lib/service_client.dart#L630-L638) | [`Done`](test/service_client_lifecycle_test.dart#L2209) |
+| **Abandoned Attempts and Cleanup** *(dock)* | orthogonal (all states) | `!identical` guard | — | — | — | [`_startAttempt`](lib/service_client.dart#L490-L512), [`_endAttempt`](lib/service_client.dart#L672-L678), [`_cancel`](lib/service_client.dart#L630-L638) | [`Abandoned Attempts and Cleanup`](test/service_client_lifecycle_test.dart#L2250) |
+| **Pause and Resume** *(dock)* | orthogonal (`_controller.isPaused`) | any | — | paused via microtask / `_listen` | `_stallTimer` stopped; `_deadlineTimer` & `_retryTimer` run | [`_pause`](lib/service_client.dart#L609-L623), [`_resume`](lib/service_client.dart#L625-L628), [`_listen`](lib/service_client.dart#L606) | [`Pause and Resume`](test/service_client_lifecycle_test.dart#L2533) |
 | **Timers and Timeout Messages** *(dock)* | **Active Attempt** & **Retry Backoff** | — | — | — | `_deadlineTimer`¹, `_stallTimer`², `_retryTimer` | [`_startAttempt`](lib/service_client.dart#L472-L483), [`_restartStallTimer`](lib/service_client.dart#L682-L699), [`_fail`](lib/service_client.dart#L656) | *(tested across state groups)* |
 
 - ¹ Active when `_timeout != null`; resets per attempt and **counts paused
@@ -136,9 +136,9 @@ paused time never counts against `streamWaitTimeout`, but defers
 ([L615–L622](lib/service_client.dart#L615-L622)).
 
 This avoids a false `timeout` on an already-finished stream: if the listener
-calls `pause()` inside `onData` on the final SSE event while the upstream
-`onDone` is already queued behind it, pausing synchronously would hold `onDone`
-back and leave `_deadlineTimer` ticking while paused. Deferring by one
+calls `pause()` inside `onData` on the final SSE event while the response
+stream's `onDone` is already queued behind it, pausing synchronously would hold
+`onDone` back and leave `_deadlineTimer` ticking while paused. Deferring by one
 microtask lets `onDone` run first, call
 [`_succeed`](lib/service_client.dart#L641-L644), and cancel `_deadlineTimer`.
 

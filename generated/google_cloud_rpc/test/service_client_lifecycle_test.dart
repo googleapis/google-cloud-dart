@@ -647,10 +647,10 @@ void main() {
     fakeAsyncTest('pausing in Awaiting Headers stops streamWaitTimeout and '
         'pauses the body if headers arrive before resume', (async) {
       final responseCompleter = Completer<StreamedResponse>();
-      var upstreamPaused = false;
+      var responsePaused = false;
       final body = StreamController<List<int>>(
-        onPause: () => upstreamPaused = true,
-        onResume: () => upstreamPaused = false,
+        onPause: () => responsePaused = true,
+        onResume: () => responsePaused = false,
       );
       final service = ServiceClient(
         client: MockClient.streaming((_, _) => responseCompleter.future),
@@ -676,19 +676,20 @@ void main() {
       async.elapse(const Duration(milliseconds: 160));
       expect(received, isEmpty);
 
-      // Headers arrive while STILL paused -> `_listen` pauses upstream
-      // immediately and does not start `_stallTimer`.
+      // Headers arrive while STILL paused -> `_listen` pauses the response
+      // stream immediately and does not start `_stallTimer`.
       responseCompleter.complete(
         StreamedResponse(body.stream, 200, headers: _sseHeaders),
       );
       async.elapse(const Duration(milliseconds: 160));
-      expect(upstreamPaused, isTrue);
+      expect(responsePaused, isTrue);
       expect(received, isEmpty);
 
-      // Resume -> upstream resumes, event arrives promptly, completes cleanly.
+      // Resume -> response stream resumes, event arrives promptly, completes
+      // cleanly.
       sub.resume();
       async.flushMicrotasks();
-      expect(upstreamPaused, isFalse);
+      expect(responsePaused, isFalse);
 
       body.add(utf8.encode('data: {"ok":true}\n'));
       unawaited(body.close());
@@ -1217,7 +1218,7 @@ void main() {
     });
 
     test(
-      'cancel() does not complete until upstream onCancel() finishes',
+      'cancel() does not complete until response stream onCancel() finishes',
       () async {
         final reading = Completer<void>();
         final finishCancel = Completer<void>();
@@ -1613,7 +1614,7 @@ void main() {
     });
 
     fakeAsyncTest('dual timeout: simultaneous expiry emits one '
-        'TimeoutException and cancels upstream once', (async) {
+        'TimeoutException and cancels response once', (async) {
       var cancelCount = 0;
       final body = StreamController<List<int>>(onCancel: () => ++cancelCount);
       final service = ServiceClient(
