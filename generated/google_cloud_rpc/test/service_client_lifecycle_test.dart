@@ -1133,12 +1133,15 @@ void main() {
       expect(async.pendingTimersDebugString, isEmpty);
     });
 
-    fakeAsyncTest('body decode TypeError is not retried', (async) {
+    fakeAsyncTest('body stream Error is not retried', (async) {
       var attempts = 0;
+      final body = StreamController<List<int>>()
+        ..add(utf8.encode('[{"ok":'))
+        ..addError(StateError('stream bug'));
       final service = ServiceClient(
-        client: MockClient((_) async {
+        client: MockClient.streaming((_, _) async {
           ++attempts;
-          return Response('{"not":"a list"}', 200, headers: _jsonHeaders);
+          return StreamedResponse(body.stream, 200, headers: _jsonHeaders);
         }),
       );
 
@@ -1150,7 +1153,7 @@ void main() {
           streamWaitTimeout: const Duration(milliseconds: 40),
           retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
         ),
-        emitsInOrder([emitsError(isA<TypeError>()), emitsDone]),
+        emitsInOrder([emitsError(isA<StateError>()), emitsDone]),
       );
       async.flushMicrotasks();
       expect(attempts, 1);

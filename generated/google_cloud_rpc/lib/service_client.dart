@@ -376,8 +376,7 @@ class ServiceClient {
         .where((line) => line.startsWith(dataPrefix))
         .map(
           (line) =>
-              jsonDecode(line.substring(dataPrefix.length))
-                  as Map<String, dynamic>,
+              _asJsonObject(jsonDecode(line.substring(dataPrefix.length))),
         );
   }
 
@@ -530,7 +529,7 @@ final class _Call {
     } else if (!_isStreaming) {
       _readBody(response, (bytes) {
         _controller.add(
-          bytes.isEmpty ? {} : _utf8Json.decode(bytes) as Map<String, dynamic>,
+          bytes.isEmpty ? {} : _asJsonObject(_utf8Json.decode(bytes)),
         );
         _succeed();
       });
@@ -541,8 +540,8 @@ final class _Call {
           // be a list of JSON objects. The whole body is read as part of the
           // attempt, so a failure while reading it can be retried.
           _readBody(response, (bytes) {
-            for (final map in _utf8Json.decode(bytes) as List<Object?>) {
-              _controller.add(map as Map<String, dynamic>);
+            for (final map in _asJsonObjectList(_utf8Json.decode(bytes))) {
+              _controller.add(map);
             }
             _succeed();
           });
@@ -703,6 +702,18 @@ final class _Call {
 /// Cancels [response], which releases its connection.
 Future<void> _cancelResponse(http.StreamedResponse response) =>
     response.stream.listen(null).cancel();
+
+Map<String, dynamic> _asJsonObject(Object? value) => switch (value) {
+  final Map<String, dynamic> map => map,
+  _ => throw const FormatException('Expected a JSON object'),
+};
+
+List<Map<String, dynamic>> _asJsonObjectList(Object? value) => switch (value) {
+  final List<Object?> list => [
+    for (final element in list) _asJsonObject(element),
+  ],
+  _ => throw const FormatException('Expected a JSON list'),
+};
 
 extension on JsonEncodable {
   String get _asEncodedJson => jsonEncode(toJson());

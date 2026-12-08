@@ -325,6 +325,17 @@ void main() {
 
       expect(await service.get(sampleUrl), {'emoji': '🍎'});
     });
+
+    test('200 response, non-object JSON response', () async {
+      final service = ServiceClient(
+        client: MockClient((request) async => Response('[1, 2]', 200)),
+      );
+
+      await expectLater(
+        () => service.get(sampleUrl),
+        throwsA(isA<FormatException>()),
+      );
+    });
   });
 
   group('streaming', () {
@@ -727,6 +738,57 @@ void main() {
           {'fruit': 'banana'},
           emitsDone,
         ]),
+      );
+    });
+
+    test('200 response, non-list JSON response', () async {
+      final service = ServiceClient(
+        client: MockClient(
+          (request) async => Response(
+            '{"not":"a list"}',
+            200,
+            headers: {'content-type': 'application/json'},
+          ),
+        ),
+      );
+
+      await expectLater(
+        service.getStreaming(sampleUrl, enableSse: false),
+        emitsInOrder([emitsError(isA<FormatException>()), emitsDone]),
+      );
+    });
+
+    test('200 response, JSON list with non-object element', () async {
+      final service = ServiceClient(
+        client: MockClient(
+          (request) async => Response(
+            '[{"ok":1}, "not an object"]',
+            200,
+            headers: {'content-type': 'application/json'},
+          ),
+        ),
+      );
+
+      await expectLater(
+        service.getStreaming(sampleUrl, enableSse: false),
+        emitsInOrder([emitsError(isA<FormatException>()), emitsDone]),
+      );
+    });
+
+    test('200 response, event stream with non-object data', () async {
+      final service = ServiceClient(
+        client: MockClient(
+          (request) async => Response(
+            'data: [1, 2]\n',
+            200,
+            headers: {'content-type': 'text/event-stream'},
+          ),
+        ),
+      );
+
+      await expectLater(
+        service.getStreaming(sampleUrl, enableSse: true),
+        emitsInOrder([emitsError(isA<FormatException>()), emitsDone]),
       );
     });
   });
