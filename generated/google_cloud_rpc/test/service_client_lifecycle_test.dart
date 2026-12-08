@@ -475,12 +475,11 @@ void main() {
       expect(async.pendingTimersDebugString, isEmpty);
     });
 
-    fakeAsyncTest('client.send() retries sync Exception and never retries '
-        'sync or async Error', (async) {
-      var retryAttempts = 0;
-      final retryService = ServiceClient(
+    fakeAsyncTest('client.send() retries synchronous Exception', (async) {
+      var attempts = 0;
+      final service = ServiceClient(
         client: _CallbackClient((_) {
-          if (++retryAttempts == 1) {
+          if (++attempts == 1) {
             throw ClientException('sync transport failure');
           }
           return Future.value(
@@ -488,8 +487,9 @@ void main() {
           );
         }),
       );
+
       expect(
-        retryService.get(
+        service.get(
           _sampleUrl,
           timeout: const Duration(milliseconds: 100),
           retry: const NoDelayRetry.onCodes([Code.unavailable]),
@@ -497,34 +497,110 @@ void main() {
         completion({'ok': true}),
       );
       async.elapse(Duration.zero);
-      expect(retryAttempts, 2);
+      expect(attempts, 2);
       expect(async.pendingTimersDebugString, isEmpty);
-
-      for (final isAsync in [false, true]) {
-        var errorAttempts = 0;
-        final errorService = ServiceClient(
-          client: _CallbackClient((_) {
-            ++errorAttempts;
-            if (isAsync) return Future.error(StateError('async client bug'));
-            throw StateError('sync client bug');
-          }),
-        );
-        expect(
-          errorService.get(
-            _sampleUrl,
-            timeout: const Duration(milliseconds: 100),
-            retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
-          ),
-          throwsStateError,
-        );
-        async.elapse(Duration.zero);
-        expect(errorAttempts, 1);
-        expect(async.pendingTimersDebugString, isEmpty);
-      }
     });
 
-    fakeAsyncTest('2xx streaming with unsupported MIME type cancels response, '
-        'clears timers, and can be retried', (async) {
+    fakeAsyncTest('client.send() retries asynchronous Exception', (async) {
+      var attempts = 0;
+      final service = ServiceClient(
+        client: _CallbackClient((_) {
+          if (++attempts == 1) {
+            return Future.error(ClientException('async transport failure'));
+          }
+          return Future.value(
+            StreamedResponse(Stream.value(utf8.encode('{"ok":true}')), 200),
+          );
+        }),
+      );
+
+      expect(
+        service.get(
+          _sampleUrl,
+          timeout: const Duration(milliseconds: 100),
+          retry: const NoDelayRetry.onCodes([Code.unavailable]),
+        ),
+        completion({'ok': true}),
+      );
+      async.elapse(Duration.zero);
+      expect(attempts, 2);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('client.send() does not retry synchronous Error', (async) {
+      var attempts = 0;
+      final service = ServiceClient(
+        client: _CallbackClient((_) {
+          ++attempts;
+          throw StateError('sync client bug');
+        }),
+      );
+
+      expect(
+        service.get(
+          _sampleUrl,
+          timeout: const Duration(milliseconds: 100),
+          retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
+        ),
+        throwsStateError,
+      );
+      async.elapse(Duration.zero);
+      expect(attempts, 1);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('client.send() does not retry asynchronous Error', (async) {
+      var attempts = 0;
+      final service = ServiceClient(
+        client: _CallbackClient((_) {
+          ++attempts;
+          return Future.error(StateError('async client bug'));
+        }),
+      );
+
+      expect(
+        service.get(
+          _sampleUrl,
+          timeout: const Duration(milliseconds: 100),
+          retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
+        ),
+        throwsStateError,
+      );
+      async.elapse(Duration.zero);
+      expect(attempts, 1);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('2xx streaming with unsupported MIME type cancels response '
+        'and clears timers', (async) {
+      var badCancelled = false;
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async => StreamedResponse(
+            StreamController<List<int>>(onCancel: () => badCancelled = true)
+                .stream,
+            200,
+            headers: {'content-type': 'text/plain'},
+          ),
+        ),
+      );
+
+      expect(
+        service.getStreaming(
+          _sampleUrl,
+          enableSse: true,
+          timeout: const Duration(milliseconds: 100),
+          streamWaitTimeout: const Duration(milliseconds: 40),
+        ),
+        emitsInOrder([emitsError(isA<ServiceException>()), emitsDone]),
+      );
+      async.flushMicrotasks();
+      expect(badCancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('2xx streaming with unsupported MIME type cancels response '
+        'and retries', (async) {
       var attempts = 0;
       var badCancelled = false;
       final service = ServiceClient(
@@ -545,23 +621,6 @@ void main() {
         }),
       );
 
-      // Without retry: fails immediately, cancels response, clears timers.
-      expect(
-        service.getStreaming(
-          _sampleUrl,
-          enableSse: true,
-          timeout: const Duration(milliseconds: 100),
-          streamWaitTimeout: const Duration(milliseconds: 40),
-        ),
-        emitsInOrder([emitsError(isA<ServiceException>()), emitsDone]),
-      );
-      async.flushMicrotasks();
-      expect(badCancelled, isTrue);
-      expect(async.pendingTimersDebugString, isEmpty);
-
-      // With retry accepting ServiceException: cancels bad response & retries.
-      attempts = 0;
-      badCancelled = false;
       expect(
         service
             .getStreaming(
