@@ -1925,26 +1925,12 @@ void main() {
   });
 
   group('Retry Backoff', () {
-    fakeAsyncTest('retries timed-out unary and streaming attempts with fresh '
-        'per-attempt timeout budget even when backoff exceeds timeout', (
-      async,
-    ) {
-      var unaryAttempts = 0;
-      var streamAttempts = 0;
+    fakeAsyncTest('retries timed-out unary attempt with fresh timeout budget '
+        'even when backoff exceeds timeout', (async) {
+      var attempts = 0;
       final service = ServiceClient(
-        client: MockClient.streaming((request, _) async {
-          if (request.url.queryParameters['alt'] == 'sse') {
-            if (++streamAttempts == 1) {
-              return Completer<StreamedResponse>().future;
-            }
-            await Future<void>.delayed(const Duration(milliseconds: 80));
-            return StreamedResponse(
-              Stream.value(utf8.encode('data: {"s":2}\n')),
-              200,
-              headers: _sseHeaders,
-            );
-          }
-          if (++unaryAttempts == 1) {
+        client: MockClient.streaming((_, _) async {
+          if (++attempts == 1) {
             return Completer<StreamedResponse>().future;
           }
           await Future<void>.delayed(const Duration(milliseconds: 80));
@@ -1953,27 +1939,53 @@ void main() {
       );
 
       // 5s backoff delay >> 100ms timeout; Attempt 2 takes 80ms (< 100ms).
-      const retry = ExponentialRetry.onCodes(
-        [Code.deadlineExceeded],
-        initialDelay: Duration(seconds: 5),
-        maxDelay: Duration(seconds: 5),
-      );
-
       expect(
         service.get(
           _sampleUrl,
           timeout: const Duration(milliseconds: 100),
-          retry: retry,
+          retry: const ExponentialRetry.onCodes(
+            [Code.deadlineExceeded],
+            initialDelay: Duration(seconds: 5),
+            maxDelay: Duration(seconds: 5),
+          ),
         ),
         completion({'u': 2}),
       );
+
+      async.elapse(const Duration(seconds: 6));
+      expect(attempts, 2);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('retries timed-out streaming attempt with fresh timeout '
+        'budget even when backoff exceeds timeout', (async) {
+      var attempts = 0;
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          if (++attempts == 1) {
+            return Completer<StreamedResponse>().future;
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 80));
+          return StreamedResponse(
+            Stream.value(utf8.encode('data: {"s":2}\n')),
+            200,
+            headers: _sseHeaders,
+          );
+        }),
+      );
+
+      // 5s backoff delay >> 100ms timeout; Attempt 2 takes 80ms (< 100ms).
       expect(
         service
             .getStreaming(
               _sampleUrl,
               enableSse: true,
               timeout: const Duration(milliseconds: 100),
-              retry: retry,
+              retry: const ExponentialRetry.onCodes(
+                [Code.deadlineExceeded],
+                initialDelay: Duration(seconds: 5),
+                maxDelay: Duration(seconds: 5),
+              ),
             )
             .toList(),
         completion([
@@ -1982,8 +1994,7 @@ void main() {
       );
 
       async.elapse(const Duration(seconds: 6));
-      expect(unaryAttempts, 2);
-      expect(streamAttempts, 2);
+      expect(attempts, 2);
       expect(async.pendingTimersDebugString, isEmpty);
     });
 
