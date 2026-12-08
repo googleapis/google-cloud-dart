@@ -440,7 +440,6 @@ libraries:
     copyright_year: "2025"
     keep:
       - CHANGELOG.md
-      - STATE_MACHINE.md
       - state_machine.svg
       - lib/exceptions.dart
       - lib/retry.dart

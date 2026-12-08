@@ -279,7 +279,7 @@ void main() {
   });
 
   // ---------------------------------------------------------------------------
-  // 2. State × Event transition tests (see STATE_MACHINE.md).
+  // 2. State × Event transition tests (see state_machine.svg).
   // ---------------------------------------------------------------------------
   group('Waiting for Listen', () {
     fakeAsyncTest('elapsing time before listen sends nothing and starts '
@@ -1437,49 +1437,78 @@ void main() {
       expect(async.pendingTimersDebugString, isEmpty);
     });
 
-    fakeAsyncTest('non-event SSE bytes (comments and incomplete lines) do not '
-        'reset streamWaitTimeout', (async) {
-      for (final (label, prefix, chunk) in [
-        ('SSE comments', '', ': keepalive\n'),
-        ('incomplete data line', 'data: {"long":"', 'a'),
-      ]) {
-        var cancelled = false;
-        late final Timer timer;
-        final body = StreamController<List<int>>(
-          onCancel: () {
-            cancelled = true;
-            timer.cancel();
-          },
-        );
-        if (prefix.isNotEmpty) body.add(utf8.encode(prefix));
-        timer = Timer.periodic(
-          const Duration(milliseconds: 8),
-          (_) => body.add(utf8.encode(chunk)),
-        );
+    fakeAsyncTest('SSE comments do not reset streamWaitTimeout', (async) {
+      var cancelled = false;
+      late final Timer timer;
+      final body = StreamController<List<int>>(
+        onCancel: () {
+          cancelled = true;
+          timer.cancel();
+        },
+      );
+      timer = Timer.periodic(
+        const Duration(milliseconds: 8),
+        (_) => body.add(utf8.encode(': keepalive\n')),
+      );
 
-        final service = ServiceClient(
-          client: MockClient.streaming(
-            (_, _) async =>
-                StreamedResponse(body.stream, 200, headers: _sseHeaders),
-          ),
-        );
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
 
-        final received = <Object>[];
-        service
-            .getStreaming(
-              _sampleUrl,
-              enableSse: true,
-              streamWaitTimeout: const Duration(milliseconds: 40),
-            )
-            .listen(received.add, onError: received.add);
+      final received = <Object>[];
+      service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            streamWaitTimeout: const Duration(milliseconds: 40),
+          )
+          .listen(received.add, onError: received.add);
 
-        async.elapse(const Duration(milliseconds: 40));
-        expect(received, [
-          _isTimeout(const Duration(milliseconds: 40)),
-        ], reason: label);
-        expect(cancelled, isTrue, reason: label);
-        expect(async.pendingTimersDebugString, isEmpty, reason: label);
-      }
+      async.elapse(const Duration(milliseconds: 40));
+      expect(received, [_isTimeout(const Duration(milliseconds: 40))]);
+      expect(cancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('incomplete SSE data lines do not reset streamWaitTimeout', (
+      async,
+    ) {
+      var cancelled = false;
+      late final Timer timer;
+      final body = StreamController<List<int>>(
+        onCancel: () {
+          cancelled = true;
+          timer.cancel();
+        },
+      )..add(utf8.encode('data: {"long":"'));
+      timer = Timer.periodic(
+        const Duration(milliseconds: 8),
+        (_) => body.add(utf8.encode('a')),
+      );
+
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async =>
+              StreamedResponse(body.stream, 200, headers: _sseHeaders),
+        ),
+      );
+
+      final received = <Object>[];
+      service
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            streamWaitTimeout: const Duration(milliseconds: 40),
+          )
+          .listen(received.add, onError: received.add);
+
+      async.elapse(const Duration(milliseconds: 40));
+      expect(received, [_isTimeout(const Duration(milliseconds: 40))]);
+      expect(cancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
     });
 
     fakeAsyncTest('completes SSE event split across prefix, multi-byte UTF-8, '
@@ -2532,7 +2561,7 @@ void main() {
 
   group('Pause and Resume', () {
     // The next three tests exercise the three guards inside `_pause`'s
-    // deferred microtask (see `STATE_MACHINE.md`):
+    // deferred microtask (see `state_machine.svg`):
     // `subscription != null && !subscription.isPaused && _controller.isPaused`.
     fakeAsyncTest('deferred _pause guard 1: response ending in same turn '
         'cancels deadline timer before pause takes effect', (async) {
