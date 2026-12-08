@@ -66,8 +66,8 @@ const String _typeJson = 'application/json';
 ///
 /// If the server responds to a streaming request with server-sent events,
 /// events reach the caller as they arrive. If a timeout happens after a
-/// response has started, the response stream ends with a [TimeoutException] and
-/// is not retried.
+/// event has been received, the response stream ends with a [TimeoutException]
+/// and is not retried.
 class ServiceClient {
   // As of 2026-10-16 there is no consistent timeout behavior for RPCs across
   // Google Cloud client libraries:
@@ -401,8 +401,8 @@ class ServiceClient {
 ///
 /// Everything that can happen to a call is handled by a method that runs
 /// without waiting for anything, so the state of the call can't change under
-/// it. [_currentAttempt] tells what an abandoned attempt was waiting for that
-/// the attempt is over.
+/// it. [_currentAttempt] is used to determine whether an attempt has been
+/// abandoned.
 final class _Call {
   static final _utf8Json = json.fuse(utf8);
 
