@@ -968,100 +968,151 @@ void main() {
       }
     });
 
-    fakeAsyncTest('JSON list or error body stalling for streamWaitTimeout or '
-        'exceeding timeout is cancelled and retried', (async) {
-      for (final (label, status, headers, reqTimeout, waitTimeout, periodic)
-          in [
-            (
-              'JSON wait stall',
-              200,
-              _jsonHeaders,
-              null,
-              const Duration(milliseconds: 40),
-              false,
-            ),
-            (
-              'JSON total timeout',
-              200,
-              _jsonHeaders,
-              const Duration(milliseconds: 100),
-              const Duration(milliseconds: 40),
-              true,
-            ),
-            (
-              '503 wait stall',
-              503,
-              const <String, String>{},
-              null,
-              const Duration(milliseconds: 40),
-              false,
-            ),
-          ]) {
-        var attempts = 0;
-        var firstCancelled = false;
-        Timer? chunkTimer;
-        final service = ServiceClient(
-          client: MockClient.streaming((_, _) async {
-            if (++attempts == 1) {
-              final body = StreamController<List<int>>(
-                onCancel: () {
-                  firstCancelled = true;
-                  chunkTimer?.cancel();
-                },
-              )..add(utf8.encode('['));
-              if (periodic) {
-                chunkTimer = Timer.periodic(
-                  const Duration(milliseconds: 20),
-                  (_) => body.add(utf8.encode('{"x":1},')),
-                );
-              }
-              return StreamedResponse(body.stream, status, headers: headers);
-            }
-            return StreamedResponse(
-              Stream.value(utf8.encode('[{"ok":true}]')),
-              200,
-              headers: _jsonHeaders,
-            );
-          }),
-        );
+    fakeAsyncTest('JSON list body stalling for streamWaitTimeout is cancelled '
+        'and retried', (async) {
+      var attempts = 0;
+      var firstCancelled = false;
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          if (++attempts == 1) {
+            final body = StreamController<List<int>>(
+              onCancel: () => firstCancelled = true,
+            )..add(utf8.encode('['));
+            return StreamedResponse(body.stream, 200, headers: _jsonHeaders);
+          }
+          return StreamedResponse(
+            Stream.value(utf8.encode('[{"ok":true}]')),
+            200,
+            headers: _jsonHeaders,
+          );
+        }),
+      );
 
-        expect(
-          service
-              .getStreaming(
-                _sampleUrl,
-                enableSse: false,
-                timeout: reqTimeout,
-                streamWaitTimeout: waitTimeout,
-                retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
-              )
-              .toList(),
-          completion([
-            {'ok': true},
-          ]),
-          reason: label,
-        );
+      expect(
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: false,
+              streamWaitTimeout: const Duration(milliseconds: 40),
+              retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
+            )
+            .toList(),
+        completion([
+          {'ok': true},
+        ]),
+      );
 
-        async.elapse(const Duration(milliseconds: 100));
-        expect(attempts, 2, reason: label);
-        expect(firstCancelled, isTrue, reason: label);
-        expect(async.pendingTimersDebugString, isEmpty, reason: label);
-      }
+      async.elapse(const Duration(milliseconds: 40));
+      expect(attempts, 2);
+      expect(firstCancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
     });
 
-    fakeAsyncTest('decode failure in Buffering Body onDone clears timers and '
-        'retries only retryable Exceptions', (async) {
-      // FormatException is an Exception -> retried when retryIf accepts it.
-      var jsonAttempts = 0;
-      final retryService = ServiceClient(
+    fakeAsyncTest('JSON list body exceeding timeout is cancelled and retried', (
+      async,
+    ) {
+      var attempts = 0;
+      var firstCancelled = false;
+      late final Timer chunkTimer;
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          if (++attempts == 1) {
+            final body = StreamController<List<int>>(
+              onCancel: () {
+                firstCancelled = true;
+                chunkTimer.cancel();
+              },
+            )..add(utf8.encode('['));
+            chunkTimer = Timer.periodic(
+              const Duration(milliseconds: 20),
+              (_) => body.add(utf8.encode('{"x":1},')),
+            );
+            return StreamedResponse(body.stream, 200, headers: _jsonHeaders);
+          }
+          return StreamedResponse(
+            Stream.value(utf8.encode('[{"ok":true}]')),
+            200,
+            headers: _jsonHeaders,
+          );
+        }),
+      );
+
+      expect(
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: false,
+              timeout: const Duration(milliseconds: 100),
+              streamWaitTimeout: const Duration(milliseconds: 40),
+              retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
+            )
+            .toList(),
+        completion([
+          {'ok': true},
+        ]),
+      );
+
+      async.elapse(const Duration(milliseconds: 100));
+      expect(attempts, 2);
+      expect(firstCancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('error body stalling for streamWaitTimeout is cancelled and '
+        'retried', (async) {
+      var attempts = 0;
+      var firstCancelled = false;
+      final service = ServiceClient(
+        client: MockClient.streaming((_, _) async {
+          if (++attempts == 1) {
+            final body = StreamController<List<int>>(
+              onCancel: () => firstCancelled = true,
+            )..add(utf8.encode('{"error":'));
+            return StreamedResponse(body.stream, 503);
+          }
+          return StreamedResponse(
+            Stream.value(utf8.encode('[{"ok":true}]')),
+            200,
+            headers: _jsonHeaders,
+          );
+        }),
+      );
+
+      expect(
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: false,
+              streamWaitTimeout: const Duration(milliseconds: 40),
+              retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
+            )
+            .toList(),
+        completion([
+          {'ok': true},
+        ]),
+      );
+
+      async.elapse(const Duration(milliseconds: 40));
+      expect(attempts, 2);
+      expect(firstCancelled, isTrue);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('body decode FormatException is retried when retryable', (
+      async,
+    ) {
+      var attempts = 0;
+      final service = ServiceClient(
         client: MockClient((_) async {
-          if (++jsonAttempts == 1) {
+          if (++attempts == 1) {
             return Response('{not json', 200, headers: _jsonHeaders);
           }
           return Response('[{"ok":true}]', 200, headers: _jsonHeaders);
         }),
       );
+
       expect(
-        retryService
+        service
             .getStreaming(
               _sampleUrl,
               enableSse: false,
@@ -1078,19 +1129,21 @@ void main() {
         ]),
       );
       async.elapse(Duration.zero);
-      expect(jsonAttempts, 2);
+      expect(attempts, 2);
       expect(async.pendingTimersDebugString, isEmpty);
+    });
 
-      // TypeError (JSON object instead of list) is an Error -> never retried.
-      var typeErrorAttempts = 0;
-      final typeErrorService = ServiceClient(
+    fakeAsyncTest('body decode TypeError is not retried', (async) {
+      var attempts = 0;
+      final service = ServiceClient(
         client: MockClient((_) async {
-          ++typeErrorAttempts;
+          ++attempts;
           return Response('{"not":"a list"}', 200, headers: _jsonHeaders);
         }),
       );
+
       expect(
-        typeErrorService.getStreaming(
+        service.getStreaming(
           _sampleUrl,
           enableSse: false,
           timeout: const Duration(milliseconds: 100),
@@ -1100,7 +1153,7 @@ void main() {
         emitsInOrder([emitsError(isA<TypeError>()), emitsDone]),
       );
       async.flushMicrotasks();
-      expect(typeErrorAttempts, 1);
+      expect(attempts, 1);
       expect(async.pendingTimersDebugString, isEmpty);
     });
 
