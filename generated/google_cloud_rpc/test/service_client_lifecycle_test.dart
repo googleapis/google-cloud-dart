@@ -2571,9 +2571,6 @@ void main() {
   });
 
   group('Pause and Resume', () {
-    // The next three tests exercise the three guards inside `_pause`'s
-    // deferred microtask (see `state_machine.svg`):
-    // `subscription != null && !subscription.isPaused && _controller.isPaused`.
     fakeAsyncTest('deferred _pause guard 1: response ending in same turn '
         'cancels deadline timer before pause takes effect', (async) {
       final service = ServiceClient(
