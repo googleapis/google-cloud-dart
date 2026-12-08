@@ -271,12 +271,35 @@ void main() {
   // 2. State × Event transition tests (see STATE_MACHINE.md).
   // ---------------------------------------------------------------------------
   group('Waiting for Listen', () {
-    fakeAsyncTest('stream is cold: elapsing time before listen sends nothing '
-        'and starts no timers', (async) {
+    fakeAsyncTest('elapsing time before listen sends nothing and starts '
+        'no timers', (async) {
+      var sent = 0;
+      ServiceClient(
+        client: MockClient((_) async {
+          ++sent;
+          return Response('data: {"ok":1}\n', 200, headers: _sseHeaders);
+        }),
+      ).getStreaming(
+        _sampleUrl,
+        enableSse: true,
+        timeout: _timeout,
+        streamWaitTimeout: _waitTimeout,
+      );
+
+      async.elapse(_timeout * 10);
+      expect(sent, 0);
+      expect(async.pendingTimersDebugString, isEmpty);
+    });
+
+    fakeAsyncTest('listening after waiting longer than timeout starts a fresh '
+        'attempt', (async) {
       var sent = 0;
       final service = ServiceClient(
         client: MockClient((_) async {
           ++sent;
+          await Future<void>.delayed(
+            _waitTimeout - const Duration(milliseconds: 1),
+          );
           return Response('data: {"ok":1}\n', 200, headers: _sseHeaders);
         }),
       );
@@ -289,8 +312,6 @@ void main() {
       );
 
       async.elapse(_timeout * 10);
-      expect(sent, 0);
-      expect(async.pendingTimersDebugString, isEmpty);
 
       expect(
         stream.toList(),
@@ -298,14 +319,14 @@ void main() {
           {'ok': 1},
         ]),
       );
-      async.flushMicrotasks();
+      async.elapse(_waitTimeout - const Duration(milliseconds: 1));
       expect(sent, 1);
       expect(async.pendingTimersDebugString, isEmpty);
     });
   });
 
   group('Awaiting Headers', () {
-    fakeAsyncTest('unary succeeds before timeout and leaves no timers', (
+    fakeAsyncTest('unary succeeds before timeout', (
       async,
     ) {
       final service = ServiceClient(
