@@ -70,9 +70,6 @@ const _jsonHeaders = {'content-type': 'application/json'};
 final _sampleUrl = Uri.https('example.org', '/v1/items', {'filter': 'active'});
 final _samplePayload = _TestPayload({'hello': 'world'});
 
-const _timeout = Duration(milliseconds: 100);
-const _waitTimeout = Duration(milliseconds: 40);
-
 void main() {
   group('Parameter Validation and Method Wiring', () {
     for (final method in ['DELETE', 'GET', 'PATCH', 'POST', 'PUT']) {
@@ -111,10 +108,10 @@ void main() {
         expect(requests, 0);
 
         expect(
-          callUnary(service, timeout: _timeout),
-          throwsA(_isTimeout(_timeout)),
+          callUnary(service, timeout: const Duration(milliseconds: 100)),
+          throwsA(_isTimeout(const Duration(milliseconds: 100))),
         );
-        async.elapse(_timeout);
+        async.elapse(const Duration(milliseconds: 100));
         expect(requests, 1);
         expect(async.pendingTimersDebugString, isEmpty);
       });
@@ -196,14 +193,28 @@ void main() {
         // Test both directions so swapping `timeout` and `streamWaitTimeout`
         // in a wrapper would fail.
         expect(
-          callStreaming(service, timeout: _waitTimeout, wait: _timeout),
-          emitsInOrder([emitsError(_isTimeout(_waitTimeout)), emitsDone]),
+          callStreaming(
+            service,
+            timeout: const Duration(milliseconds: 40),
+            wait: const Duration(milliseconds: 100),
+          ),
+          emitsInOrder([
+            emitsError(_isTimeout(const Duration(milliseconds: 40))),
+            emitsDone,
+          ]),
         );
         expect(
-          callStreaming(service, timeout: _timeout, wait: _waitTimeout),
-          emitsInOrder([emitsError(_isTimeout(_waitTimeout)), emitsDone]),
+          callStreaming(
+            service,
+            timeout: const Duration(milliseconds: 100),
+            wait: const Duration(milliseconds: 40),
+          ),
+          emitsInOrder([
+            emitsError(_isTimeout(const Duration(milliseconds: 40))),
+            emitsDone,
+          ]),
         );
-        async.elapse(_waitTimeout);
+        async.elapse(const Duration(milliseconds: 40));
         expect(requests, 2);
         expect(async.pendingTimersDebugString, isEmpty);
       });
@@ -282,11 +293,11 @@ void main() {
       ).getStreaming(
         _sampleUrl,
         enableSse: true,
-        timeout: _timeout,
-        streamWaitTimeout: _waitTimeout,
+        timeout: const Duration(milliseconds: 100),
+        streamWaitTimeout: const Duration(milliseconds: 40),
       );
 
-      async.elapse(_timeout * 10);
+      async.elapse(const Duration(seconds: 1));
       expect(sent, 0);
       expect(async.pendingTimersDebugString, isEmpty);
     });
@@ -297,9 +308,7 @@ void main() {
       final service = ServiceClient(
         client: MockClient((_) async {
           ++sent;
-          await Future<void>.delayed(
-            _waitTimeout - const Duration(milliseconds: 1),
-          );
+          await Future<void>.delayed(const Duration(milliseconds: 39));
           return Response('data: {"ok":1}\n', 200, headers: _sseHeaders);
         }),
       );
@@ -307,11 +316,11 @@ void main() {
       final stream = service.getStreaming(
         _sampleUrl,
         enableSse: true,
-        timeout: _timeout,
-        streamWaitTimeout: _waitTimeout,
+        timeout: const Duration(milliseconds: 100),
+        streamWaitTimeout: const Duration(milliseconds: 40),
       );
 
-      async.elapse(_timeout * 10);
+      async.elapse(const Duration(seconds: 1));
 
       expect(
         stream.toList(),
@@ -319,16 +328,14 @@ void main() {
           {'ok': 1},
         ]),
       );
-      async.elapse(_waitTimeout - const Duration(milliseconds: 1));
+      async.elapse(const Duration(milliseconds: 39));
       expect(sent, 1);
       expect(async.pendingTimersDebugString, isEmpty);
     });
   });
 
   group('Awaiting Headers', () {
-    fakeAsyncTest('unary succeeds before timeout', (
-      async,
-    ) {
+    fakeAsyncTest('unary succeeds before timeout', (async) {
       final service = ServiceClient(
         client: MockClient((_) async {
           await Future<void>.delayed(const Duration(milliseconds: 99));
@@ -337,7 +344,7 @@ void main() {
       );
 
       expect(
-        service.get(_sampleUrl, timeout: _timeout),
+        service.get(_sampleUrl, timeout: const Duration(milliseconds: 100)),
         completion({'ok': true}),
       );
       async.elapse(const Duration(milliseconds: 99));
@@ -354,28 +361,30 @@ void main() {
         Object? error;
         Duration? errorAt;
         unawaited(
-          service.get(_sampleUrl, timeout: _timeout).catchError((Object e) {
-            error = e;
-            errorAt = async.elapsed;
-            return <String, dynamic>{};
-          }),
+          service
+              .get(_sampleUrl, timeout: const Duration(milliseconds: 100))
+              .catchError((Object e) {
+                error = e;
+                errorAt = async.elapsed;
+                return <String, dynamic>{};
+              }),
         );
 
-        async.elapse(_timeout - const Duration(milliseconds: 1));
+        async.elapse(const Duration(milliseconds: 99));
         expect(error, isNull);
 
         async.elapse(const Duration(milliseconds: 1));
         expect(
           error,
           _isTimeout(
-            _timeout,
+            const Duration(milliseconds: 100),
             message: allOf(
               contains('$_sampleUrl'),
               contains('did not return any data'),
             ),
           ),
         );
-        expect(errorAt, _timeout);
+        expect(errorAt, const Duration(milliseconds: 100));
         expect(async.pendingTimersDebugString, isEmpty);
       },
     );
@@ -386,12 +395,14 @@ void main() {
         client: MockClient((_) => Completer<Response>().future),
       );
 
+      const long = Duration(milliseconds: 100);
+      const short = Duration(milliseconds: 40);
       for (final (reqTimeout, waitTimeout, expected) in [
-        (_timeout, null, _timeout),
-        (null, _waitTimeout, _waitTimeout),
-        (_timeout, _waitTimeout, _waitTimeout),
-        (_waitTimeout, _timeout, _waitTimeout),
-        (_waitTimeout, _waitTimeout, _waitTimeout),
+        (long, null, long),
+        (null, short, short),
+        (long, short, short),
+        (short, long, short),
+        (short, short, short),
       ]) {
         final received = <Object>[];
         var done = false;
@@ -447,7 +458,7 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: true,
-              streamWaitTimeout: _waitTimeout, // 40ms
+              streamWaitTimeout: const Duration(milliseconds: 40),
             )
             .toList(),
         completion([
@@ -480,7 +491,7 @@ void main() {
       expect(
         retryService.get(
           _sampleUrl,
-          timeout: _timeout,
+          timeout: const Duration(milliseconds: 100),
           retry: const NoDelayRetry.onCodes([Code.unavailable]),
         ),
         completion({'ok': true}),
@@ -501,7 +512,7 @@ void main() {
         expect(
           errorService.get(
             _sampleUrl,
-            timeout: _timeout,
+            timeout: const Duration(milliseconds: 100),
             retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
           ),
           throwsStateError,
@@ -539,8 +550,8 @@ void main() {
         service.getStreaming(
           _sampleUrl,
           enableSse: true,
-          timeout: _timeout,
-          streamWaitTimeout: _waitTimeout,
+          timeout: const Duration(milliseconds: 100),
+          streamWaitTimeout: const Duration(milliseconds: 40),
         ),
         emitsInOrder([emitsError(isA<ServiceException>()), emitsDone]),
       );
@@ -556,8 +567,8 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: true,
-              timeout: _timeout,
-              streamWaitTimeout: _waitTimeout,
+              timeout: const Duration(milliseconds: 100),
+              streamWaitTimeout: const Duration(milliseconds: 40),
               retry: NoDelayRetry(
                 retryIf: (e) => e is ServiceException,
                 maxRetries: 1,
@@ -593,7 +604,7 @@ void main() {
               .getStreaming(
                 _sampleUrl,
                 enableSse: true,
-                streamWaitTimeout: _waitTimeout,
+                streamWaitTimeout: const Duration(milliseconds: 40),
               )
               .listen(
                 received.add,
@@ -603,7 +614,7 @@ void main() {
             ..pause();
 
       // Elapse well past streamWaitTimeout while still waiting for headers.
-      async.elapse(_waitTimeout * 4);
+      async.elapse(const Duration(milliseconds: 160));
       expect(received, isEmpty);
 
       // Headers arrive while STILL paused -> `_listen` pauses upstream
@@ -611,7 +622,7 @@ void main() {
       responseCompleter.complete(
         StreamedResponse(body.stream, 200, headers: _sseHeaders),
       );
-      async.elapse(_waitTimeout * 4);
+      async.elapse(const Duration(milliseconds: 160));
       expect(upstreamPaused, isTrue);
       expect(received, isEmpty);
 
@@ -643,7 +654,11 @@ void main() {
       var done = false;
       final sub =
           service
-              .getStreaming(_sampleUrl, enableSse: true, timeout: _timeout)
+              .getStreaming(
+                _sampleUrl,
+                enableSse: true,
+                timeout: const Duration(milliseconds: 100),
+              )
               .listen(
                 received.add,
                 onError: received.add,
@@ -651,7 +666,7 @@ void main() {
               )
             ..pause();
 
-      async.elapse(_timeout);
+      async.elapse(const Duration(milliseconds: 100));
       responseCompleter.complete(
         StreamedResponse(
           StreamController<List<int>>(onCancel: () => lateCancelled = true)
@@ -665,7 +680,7 @@ void main() {
 
       sub.resume();
       async.flushMicrotasks();
-      expect(received, [_isTimeout(_timeout)]);
+      expect(received, [_isTimeout(const Duration(milliseconds: 100))]);
       expect(done, isTrue);
       expect(async.pendingTimersDebugString, isEmpty);
     });
@@ -685,7 +700,7 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: true,
-            timeout: _timeout,
+            timeout: const Duration(milliseconds: 100),
             retry: const ExponentialRetry.onCodes([Code.deadlineExceeded]),
           )
           .listen(neverCalled);
@@ -695,7 +710,7 @@ void main() {
       // The waiting attempt would time out and be retried, but nobody is
       // listening, so `cancel` doesn't report its failure.
       unawaited(subscription.cancel());
-      async.elapse(_timeout);
+      async.elapse(const Duration(milliseconds: 100));
       expect(requests, 1, reason: 'there should be no more attempts');
       expect(
         async.pendingTimersDebugString,
@@ -731,23 +746,28 @@ void main() {
       Object? error;
       Duration? errorAt;
       unawaited(
-        service.get(_sampleUrl, timeout: _timeout).catchError((Object e) {
-          error = e;
-          errorAt = async.elapsed;
-          return <String, dynamic>{};
-        }),
+        service
+            .get(_sampleUrl, timeout: const Duration(milliseconds: 100))
+            .catchError((Object e) {
+              error = e;
+              errorAt = async.elapsed;
+              return <String, dynamic>{};
+            }),
       );
 
-      async.elapse(_timeout - const Duration(milliseconds: 1));
+      async.elapse(const Duration(milliseconds: 99));
       expect(error, isNull);
       expect(cancelled, isFalse);
 
       async.elapse(const Duration(milliseconds: 1));
       expect(
         error,
-        _isTimeout(_timeout, message: contains('did not complete')),
+        _isTimeout(
+          const Duration(milliseconds: 100),
+          message: contains('did not complete'),
+        ),
       );
-      expect(errorAt, _timeout);
+      expect(errorAt, const Duration(milliseconds: 100));
       expect(cancelled, isTrue);
       expect(async.pendingTimersDebugString, isEmpty);
     });
@@ -765,13 +785,16 @@ void main() {
       );
 
       expect(
-        service.get(_sampleUrl, timeout: _timeout),
+        service.get(_sampleUrl, timeout: const Duration(milliseconds: 100)),
         throwsA(
-          _isTimeout(_timeout)
-              .having((_) => async.elapsed, 'elapsed', _timeout),
+          _isTimeout(const Duration(milliseconds: 100)).having(
+            (_) => async.elapsed,
+            'elapsed',
+            const Duration(milliseconds: 100),
+          ),
         ),
       );
-      async.elapse(_timeout);
+      async.elapse(const Duration(milliseconds: 100));
       expect(cancelled, isTrue);
       expect(async.pendingTimersDebugString, isEmpty);
     });
@@ -791,7 +814,7 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: false,
-              streamWaitTimeout: _waitTimeout,
+              streamWaitTimeout: const Duration(milliseconds: 40),
             )
             .toList(),
         completion([
@@ -817,7 +840,7 @@ void main() {
         errService.getStreaming(
           _sampleUrl,
           enableSse: true,
-          streamWaitTimeout: _waitTimeout,
+          streamWaitTimeout: const Duration(milliseconds: 40),
         ),
         emitsInOrder([
           emitsError(
@@ -870,13 +893,16 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: false,
-              streamWaitTimeout: _waitTimeout,
+              streamWaitTimeout: const Duration(milliseconds: 40),
             )
             .listen(received.add, onError: received.add);
 
-        async.elapse(_waitTimeout);
+        async.elapse(const Duration(milliseconds: 40));
         expect(received, [
-          _isTimeout(_waitTimeout, message: contains('No data received')),
+          _isTimeout(
+            const Duration(milliseconds: 40),
+            message: contains('No data received'),
+          ),
         ]);
         expect(cancelled, isTrue);
         expect(async.pendingTimersDebugString, isEmpty);
@@ -887,13 +913,20 @@ void main() {
         'exceeding timeout is cancelled and retried', (async) {
       for (final (label, status, headers, reqTimeout, waitTimeout, periodic)
           in [
-            ('JSON wait stall', 200, _jsonHeaders, null, _waitTimeout, false),
+            (
+              'JSON wait stall',
+              200,
+              _jsonHeaders,
+              null,
+              const Duration(milliseconds: 40),
+              false,
+            ),
             (
               'JSON total timeout',
               200,
               _jsonHeaders,
-              _timeout,
-              _waitTimeout,
+              const Duration(milliseconds: 100),
+              const Duration(milliseconds: 40),
               true,
             ),
             (
@@ -901,7 +934,7 @@ void main() {
               503,
               const <String, String>{},
               null,
-              _waitTimeout,
+              const Duration(milliseconds: 40),
               false,
             ),
           ]) {
@@ -949,7 +982,7 @@ void main() {
           reason: label,
         );
 
-        async.elapse(_timeout);
+        async.elapse(const Duration(milliseconds: 100));
         expect(attempts, 2, reason: label);
         expect(firstCancelled, isTrue, reason: label);
         expect(async.pendingTimersDebugString, isEmpty, reason: label);
@@ -973,8 +1006,8 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: false,
-              timeout: _timeout,
-              streamWaitTimeout: _waitTimeout,
+              timeout: const Duration(milliseconds: 100),
+              streamWaitTimeout: const Duration(milliseconds: 40),
               retry: NoDelayRetry(
                 retryIf: (e) => e is FormatException,
                 maxRetries: 1,
@@ -1001,8 +1034,8 @@ void main() {
         typeErrorService.getStreaming(
           _sampleUrl,
           enableSse: false,
-          timeout: _timeout,
-          streamWaitTimeout: _waitTimeout,
+          timeout: const Duration(milliseconds: 100),
+          streamWaitTimeout: const Duration(milliseconds: 40),
           retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
         ),
         emitsInOrder([emitsError(isA<TypeError>()), emitsDone]),
@@ -1028,7 +1061,7 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: false,
-            streamWaitTimeout: _waitTimeout,
+            streamWaitTimeout: const Duration(milliseconds: 40),
           )
           .listen(
             received.add,
@@ -1042,7 +1075,7 @@ void main() {
 
       // Pause for 5x streamWaitTimeout: must not time out.
       sub.pause();
-      async.elapse(_waitTimeout * 5);
+      async.elapse(const Duration(milliseconds: 200));
       expect(received, isEmpty);
 
       // Resume: finish within streamWaitTimeout succeeds.
@@ -1080,8 +1113,8 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: false,
-              timeout: _timeout,
-              streamWaitTimeout: _waitTimeout,
+              timeout: const Duration(milliseconds: 100),
+              streamWaitTimeout: const Duration(milliseconds: 40),
             )
             .listen((_) {});
 
@@ -1189,8 +1222,8 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: true,
-              timeout: _timeout,
-              streamWaitTimeout: _waitTimeout,
+              timeout: const Duration(milliseconds: 100),
+              streamWaitTimeout: const Duration(milliseconds: 40),
             )
             .toList(),
         completion(isEmpty),
@@ -1215,7 +1248,7 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: true,
-            streamWaitTimeout: _waitTimeout, // 40ms
+            streamWaitTimeout: const Duration(milliseconds: 40),
           )
           .listen((event) {
             arrivals.add((event['i'] as int, async.elapsed.inMilliseconds));
@@ -1254,7 +1287,7 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: true,
-            streamWaitTimeout: _waitTimeout,
+            streamWaitTimeout: const Duration(milliseconds: 40),
             retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
           )
           .listen(
@@ -1271,7 +1304,10 @@ void main() {
 
       async.elapse(const Duration(milliseconds: 1));
       expect(received, [
-        _isTimeout(_waitTimeout, message: contains('No data received')),
+        _isTimeout(
+          const Duration(milliseconds: 40),
+          message: contains('No data received'),
+        ),
       ]);
       expect(errorAt, const Duration(milliseconds: 55));
       expect(attempts, 1, reason: 'must not retry after SSE response starts');
@@ -1297,16 +1333,16 @@ void main() {
         service.getStreaming(
           _sampleUrl,
           enableSse: true,
-          streamWaitTimeout: _waitTimeout,
+          streamWaitTimeout: const Duration(milliseconds: 40),
           retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
         ),
         emitsInOrder([
           {'n': 1},
-          emitsError(_isTimeout(_waitTimeout)),
+          emitsError(_isTimeout(const Duration(milliseconds: 40))),
           emitsDone,
         ]),
       );
-      async.elapse(_waitTimeout);
+      async.elapse(const Duration(milliseconds: 40));
       expect(attempts, 1);
       expect(cancelled, isTrue);
       expect(async.pendingTimersDebugString, isEmpty);
@@ -1344,12 +1380,14 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: true,
-              streamWaitTimeout: _waitTimeout,
+              streamWaitTimeout: const Duration(milliseconds: 40),
             )
             .listen(received.add, onError: received.add);
 
-        async.elapse(_waitTimeout);
-        expect(received, [_isTimeout(_waitTimeout)], reason: label);
+        async.elapse(const Duration(milliseconds: 40));
+        expect(received, [
+          _isTimeout(const Duration(milliseconds: 40)),
+        ], reason: label);
         expect(cancelled, isTrue, reason: label);
         expect(async.pendingTimersDebugString, isEmpty, reason: label);
       }
@@ -1371,7 +1409,7 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: true,
-              streamWaitTimeout: _waitTimeout,
+              streamWaitTimeout: const Duration(milliseconds: 40),
             )
             .toList(),
         completion([
@@ -1425,8 +1463,8 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: true,
-            timeout: _timeout, // 100ms
-            streamWaitTimeout: _waitTimeout, // 40ms
+            timeout: const Duration(milliseconds: 100),
+            streamWaitTimeout: const Duration(milliseconds: 40),
           )
           .listen(
             received.add,
@@ -1437,12 +1475,15 @@ void main() {
             onDone: () => done = true,
           );
 
-      async.elapse(_timeout);
+      async.elapse(const Duration(milliseconds: 100));
       expect(received, [
         for (var i = 0; i < 4; ++i) {'ok': 1},
-        _isTimeout(_timeout, message: contains('did not complete')),
+        _isTimeout(
+          const Duration(milliseconds: 100),
+          message: contains('did not complete'),
+        ),
       ]);
-      expect(errorAt, _timeout);
+      expect(errorAt, const Duration(milliseconds: 100));
       expect(done, isTrue);
       expect(cancelled, isTrue);
       expect(async.pendingTimersDebugString, isEmpty);
@@ -1466,14 +1507,14 @@ void main() {
             _sampleUrl,
             enableSse: true,
             timeout: const Duration(milliseconds: 500),
-            streamWaitTimeout: _waitTimeout,
+            streamWaitTimeout: const Duration(milliseconds: 40),
           )
           .listen(received.add, onError: received.add);
 
-      async.elapse(_waitTimeout);
+      async.elapse(const Duration(milliseconds: 40));
       expect(received, [
         {'n': 1},
-        _isTimeout(_waitTimeout),
+        _isTimeout(const Duration(milliseconds: 40)),
       ]);
       expect(cancelled, isTrue);
       expect(
@@ -1500,8 +1541,10 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: true,
-            timeout: _timeout, // Fires at 100ms
-            streamWaitTimeout: _waitTimeout, // 60ms + 40ms = 100ms
+            timeout: const Duration(milliseconds: 100), // Fires at 100ms
+            streamWaitTimeout: const Duration(
+              milliseconds: 40,
+            ), // 60ms + 40ms = 100ms
           )
           .listen(
             received.add,
@@ -1513,7 +1556,7 @@ void main() {
       body.add(utf8.encode('data: {"n":1}\n'));
       async.elapse(const Duration(milliseconds: 30));
       body.add(utf8.encode('data: {"n":2}\n'));
-      async.elapse(_timeout);
+      async.elapse(const Duration(milliseconds: 100));
 
       expect(received, [
         {'n': 1},
@@ -1545,8 +1588,8 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: true,
-              timeout: _timeout,
-              streamWaitTimeout: _waitTimeout,
+              timeout: const Duration(milliseconds: 100),
+              streamWaitTimeout: const Duration(milliseconds: 40),
               retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
             )
             .listen(received.add, onError: received.add);
@@ -1587,30 +1630,30 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: true,
-            streamWaitTimeout: _waitTimeout,
+            streamWaitTimeout: const Duration(milliseconds: 40),
           )
           .listen(received.add, onError: received.add);
 
       // Event 1 delivered, then wait half of streamWaitTimeout before pausing.
-      async.elapse(_waitTimeout ~/ 2);
+      async.elapse(const Duration(milliseconds: 20));
       expect(received, [
         {'i': 1},
       ]);
 
       // Pause for 5x streamWaitTimeout: must not time out.
       sub.pause();
-      async.elapse(_waitTimeout * 5);
+      async.elapse(const Duration(milliseconds: 200));
       expect(received, hasLength(1));
       expect(cancelled, isFalse);
 
       // Resume: server stays silent -> must time out after streamWaitTimeout.
       sub.resume();
-      async.elapse(_waitTimeout - const Duration(milliseconds: 1));
+      async.elapse(const Duration(milliseconds: 39));
       expect(received, hasLength(1));
       async.elapse(const Duration(milliseconds: 1));
       expect(received, [
         {'i': 1},
-        _isTimeout(_waitTimeout),
+        _isTimeout(const Duration(milliseconds: 40)),
       ]);
       expect(cancelled, isTrue);
       expect(async.pendingTimersDebugString, isEmpty);
@@ -1631,23 +1674,29 @@ void main() {
       var done = false;
       late final StreamSubscription<Map<String, dynamic>> sub;
       sub = service
-          .getStreaming(_sampleUrl, enableSse: true, timeout: _timeout)
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            timeout: const Duration(milliseconds: 100),
+          )
           .listen(
             (event) {
               received.add(event);
-              sub.pause(Future<void>.delayed(_timeout * 3));
+              sub.pause(
+                Future<void>.delayed(const Duration(milliseconds: 300)),
+              );
             },
             onError: received.add,
             onDone: () => done = true,
           );
 
-      async.elapse(_timeout);
+      async.elapse(const Duration(milliseconds: 100));
       expect(cancelled, isTrue);
 
-      async.elapse(_timeout * 2);
+      async.elapse(const Duration(milliseconds: 200));
       expect(received, [
         {'i': 1},
-        _isTimeout(_timeout),
+        _isTimeout(const Duration(milliseconds: 100)),
       ]);
       expect(done, isTrue);
       expect(async.pendingTimersDebugString, isEmpty);
@@ -1678,8 +1727,8 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: true,
-            timeout: _timeout,
-            streamWaitTimeout: _waitTimeout,
+            timeout: const Duration(milliseconds: 100),
+            streamWaitTimeout: const Duration(milliseconds: 40),
           )
           .listen((event) {
             received.add(event);
@@ -1793,7 +1842,11 @@ void main() {
       );
 
       expect(
-        service.get(_sampleUrl, timeout: _timeout, retry: retry),
+        service.get(
+          _sampleUrl,
+          timeout: const Duration(milliseconds: 100),
+          retry: retry,
+        ),
         completion({'u': 2}),
       );
       expect(
@@ -1801,7 +1854,7 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: true,
-              timeout: _timeout,
+              timeout: const Duration(milliseconds: 100),
               retry: retry,
             )
             .toList(),
@@ -1830,12 +1883,12 @@ void main() {
       expect(
         service.get(
           _sampleUrl,
-          timeout: _timeout,
+          timeout: const Duration(milliseconds: 100),
           retry: const ExponentialRetry.onCodes([
             Code.deadlineExceeded,
           ], maxRetryInterval: Duration(seconds: 10)),
         ),
-        throwsA(_isTimeout(_timeout)),
+        throwsA(_isTimeout(const Duration(milliseconds: 100))),
       );
       async.elapse(const Duration(minutes: 2));
       expect(attempts, greaterThan(1));
@@ -1869,7 +1922,7 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: true,
-            streamWaitTimeout: _waitTimeout,
+            streamWaitTimeout: const Duration(milliseconds: 40),
             retry: const ExponentialRetry.onCodes(
               [Code.unavailable],
               initialDelay: Duration(milliseconds: 50),
@@ -1925,7 +1978,7 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: true,
-            streamWaitTimeout: _waitTimeout, // 40ms
+            streamWaitTimeout: const Duration(milliseconds: 40),
             // Deterministic backoff much longer than streamWaitTimeout via a
             // custom RetryRunner? ExponentialRetry uses full jitter, so use a
             // large initialDelay and elapse enough to finish after resuming.
@@ -1995,7 +2048,11 @@ void main() {
           );
 
           expect(
-            service.get(_sampleUrl, timeout: _timeout, retry: retry),
+            service.get(
+              _sampleUrl,
+              timeout: const Duration(milliseconds: 100),
+              retry: retry,
+            ),
             throwsA(isA<TypeError>()),
             reason: 'unary $label',
           );
@@ -2003,15 +2060,15 @@ void main() {
             service.getStreaming(
               _sampleUrl,
               enableSse: true,
-              timeout: _timeout,
-              streamWaitTimeout: _waitTimeout,
+              timeout: const Duration(milliseconds: 100),
+              streamWaitTimeout: const Duration(milliseconds: 40),
               retry: retry,
             ),
             emitsInOrder([emitsError(isA<TypeError>()), emitsDone]),
             reason: 'streaming $label',
           );
 
-          async.elapse(_timeout);
+          async.elapse(const Duration(milliseconds: 100));
         }, (e, _) => uncaught.add(e));
 
         expect(attempts, 2, reason: label);
@@ -2080,7 +2137,7 @@ void main() {
             .getStreaming(
               _sampleUrl,
               enableSse: true,
-              streamWaitTimeout: _waitTimeout,
+              streamWaitTimeout: const Duration(milliseconds: 40),
             )
             .listen(
               received.add,
@@ -2089,10 +2146,10 @@ void main() {
               cancelOnError: cancelOnError,
             );
 
-        async.elapse(_waitTimeout);
+        async.elapse(const Duration(milliseconds: 40));
         expect(received, [
           {'i': 1},
-          _isTimeout(_waitTimeout),
+          _isTimeout(const Duration(milliseconds: 40)),
         ]);
         expect(doneCount, cancelOnError ? 0 : 1);
         expect(cancelCount, 1);
@@ -2127,7 +2184,7 @@ void main() {
       expect(
         service.get(
           _sampleUrl,
-          timeout: _timeout,
+          timeout: const Duration(milliseconds: 100),
           retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
         ),
         completion({'fresh': true}),
@@ -2135,7 +2192,7 @@ void main() {
 
       // Attempt 1 times out at 100ms; Attempt 2 starts and is still in
       // Awaiting Headers.
-      async.elapse(_timeout + const Duration(milliseconds: 10));
+      async.elapse(const Duration(milliseconds: 110));
       expect(attempts, 2);
 
       // Attempt 1 resolves late while Attempt 2 is active.
@@ -2173,13 +2230,13 @@ void main() {
           expect(
             service.get(
               _sampleUrl,
-              timeout: _timeout,
+              timeout: const Duration(milliseconds: 100),
               retry: const NoDelayRetry.onCodes([Code.deadlineExceeded]),
             ),
             completion({'fresh': true}),
           );
 
-          async.elapse(_timeout + const Duration(milliseconds: 10));
+          async.elapse(const Duration(milliseconds: 110));
           expect(attempts, 2);
           attempt1Completer.completeError(lateError);
           async.elapse(const Duration(milliseconds: 50));
@@ -2365,11 +2422,11 @@ void main() {
           );
 
           expect(
-            service.get(_sampleUrl, timeout: _timeout),
-            throwsA(_isTimeout(_timeout)),
+            service.get(_sampleUrl, timeout: const Duration(milliseconds: 100)),
+            throwsA(_isTimeout(const Duration(milliseconds: 100))),
           );
           async
-            ..elapse(_timeout)
+            ..elapse(const Duration(milliseconds: 100))
             ..flushMicrotasks();
         }, (e, _) => uncaught.add(e));
 
@@ -2402,18 +2459,24 @@ void main() {
       var done = false;
       late final StreamSubscription<Map<String, dynamic>> sub;
       sub = service
-          .getStreaming(_sampleUrl, enableSse: true, timeout: _timeout)
+          .getStreaming(
+            _sampleUrl,
+            enableSse: true,
+            timeout: const Duration(milliseconds: 100),
+          )
           .listen(
             (event) {
               received.add(event);
               // Pause longer than timeout on the final event.
-              sub.pause(Future<void>.delayed(_timeout * 2));
+              sub.pause(
+                Future<void>.delayed(const Duration(milliseconds: 200)),
+              );
             },
             onError: received.add,
             onDone: () => done = true,
           );
 
-      async.elapse(_timeout * 2);
+      async.elapse(const Duration(milliseconds: 200));
       expect(received, [
         {'fruit': 'apple'},
       ]);
@@ -2445,7 +2508,7 @@ void main() {
               .getStreaming(
                 _sampleUrl,
                 enableSse: true,
-                streamWaitTimeout: _waitTimeout,
+                streamWaitTimeout: const Duration(milliseconds: 40),
               )
               .listen(
                 received.add,
@@ -2485,7 +2548,7 @@ void main() {
           .getStreaming(
             _sampleUrl,
             enableSse: true,
-            streamWaitTimeout: _waitTimeout,
+            streamWaitTimeout: const Duration(milliseconds: 40),
           )
           .listen(
             received.add,
