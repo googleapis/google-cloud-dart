@@ -74,7 +74,7 @@ const _timeout = Duration(milliseconds: 100);
 const _waitTimeout = Duration(milliseconds: 40);
 
 void main() {
-  group('parameter validation and method wiring', () {
+  group('Parameter Validation and Method Wiring', () {
     for (final method in ['DELETE', 'GET', 'PATCH', 'POST', 'PUT']) {
       Future<Map<String, dynamic>> callUnary(
         ServiceClient s, {
@@ -270,7 +270,7 @@ void main() {
   // ---------------------------------------------------------------------------
   // 2. State × Event transition tests (see STATE_MACHINE.md).
   // ---------------------------------------------------------------------------
-  group('WaitingForListen', () {
+  group('Waiting for Listen', () {
     fakeAsyncTest('stream is cold: elapsing time before listen sends nothing '
         'and starts no timers', (async) {
       var sent = 0;
@@ -304,7 +304,7 @@ void main() {
     });
   });
 
-  group('Sending', () {
+  group('Awaiting Headers', () {
     fakeAsyncTest('unary succeeds before timeout and leaves no timers', (
       async,
     ) {
@@ -553,8 +553,8 @@ void main() {
       expect(async.pendingTimersDebugString, isEmpty);
     });
 
-    fakeAsyncTest('pausing in Sending stops streamWaitTimeout and pauses the '
-        'body if headers arrive before resume', (async) {
+    fakeAsyncTest('pausing in Awaiting Headers stops streamWaitTimeout and '
+        'pauses the body if headers arrive before resume', (async) {
       final responseCompleter = Completer<StreamedResponse>();
       var upstreamPaused = false;
       final body = StreamController<List<int>>(
@@ -609,7 +609,9 @@ void main() {
       expect(async.pendingTimersDebugString, isEmpty);
     });
 
-    fakeAsyncTest('timeout DOES count time spent paused in Sending', (async) {
+    fakeAsyncTest('timeout DOES count time spent paused in Awaiting Headers', (
+      async,
+    ) {
       var lateCancelled = false;
       final responseCompleter = Completer<StreamedResponse>();
       final service = ServiceClient(
@@ -682,7 +684,7 @@ void main() {
     });
   });
 
-  group('ReadingBody', () {
+  group('Buffering Body', () {
     fakeAsyncTest('unary timeout includes header wait and fires even while '
         'body bytes keep arriving', (async) {
       var cancelled = false;
@@ -933,7 +935,7 @@ void main() {
       }
     });
 
-    fakeAsyncTest('decode failure in ReadingBody onDone clears timers and '
+    fakeAsyncTest('decode failure in Buffering Body onDone clears timers and '
         'retries only retryable Exceptions', (async) {
       // FormatException is an Exception -> retried when retryIf accepts it.
       var jsonAttempts = 0;
@@ -1149,7 +1151,7 @@ void main() {
     });
   });
 
-  group('StreamingSse', () {
+  group('Streaming SSE', () {
     fakeAsyncTest('allows an empty SSE response and cleans up timers', (async) {
       final service = ServiceClient(
         client: MockClient.streaming(
@@ -1734,7 +1736,7 @@ void main() {
     });
   });
 
-  group('Backoff and retries', () {
+  group('Retry Backoff', () {
     fakeAsyncTest('retries timed-out unary and streaming attempts with fresh '
         'per-attempt timeout budget even when backoff exceeds timeout', (
       async,
@@ -1859,12 +1861,13 @@ void main() {
             onDone: () => done = true,
           );
 
-      // Attempt 1 fails with 503 -> enters Backoff. Pause while in Backoff.
+      // Attempt 1 fails with 503 -> enters Retry Backoff. Pause while in
+      // Retry Backoff.
       async.flushMicrotasks();
       expect(attempts, 1);
       sub.pause();
 
-      // Backoff expires, Attempt 2 starts and returns headers while still
+      // Retry Backoff expires, Attempt 2 starts and returns headers while still
       // paused. Elapse well past streamWaitTimeout: must not time out.
       async.elapse(const Duration(milliseconds: 300));
       expect(attempts, 2);
@@ -1917,12 +1920,14 @@ void main() {
             onDone: () => done = true,
           );
 
-      // Attempt 1 fails with 503 -> Backoff has only 1 timer (_retryTimer).
+      // Attempt 1 fails with 503 -> Retry Backoff has only 1 timer
+      // (_retryTimer).
       async.flushMicrotasks();
       expect(attempts, 1);
       expect(async.pendingTimers, hasLength(1));
 
-      // Pause and resume while still in Backoff: must NOT arm _stallTimer.
+      // Pause and resume while still in Retry Backoff: must NOT arm
+      // _stallTimer.
       sub
         ..pause()
         ..resume();
@@ -1930,7 +1935,7 @@ void main() {
       expect(
         async.pendingTimers,
         hasLength(1),
-        reason: 'only _retryTimer should be active in Backoff',
+        reason: 'only _retryTimer should be active in Retry Backoff',
       );
 
       async.elapse(const Duration(seconds: 11));
@@ -2034,7 +2039,48 @@ void main() {
     });
   });
 
-  group('Done, abandoned attempts, and subtle races', () {
+  group('Done', () {
+    fakeAsyncTest('cancelOnError true and false both cancel response exactly '
+        'once on timeout', (async) {
+      for (final cancelOnError in [false, true]) {
+        var cancelCount = 0;
+        final body = StreamController<List<int>>(onCancel: () => ++cancelCount)
+          ..add(utf8.encode('data: {"i":1}\n'));
+        final service = ServiceClient(
+          client: MockClient.streaming(
+            (_, _) async =>
+                StreamedResponse(body.stream, 200, headers: _sseHeaders),
+          ),
+        );
+
+        final received = <Object>[];
+        var doneCount = 0;
+        service
+            .getStreaming(
+              _sampleUrl,
+              enableSse: true,
+              streamWaitTimeout: _waitTimeout,
+            )
+            .listen(
+              received.add,
+              onError: received.add,
+              onDone: () => ++doneCount,
+              cancelOnError: cancelOnError,
+            );
+
+        async.elapse(_waitTimeout);
+        expect(received, [
+          {'i': 1},
+          _isTimeout(_waitTimeout),
+        ]);
+        expect(doneCount, cancelOnError ? 0 : 1);
+        expect(cancelCount, 1);
+        expect(async.pendingTimersDebugString, isEmpty);
+      }
+    });
+  });
+
+  group('Abandoned Attempts and Cleanup', () {
     fakeAsyncTest('Attempt 1 late response arriving while Attempt 2 is in '
         'flight is discarded and cancelled', (async) {
       final attempt1Completer = Completer<StreamedResponse>();
@@ -2066,7 +2112,8 @@ void main() {
         completion({'fresh': true}),
       );
 
-      // Attempt 1 times out at 100ms; Attempt 2 starts and is still in Sending.
+      // Attempt 1 times out at 100ms; Attempt 2 starts and is still in
+      // Awaiting Headers.
       async.elapse(_timeout + const Duration(milliseconds: 10));
       expect(attempts, 2);
 
@@ -2314,46 +2361,9 @@ void main() {
         expect(async.pendingTimersDebugString, isEmpty);
       }
     });
+  });
 
-    fakeAsyncTest('cancelOnError true and false both cancel response exactly '
-        'once on timeout', (async) {
-      for (final cancelOnError in [false, true]) {
-        var cancelCount = 0;
-        final body = StreamController<List<int>>(onCancel: () => ++cancelCount)
-          ..add(utf8.encode('data: {"i":1}\n'));
-        final service = ServiceClient(
-          client: MockClient.streaming(
-            (_, _) async =>
-                StreamedResponse(body.stream, 200, headers: _sseHeaders),
-          ),
-        );
-
-        final received = <Object>[];
-        var doneCount = 0;
-        service
-            .getStreaming(
-              _sampleUrl,
-              enableSse: true,
-              streamWaitTimeout: _waitTimeout,
-            )
-            .listen(
-              received.add,
-              onError: received.add,
-              onDone: () => ++doneCount,
-              cancelOnError: cancelOnError,
-            );
-
-        async.elapse(_waitTimeout);
-        expect(received, [
-          {'i': 1},
-          _isTimeout(_waitTimeout),
-        ]);
-        expect(doneCount, cancelOnError ? 0 : 1);
-        expect(cancelCount, 1);
-        expect(async.pendingTimersDebugString, isEmpty);
-      }
-    });
-
+  group('Pause and Resume', () {
     // The next three tests exercise the three guards inside `_pause`'s
     // deferred microtask (see `STATE_MACHINE.md`):
     // `subscription != null && !subscription.isPaused && _controller.isPaused`.
@@ -2462,7 +2472,7 @@ void main() {
             onDone: () => done = true,
           );
 
-      // Enter StreamingSse first so `_subscription` is non-null.
+      // Enter Streaming SSE first so `_subscription` is non-null.
       async.flushMicrotasks();
 
       // Pause and resume in the same turn, before `_pause`'s microtask fires.
