@@ -20,9 +20,6 @@
       followed by a noun or gerund phrase
 - Prefer the use of `Uri.https(...)` over `Uri.parse(...)` when the scheme is
   known to be https.
-- `package:google_cloud_protobuf/protobuf.dart` exports a protobuf `Duration`
-  that silently shadows `dart:core`'s `Duration`. Import it with `show` (or
-  `hide Duration`) in libraries that use `dart:core`'s `Duration`.
 - Don't use `async*` for a stream that holds a request or response open. A
   generator that is suspended at an `await` (including in an `await for` loop)
   doesn't notice that its subscription was cancelled until the `await`

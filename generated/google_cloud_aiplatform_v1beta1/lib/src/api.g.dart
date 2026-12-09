@@ -223,7 +223,7 @@ final class DatasetService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteDataset(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteDataset(
     DeleteDatasetRequest request, {
     RetryRunner? retry,
   }) async {
@@ -232,7 +232,7 @@ final class DatasetService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -380,7 +380,7 @@ final class DatasetService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteDatasetVersion(
     DeleteDatasetVersionRequest request, {
     RetryRunner? retry,
@@ -390,7 +390,7 @@ final class DatasetService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -592,7 +592,8 @@ final class DatasetService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteSavedQuery(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteSavedQuery(
     DeleteSavedQueryRequest request, {
     RetryRunner? retry,
   }) async {
@@ -601,7 +602,7 @@ final class DatasetService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -976,7 +977,7 @@ base class FakeDatasetService implements DatasetService {
     RetryRunner? retry,
   })?
   _listDatasets;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteDatasetRequest request, {
     RetryRunner? retry,
   })?
@@ -995,7 +996,7 @@ base class FakeDatasetService implements DatasetService {
     RetryRunner? retry,
   })?
   _updateDatasetVersion;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteDatasetVersionRequest request, {
     RetryRunner? retry,
   })?
@@ -1030,7 +1031,7 @@ base class FakeDatasetService implements DatasetService {
     RetryRunner? retry,
   })?
   _listSavedQueries;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteSavedQueryRequest request, {
     RetryRunner? retry,
   })?
@@ -1127,7 +1128,7 @@ base class FakeDatasetService implements DatasetService {
       RetryRunner? retry,
     })?
     listDatasets,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteDatasetRequest request, {
       RetryRunner? retry,
     })?
@@ -1150,7 +1151,7 @@ base class FakeDatasetService implements DatasetService {
       RetryRunner? retry,
     })?
     updateDatasetVersion,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteDatasetVersionRequest request, {
       RetryRunner? retry,
     })?
@@ -1183,7 +1184,7 @@ base class FakeDatasetService implements DatasetService {
       RetryRunner? retry,
     })?
     listSavedQueries,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteSavedQueryRequest request, {
       RetryRunner? retry,
     })?
@@ -1378,7 +1379,7 @@ base class FakeDatasetService implements DatasetService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteDataset(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteDataset(
     DeleteDatasetRequest request, {
     RetryRunner? retry,
   }) async {
@@ -1508,7 +1509,7 @@ base class FakeDatasetService implements DatasetService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteDatasetVersion(
     DeleteDatasetVersionRequest request, {
     RetryRunner? retry,
@@ -1669,7 +1670,8 @@ base class FakeDatasetService implements DatasetService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteSavedQuery(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteSavedQuery(
     DeleteSavedQueryRequest request, {
     RetryRunner? retry,
   }) async {
@@ -2200,7 +2202,7 @@ final class DeploymentResourcePoolService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteDeploymentResourcePool(
     DeleteDeploymentResourcePoolRequest request, {
     RetryRunner? retry,
@@ -2210,7 +2212,7 @@ final class DeploymentResourcePoolService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -2501,7 +2503,7 @@ base class FakeDeploymentResourcePoolService
   >
   Function(UpdateDeploymentResourcePoolRequest request, {RetryRunner? retry})?
   _updateDeploymentResourcePool;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteDeploymentResourcePoolRequest request, {
     RetryRunner? retry,
   })?
@@ -2596,7 +2598,7 @@ base class FakeDeploymentResourcePoolService
     >
     Function(UpdateDeploymentResourcePoolRequest request, {RetryRunner? retry})?
     updateDeploymentResourcePool,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteDeploymentResourcePoolRequest request, {
       RetryRunner? retry,
     })?
@@ -2783,7 +2785,7 @@ base class FakeDeploymentResourcePoolService
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteDeploymentResourcePool(
     DeleteDeploymentResourcePoolRequest request, {
     RetryRunner? retry,
@@ -3257,7 +3259,7 @@ final class EndpointService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteEndpoint(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteEndpoint(
     DeleteEndpointRequest request, {
     RetryRunner? retry,
   }) async {
@@ -3266,7 +3268,7 @@ final class EndpointService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -3696,7 +3698,7 @@ base class FakeEndpointService implements EndpointService {
     RetryRunner? retry,
   })?
   _updateEndpointLongRunning;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteEndpointRequest request, {
     RetryRunner? retry,
   })?
@@ -3803,7 +3805,7 @@ base class FakeEndpointService implements EndpointService {
       RetryRunner? retry,
     })?
     updateEndpointLongRunning,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteEndpointRequest request, {
       RetryRunner? retry,
     })?
@@ -4022,7 +4024,7 @@ base class FakeEndpointService implements EndpointService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteEndpoint(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteEndpoint(
     DeleteEndpointRequest request, {
     RetryRunner? retry,
   }) async {
@@ -5359,7 +5361,7 @@ final class ExampleStoreService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteExampleStoreOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteExampleStoreOperationMetadata>>
   deleteExampleStore(
     DeleteExampleStoreRequest request, {
     RetryRunner? retry,
@@ -5369,7 +5371,7 @@ final class ExampleStoreService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteExampleStoreOperationMetadata.fromJson,
       ),
     );
@@ -5737,7 +5739,9 @@ base class FakeExampleStoreService implements ExampleStoreService {
   final Future<Operation<ExampleStore, UpdateExampleStoreOperationMetadata>>
   Function(UpdateExampleStoreRequest request, {RetryRunner? retry})?
   _updateExampleStore;
-  final Future<Operation<protobuf.Empty, DeleteExampleStoreOperationMetadata>>
+  final Future<
+    Operation<protobuf.WktEmpty, DeleteExampleStoreOperationMetadata>
+  >
   Function(DeleteExampleStoreRequest request, {RetryRunner? retry})?
   _deleteExampleStore;
   final Future<ListExampleStoresResponse> Function(
@@ -5835,7 +5839,7 @@ base class FakeExampleStoreService implements ExampleStoreService {
     Future<Operation<ExampleStore, UpdateExampleStoreOperationMetadata>>
     Function(UpdateExampleStoreRequest request, {RetryRunner? retry})?
     updateExampleStore,
-    Future<Operation<protobuf.Empty, DeleteExampleStoreOperationMetadata>>
+    Future<Operation<protobuf.WktEmpty, DeleteExampleStoreOperationMetadata>>
     Function(DeleteExampleStoreRequest request, {RetryRunner? retry})?
     deleteExampleStore,
     Future<ListExampleStoresResponse> Function(
@@ -6010,7 +6014,7 @@ base class FakeExampleStoreService implements ExampleStoreService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteExampleStoreOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteExampleStoreOperationMetadata>>
   deleteExampleStore(
     DeleteExampleStoreRequest request, {
     RetryRunner? retry,
@@ -7249,7 +7253,7 @@ final class ExtensionRegistryService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteExtension(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteExtension(
     DeleteExtensionRequest request, {
     RetryRunner? retry,
   }) async {
@@ -7258,7 +7262,7 @@ final class ExtensionRegistryService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -7517,7 +7521,7 @@ base class FakeExtensionRegistryService implements ExtensionRegistryService {
     RetryRunner? retry,
   })?
   _updateExtension;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteExtensionRequest request, {
     RetryRunner? retry,
   })?
@@ -7601,7 +7605,7 @@ base class FakeExtensionRegistryService implements ExtensionRegistryService {
       RetryRunner? retry,
     })?
     updateExtension,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteExtensionRequest request, {
       RetryRunner? retry,
     })?
@@ -7760,7 +7764,7 @@ base class FakeExtensionRegistryService implements ExtensionRegistryService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteExtension(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteExtension(
     DeleteExtensionRequest request, {
     RetryRunner? retry,
   }) async {
@@ -8197,7 +8201,7 @@ final class FeatureOnlineStoreAdminService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteFeatureOnlineStore(
     DeleteFeatureOnlineStoreRequest request, {
     RetryRunner? retry,
@@ -8212,7 +8216,7 @@ final class FeatureOnlineStoreAdminService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -8357,7 +8361,8 @@ final class FeatureOnlineStoreAdminService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteFeatureView(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteFeatureView(
     DeleteFeatureViewRequest request, {
     RetryRunner? retry,
   }) async {
@@ -8366,7 +8371,7 @@ final class FeatureOnlineStoreAdminService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -8691,7 +8696,7 @@ base class FakeFeatureOnlineStoreAdminService
   >
   Function(UpdateFeatureOnlineStoreRequest request, {RetryRunner? retry})?
   _updateFeatureOnlineStore;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteFeatureOnlineStoreRequest request, {
     RetryRunner? retry,
   })?
@@ -8712,7 +8717,7 @@ base class FakeFeatureOnlineStoreAdminService
   final Future<Operation<FeatureView, UpdateFeatureViewOperationMetadata>>
   Function(UpdateFeatureViewRequest request, {RetryRunner? retry})?
   _updateFeatureView;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteFeatureViewRequest request, {
     RetryRunner? retry,
   })?
@@ -8811,7 +8816,7 @@ base class FakeFeatureOnlineStoreAdminService
     >
     Function(UpdateFeatureOnlineStoreRequest request, {RetryRunner? retry})?
     updateFeatureOnlineStore,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteFeatureOnlineStoreRequest request, {
       RetryRunner? retry,
     })?
@@ -8836,7 +8841,7 @@ base class FakeFeatureOnlineStoreAdminService
       RetryRunner? retry,
     })?
     updateFeatureView,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteFeatureViewRequest request, {
       RetryRunner? retry,
     })?
@@ -9033,7 +9038,7 @@ base class FakeFeatureOnlineStoreAdminService
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteFeatureOnlineStore(
     DeleteFeatureOnlineStoreRequest request, {
     RetryRunner? retry,
@@ -9159,7 +9164,8 @@ base class FakeFeatureOnlineStoreAdminService
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteFeatureView(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteFeatureView(
     DeleteFeatureViewRequest request, {
     RetryRunner? retry,
   }) async {
@@ -10441,7 +10447,8 @@ final class FeatureRegistryService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteFeatureGroup(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteFeatureGroup(
     DeleteFeatureGroupRequest request, {
     RetryRunner? retry,
   }) async {
@@ -10455,7 +10462,7 @@ final class FeatureRegistryService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -10649,7 +10656,7 @@ final class FeatureRegistryService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteFeature(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteFeature(
     DeleteFeatureRequest request, {
     RetryRunner? retry,
   }) async {
@@ -10658,7 +10665,7 @@ final class FeatureRegistryService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -10801,7 +10808,7 @@ final class FeatureRegistryService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteFeatureMonitor(
     DeleteFeatureMonitorRequest request, {
     RetryRunner? retry,
@@ -10811,7 +10818,7 @@ final class FeatureRegistryService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -11137,7 +11144,7 @@ base class FakeFeatureRegistryService implements FeatureRegistryService {
   final Future<Operation<FeatureGroup, UpdateFeatureGroupOperationMetadata>>
   Function(UpdateFeatureGroupRequest request, {RetryRunner? retry})?
   _updateFeatureGroup;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteFeatureGroupRequest request, {
     RetryRunner? retry,
   })?
@@ -11167,7 +11174,7 @@ base class FakeFeatureRegistryService implements FeatureRegistryService {
     RetryRunner? retry,
   })?
   _updateFeature;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteFeatureRequest request, {
     RetryRunner? retry,
   })?
@@ -11188,7 +11195,7 @@ base class FakeFeatureRegistryService implements FeatureRegistryService {
   final Future<Operation<FeatureMonitor, UpdateFeatureMonitorOperationMetadata>>
   Function(UpdateFeatureMonitorRequest request, {RetryRunner? retry})?
   _updateFeatureMonitor;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteFeatureMonitorRequest request, {
     RetryRunner? retry,
   })?
@@ -11283,7 +11290,7 @@ base class FakeFeatureRegistryService implements FeatureRegistryService {
     Future<Operation<FeatureGroup, UpdateFeatureGroupOperationMetadata>>
     Function(UpdateFeatureGroupRequest request, {RetryRunner? retry})?
     updateFeatureGroup,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteFeatureGroupRequest request, {
       RetryRunner? retry,
     })?
@@ -11313,7 +11320,7 @@ base class FakeFeatureRegistryService implements FeatureRegistryService {
       RetryRunner? retry,
     })?
     updateFeature,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteFeatureRequest request, {
       RetryRunner? retry,
     })?
@@ -11334,7 +11341,7 @@ base class FakeFeatureRegistryService implements FeatureRegistryService {
     Future<Operation<FeatureMonitor, UpdateFeatureMonitorOperationMetadata>>
     Function(UpdateFeatureMonitorRequest request, {RetryRunner? retry})?
     updateFeatureMonitor,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteFeatureMonitorRequest request, {
       RetryRunner? retry,
     })?
@@ -11532,7 +11539,8 @@ base class FakeFeatureRegistryService implements FeatureRegistryService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteFeatureGroup(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteFeatureGroup(
     DeleteFeatureGroupRequest request, {
     RetryRunner? retry,
   }) async {
@@ -11685,7 +11693,7 @@ base class FakeFeatureRegistryService implements FeatureRegistryService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteFeature(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteFeature(
     DeleteFeatureRequest request, {
     RetryRunner? retry,
   }) async {
@@ -11810,7 +11818,7 @@ base class FakeFeatureRegistryService implements FeatureRegistryService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteFeatureMonitor(
     DeleteFeatureMonitorRequest request, {
     RetryRunner? retry,
@@ -13108,7 +13116,8 @@ final class FeaturestoreService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteFeaturestore(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteFeaturestore(
     DeleteFeaturestoreRequest request, {
     RetryRunner? retry,
   }) async {
@@ -13122,7 +13131,7 @@ final class FeaturestoreService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -13254,7 +13263,8 @@ final class FeaturestoreService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteEntityType(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteEntityType(
     DeleteEntityTypeRequest request, {
     RetryRunner? retry,
   }) async {
@@ -13268,7 +13278,7 @@ final class FeaturestoreService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -13450,7 +13460,7 @@ final class FeaturestoreService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteFeature(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteFeature(
     DeleteFeatureRequest request, {
     RetryRunner? retry,
   }) async {
@@ -13459,7 +13469,7 @@ final class FeaturestoreService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -13928,7 +13938,7 @@ base class FakeFeaturestoreService implements FeaturestoreService {
   final Future<Operation<Featurestore, UpdateFeaturestoreOperationMetadata>>
   Function(UpdateFeaturestoreRequest request, {RetryRunner? retry})?
   _updateFeaturestore;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteFeaturestoreRequest request, {
     RetryRunner? retry,
   })?
@@ -13951,7 +13961,7 @@ base class FakeFeaturestoreService implements FeaturestoreService {
     RetryRunner? retry,
   })?
   _updateEntityType;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteEntityTypeRequest request, {
     RetryRunner? retry,
   })?
@@ -13981,7 +13991,7 @@ base class FakeFeaturestoreService implements FeaturestoreService {
     RetryRunner? retry,
   })?
   _updateFeature;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteFeatureRequest request, {
     RetryRunner? retry,
   })?
@@ -14089,7 +14099,7 @@ base class FakeFeaturestoreService implements FeaturestoreService {
     Future<Operation<Featurestore, UpdateFeaturestoreOperationMetadata>>
     Function(UpdateFeaturestoreRequest request, {RetryRunner? retry})?
     updateFeaturestore,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteFeaturestoreRequest request, {
       RetryRunner? retry,
     })?
@@ -14114,7 +14124,7 @@ base class FakeFeaturestoreService implements FeaturestoreService {
       RetryRunner? retry,
     })?
     updateEntityType,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteEntityTypeRequest request, {
       RetryRunner? retry,
     })?
@@ -14144,7 +14154,7 @@ base class FakeFeaturestoreService implements FeaturestoreService {
       RetryRunner? retry,
     })?
     updateFeature,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteFeatureRequest request, {
       RetryRunner? retry,
     })?
@@ -14367,7 +14377,8 @@ base class FakeFeaturestoreService implements FeaturestoreService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteFeaturestore(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteFeaturestore(
     DeleteFeaturestoreRequest request, {
     RetryRunner? retry,
   }) async {
@@ -14486,7 +14497,8 @@ base class FakeFeaturestoreService implements FeaturestoreService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteEntityType(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteEntityType(
     DeleteEntityTypeRequest request, {
     RetryRunner? retry,
   }) async {
@@ -14633,7 +14645,7 @@ base class FakeFeaturestoreService implements FeaturestoreService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteFeature(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteFeature(
     DeleteFeatureRequest request, {
     RetryRunner? retry,
   }) async {
@@ -17035,7 +17047,7 @@ final class IndexEndpointService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteIndexEndpoint(
     DeleteIndexEndpointRequest request, {
     RetryRunner? retry,
@@ -17045,7 +17057,7 @@ final class IndexEndpointService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -17409,7 +17421,7 @@ base class FakeIndexEndpointService implements IndexEndpointService {
     RetryRunner? retry,
   })?
   _updateIndexEndpoint;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteIndexEndpointRequest request, {
     RetryRunner? retry,
   })?
@@ -17502,7 +17514,7 @@ base class FakeIndexEndpointService implements IndexEndpointService {
       RetryRunner? retry,
     })?
     updateIndexEndpoint,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteIndexEndpointRequest request, {
       RetryRunner? retry,
     })?
@@ -17681,7 +17693,7 @@ base class FakeIndexEndpointService implements IndexEndpointService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteIndexEndpoint(
     DeleteIndexEndpointRequest request, {
     RetryRunner? retry,
@@ -18210,7 +18222,7 @@ final class IndexService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteIndex(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteIndex(
     DeleteIndexRequest request, {
     RetryRunner? retry,
   }) async {
@@ -18219,7 +18231,7 @@ final class IndexService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -18526,7 +18538,7 @@ base class FakeIndexService implements IndexService {
     RetryRunner? retry,
   })?
   _updateIndex;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteIndexRequest request, {
     RetryRunner? retry,
   })?
@@ -18622,7 +18634,7 @@ base class FakeIndexService implements IndexService {
       RetryRunner? retry,
     })?
     updateIndex,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteIndexRequest request, {
       RetryRunner? retry,
     })?
@@ -18829,7 +18841,7 @@ base class FakeIndexService implements IndexService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteIndex(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteIndex(
     DeleteIndexRequest request, {
     RetryRunner? retry,
   }) async {
@@ -19242,7 +19254,7 @@ final class JobService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteCustomJob(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteCustomJob(
     DeleteCustomJobRequest request, {
     RetryRunner? retry,
   }) async {
@@ -19251,7 +19263,7 @@ final class JobService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -19367,7 +19379,7 @@ final class JobService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteDataLabelingJob(
     DeleteDataLabelingJobRequest request, {
     RetryRunner? retry,
@@ -19377,7 +19389,7 @@ final class JobService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -19480,7 +19492,7 @@ final class JobService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteHyperparameterTuningJob(
     DeleteHyperparameterTuningJobRequest request, {
     RetryRunner? retry,
@@ -19490,7 +19502,7 @@ final class JobService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -19604,7 +19616,7 @@ final class JobService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteNasJob(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteNasJob(
     DeleteNasJobRequest request, {
     RetryRunner? retry,
   }) async {
@@ -19613,7 +19625,7 @@ final class JobService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -19772,7 +19784,7 @@ final class JobService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteBatchPredictionJob(
     DeleteBatchPredictionJobRequest request, {
     RetryRunner? retry,
@@ -19782,7 +19794,7 @@ final class JobService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -19969,7 +19981,7 @@ final class JobService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteModelDeploymentMonitoringJob(
     DeleteModelDeploymentMonitoringJobRequest request, {
     RetryRunner? retry,
@@ -19979,7 +19991,7 @@ final class JobService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -20270,7 +20282,7 @@ base class FakeJobService implements JobService {
     RetryRunner? retry,
   })?
   _listCustomJobs;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteCustomJobRequest request, {
     RetryRunner? retry,
   })?
@@ -20295,7 +20307,7 @@ base class FakeJobService implements JobService {
     RetryRunner? retry,
   })?
   _listDataLabelingJobs;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteDataLabelingJobRequest request, {
     RetryRunner? retry,
   })?
@@ -20320,7 +20332,7 @@ base class FakeJobService implements JobService {
     RetryRunner? retry,
   })?
   _listHyperparameterTuningJobs;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteHyperparameterTuningJobRequest request, {
     RetryRunner? retry,
   })?
@@ -20342,7 +20354,7 @@ base class FakeJobService implements JobService {
     RetryRunner? retry,
   })?
   _listNasJobs;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteNasJobRequest request, {
     RetryRunner? retry,
   })?
@@ -20377,7 +20389,7 @@ base class FakeJobService implements JobService {
     RetryRunner? retry,
   })?
   _listBatchPredictionJobs;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteBatchPredictionJobRequest request, {
     RetryRunner? retry,
   })?
@@ -20418,7 +20430,7 @@ base class FakeJobService implements JobService {
     RetryRunner? retry,
   })?
   _updateModelDeploymentMonitoringJob;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteModelDeploymentMonitoringJobRequest request, {
     RetryRunner? retry,
   })?
@@ -20507,7 +20519,7 @@ base class FakeJobService implements JobService {
       RetryRunner? retry,
     })?
     listCustomJobs,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteCustomJobRequest request, {
       RetryRunner? retry,
     })?
@@ -20529,7 +20541,7 @@ base class FakeJobService implements JobService {
       RetryRunner? retry,
     })?
     listDataLabelingJobs,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteDataLabelingJobRequest request, {
       RetryRunner? retry,
     })?
@@ -20554,7 +20566,7 @@ base class FakeJobService implements JobService {
       RetryRunner? retry,
     })?
     listHyperparameterTuningJobs,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteHyperparameterTuningJobRequest request, {
       RetryRunner? retry,
     })?
@@ -20573,7 +20585,7 @@ base class FakeJobService implements JobService {
       RetryRunner? retry,
     })?
     listNasJobs,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteNasJobRequest request, {
       RetryRunner? retry,
     })?
@@ -20605,7 +20617,7 @@ base class FakeJobService implements JobService {
       RetryRunner? retry,
     })?
     listBatchPredictionJobs,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteBatchPredictionJobRequest request, {
       RetryRunner? retry,
     })?
@@ -20646,7 +20658,7 @@ base class FakeJobService implements JobService {
       RetryRunner? retry,
     })?
     updateModelDeploymentMonitoringJob,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteModelDeploymentMonitoringJobRequest request, {
       RetryRunner? retry,
     })?
@@ -20822,7 +20834,7 @@ base class FakeJobService implements JobService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteCustomJob(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteCustomJob(
     DeleteCustomJobRequest request, {
     RetryRunner? retry,
   }) async {
@@ -20945,7 +20957,7 @@ base class FakeJobService implements JobService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteDataLabelingJob(
     DeleteDataLabelingJobRequest request, {
     RetryRunner? retry,
@@ -21059,7 +21071,7 @@ base class FakeJobService implements JobService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteHyperparameterTuningJob(
     DeleteHyperparameterTuningJobRequest request, {
     RetryRunner? retry,
@@ -21186,7 +21198,7 @@ base class FakeJobService implements JobService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteNasJob(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteNasJob(
     DeleteNasJobRequest request, {
     RetryRunner? retry,
   }) async {
@@ -21353,7 +21365,7 @@ base class FakeJobService implements JobService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteBatchPredictionJob(
     DeleteBatchPredictionJobRequest request, {
     RetryRunner? retry,
@@ -21541,7 +21553,7 @@ base class FakeJobService implements JobService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteModelDeploymentMonitoringJob(
     DeleteModelDeploymentMonitoringJobRequest request, {
     RetryRunner? retry,
@@ -23415,16 +23427,14 @@ final class MemoryBankService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteMemoryOperationMetadata>> deleteMemory(
-    DeleteMemoryRequest request, {
-    RetryRunner? retry,
-  }) async {
+  Future<Operation<protobuf.WktEmpty, DeleteMemoryOperationMetadata>>
+  deleteMemory(DeleteMemoryRequest request, {RetryRunner? retry}) async {
     final url = _endPoint.replace(path: '/v1beta1/${request.name}');
     final response = await _client.delete(url, retry: retry ?? noRetry);
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteMemoryOperationMetadata.fromJson,
       ),
     );
@@ -23739,7 +23749,7 @@ base class FakeMemoryBankService implements MemoryBankService {
     RetryRunner? retry,
   })?
   _listMemories;
-  final Future<Operation<protobuf.Empty, DeleteMemoryOperationMetadata>>
+  final Future<Operation<protobuf.WktEmpty, DeleteMemoryOperationMetadata>>
   Function(DeleteMemoryRequest request, {RetryRunner? retry})?
   _deleteMemory;
   final Future<
@@ -23828,10 +23838,8 @@ base class FakeMemoryBankService implements MemoryBankService {
       RetryRunner? retry,
     })?
     listMemories,
-    Future<Operation<protobuf.Empty, DeleteMemoryOperationMetadata>> Function(
-      DeleteMemoryRequest request, {
-      RetryRunner? retry,
-    })?
+    Future<Operation<protobuf.WktEmpty, DeleteMemoryOperationMetadata>>
+    Function(DeleteMemoryRequest request, {RetryRunner? retry})?
     deleteMemory,
     Future<
       Operation<GenerateMemoriesResponse, GenerateMemoriesOperationMetadata>
@@ -24007,10 +24015,8 @@ base class FakeMemoryBankService implements MemoryBankService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteMemoryOperationMetadata>> deleteMemory(
-    DeleteMemoryRequest request, {
-    RetryRunner? retry,
-  }) async {
+  Future<Operation<protobuf.WktEmpty, DeleteMemoryOperationMetadata>>
+  deleteMemory(DeleteMemoryRequest request, {RetryRunner? retry}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteMemory case final deleteMemory?) {
@@ -24445,7 +24451,7 @@ final class MetadataService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteMetadataStoreOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteMetadataStoreOperationMetadata>>
   deleteMetadataStore(
     DeleteMetadataStoreRequest request, {
     RetryRunner? retry,
@@ -24460,7 +24466,7 @@ final class MetadataService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteMetadataStoreOperationMetadata.fromJson,
       ),
     );
@@ -24579,7 +24585,7 @@ final class MetadataService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteArtifact(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteArtifact(
     DeleteArtifactRequest request, {
     RetryRunner? retry,
   }) async {
@@ -24593,7 +24599,7 @@ final class MetadataService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -24745,7 +24751,7 @@ final class MetadataService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteContext(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteContext(
     DeleteContextRequest request, {
     RetryRunner? retry,
   }) async {
@@ -24760,7 +24766,7 @@ final class MetadataService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -25012,7 +25018,7 @@ final class MetadataService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteExecution(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteExecution(
     DeleteExecutionRequest request, {
     RetryRunner? retry,
   }) async {
@@ -25026,7 +25032,7 @@ final class MetadataService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -25453,7 +25459,9 @@ base class FakeMetadataService implements MetadataService {
     RetryRunner? retry,
   })?
   _listMetadataStores;
-  final Future<Operation<protobuf.Empty, DeleteMetadataStoreOperationMetadata>>
+  final Future<
+    Operation<protobuf.WktEmpty, DeleteMetadataStoreOperationMetadata>
+  >
   Function(DeleteMetadataStoreRequest request, {RetryRunner? retry})?
   _deleteMetadataStore;
   final Future<Artifact> Function(
@@ -25476,7 +25484,7 @@ base class FakeMetadataService implements MetadataService {
     RetryRunner? retry,
   })?
   _updateArtifact;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteArtifactRequest request, {
     RetryRunner? retry,
   })?
@@ -25504,7 +25512,7 @@ base class FakeMetadataService implements MetadataService {
     RetryRunner? retry,
   })?
   _updateContext;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteContextRequest request, {
     RetryRunner? retry,
   })?
@@ -25552,7 +25560,7 @@ base class FakeMetadataService implements MetadataService {
     RetryRunner? retry,
   })?
   _updateExecution;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteExecutionRequest request, {
     RetryRunner? retry,
   })?
@@ -25662,7 +25670,7 @@ base class FakeMetadataService implements MetadataService {
       RetryRunner? retry,
     })?
     listMetadataStores,
-    Future<Operation<protobuf.Empty, DeleteMetadataStoreOperationMetadata>>
+    Future<Operation<protobuf.WktEmpty, DeleteMetadataStoreOperationMetadata>>
     Function(DeleteMetadataStoreRequest request, {RetryRunner? retry})?
     deleteMetadataStore,
     Future<Artifact> Function(
@@ -25682,7 +25690,7 @@ base class FakeMetadataService implements MetadataService {
       RetryRunner? retry,
     })?
     updateArtifact,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteArtifactRequest request, {
       RetryRunner? retry,
     })?
@@ -25709,7 +25717,7 @@ base class FakeMetadataService implements MetadataService {
       RetryRunner? retry,
     })?
     updateContext,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteContextRequest request, {
       RetryRunner? retry,
     })?
@@ -25759,7 +25767,7 @@ base class FakeMetadataService implements MetadataService {
       RetryRunner? retry,
     })?
     updateExecution,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteExecutionRequest request, {
       RetryRunner? retry,
     })?
@@ -25961,7 +25969,7 @@ base class FakeMetadataService implements MetadataService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteMetadataStoreOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteMetadataStoreOperationMetadata>>
   deleteMetadataStore(
     DeleteMetadataStoreRequest request, {
     RetryRunner? retry,
@@ -26073,7 +26081,7 @@ base class FakeMetadataService implements MetadataService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteArtifact(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteArtifact(
     DeleteArtifactRequest request, {
     RetryRunner? retry,
   }) async {
@@ -26209,7 +26217,7 @@ base class FakeMetadataService implements MetadataService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteContext(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteContext(
     DeleteContextRequest request, {
     RetryRunner? retry,
   }) async {
@@ -26442,7 +26450,7 @@ base class FakeMetadataService implements MetadataService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteExecution(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteExecution(
     DeleteExecutionRequest request, {
     RetryRunner? retry,
   }) async {
@@ -28913,7 +28921,8 @@ final class ModelMonitoringService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteModelMonitor(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteModelMonitor(
     DeleteModelMonitorRequest request, {
     RetryRunner? retry,
   }) async {
@@ -28927,7 +28936,7 @@ final class ModelMonitoringService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -29023,7 +29032,7 @@ final class ModelMonitoringService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteModelMonitoringJob(
     DeleteModelMonitoringJobRequest request, {
     RetryRunner? retry,
@@ -29033,7 +29042,7 @@ final class ModelMonitoringService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -29334,7 +29343,7 @@ base class FakeModelMonitoringService implements ModelMonitoringService {
     RetryRunner? retry,
   })?
   _listModelMonitors;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteModelMonitorRequest request, {
     RetryRunner? retry,
   })?
@@ -29354,7 +29363,7 @@ base class FakeModelMonitoringService implements ModelMonitoringService {
     RetryRunner? retry,
   })?
   _listModelMonitoringJobs;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteModelMonitoringJobRequest request, {
     RetryRunner? retry,
   })?
@@ -29444,7 +29453,7 @@ base class FakeModelMonitoringService implements ModelMonitoringService {
       RetryRunner? retry,
     })?
     listModelMonitors,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteModelMonitorRequest request, {
       RetryRunner? retry,
     })?
@@ -29464,7 +29473,7 @@ base class FakeModelMonitoringService implements ModelMonitoringService {
       RetryRunner? retry,
     })?
     listModelMonitoringJobs,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteModelMonitoringJobRequest request, {
       RetryRunner? retry,
     })?
@@ -29649,7 +29658,8 @@ base class FakeModelMonitoringService implements ModelMonitoringService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteModelMonitor(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteModelMonitor(
     DeleteModelMonitorRequest request, {
     RetryRunner? retry,
   }) async {
@@ -29744,7 +29754,7 @@ base class FakeModelMonitoringService implements ModelMonitoringService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteModelMonitoringJob(
     DeleteModelMonitoringJobRequest request, {
     RetryRunner? retry,
@@ -30294,7 +30304,7 @@ final class ModelService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteModel(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteModel(
     DeleteModelRequest request, {
     RetryRunner? retry,
   }) async {
@@ -30303,7 +30313,7 @@ final class ModelService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -30329,7 +30339,8 @@ final class ModelService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteModelVersion(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteModelVersion(
     DeleteModelVersionRequest request, {
     RetryRunner? retry,
   }) async {
@@ -30340,7 +30351,7 @@ final class ModelService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -30891,12 +30902,12 @@ base class FakeModelService implements ModelService {
   >
   Function(UpdateExplanationDatasetRequest request, {RetryRunner? retry})?
   _updateExplanationDataset;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteModelRequest request, {
     RetryRunner? retry,
   })?
   _deleteModel;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteModelVersionRequest request, {
     RetryRunner? retry,
   })?
@@ -31041,12 +31052,12 @@ base class FakeModelService implements ModelService {
     >
     Function(UpdateExplanationDatasetRequest request, {RetryRunner? retry})?
     updateExplanationDataset,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteModelRequest request, {
       RetryRunner? retry,
     })?
     deleteModel,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteModelVersionRequest request, {
       RetryRunner? retry,
     })?
@@ -31352,7 +31363,7 @@ base class FakeModelService implements ModelService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteModel(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteModel(
     DeleteModelRequest request, {
     RetryRunner? retry,
   }) async {
@@ -31385,7 +31396,8 @@ base class FakeModelService implements ModelService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteModelVersion(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteModelVersion(
     DeleteModelVersionRequest request, {
     RetryRunner? retry,
   }) async {
@@ -32035,7 +32047,7 @@ final class NotebookService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteNotebookRuntimeTemplate(
     DeleteNotebookRuntimeTemplateRequest request, {
     RetryRunner? retry,
@@ -32045,7 +32057,7 @@ final class NotebookService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -32173,7 +32185,7 @@ final class NotebookService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteNotebookRuntime(
     DeleteNotebookRuntimeRequest request, {
     RetryRunner? retry,
@@ -32183,7 +32195,7 @@ final class NotebookService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -32409,7 +32421,7 @@ final class NotebookService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteNotebookExecutionJob(
     DeleteNotebookExecutionJobRequest request, {
     RetryRunner? retry,
@@ -32419,7 +32431,7 @@ final class NotebookService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -32676,7 +32688,7 @@ base class FakeNotebookService implements NotebookService {
     RetryRunner? retry,
   })?
   _listNotebookRuntimeTemplates;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteNotebookRuntimeTemplateRequest request, {
     RetryRunner? retry,
   })?
@@ -32701,7 +32713,7 @@ base class FakeNotebookService implements NotebookService {
     RetryRunner? retry,
   })?
   _listNotebookRuntimes;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteNotebookRuntimeRequest request, {
     RetryRunner? retry,
   })?
@@ -32742,7 +32754,7 @@ base class FakeNotebookService implements NotebookService {
     RetryRunner? retry,
   })?
   _listNotebookExecutionJobs;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteNotebookExecutionJobRequest request, {
     RetryRunner? retry,
   })?
@@ -32827,7 +32839,7 @@ base class FakeNotebookService implements NotebookService {
       RetryRunner? retry,
     })?
     listNotebookRuntimeTemplates,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteNotebookRuntimeTemplateRequest request, {
       RetryRunner? retry,
     })?
@@ -32850,7 +32862,7 @@ base class FakeNotebookService implements NotebookService {
       RetryRunner? retry,
     })?
     listNotebookRuntimes,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteNotebookRuntimeRequest request, {
       RetryRunner? retry,
     })?
@@ -32897,7 +32909,7 @@ base class FakeNotebookService implements NotebookService {
       RetryRunner? retry,
     })?
     listNotebookExecutionJobs,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteNotebookExecutionJobRequest request, {
       RetryRunner? retry,
     })?
@@ -33056,7 +33068,7 @@ base class FakeNotebookService implements NotebookService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteNotebookRuntimeTemplate(
     DeleteNotebookRuntimeTemplateRequest request, {
     RetryRunner? retry,
@@ -33178,7 +33190,7 @@ base class FakeNotebookService implements NotebookService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteNotebookRuntime(
     DeleteNotebookRuntimeRequest request, {
     RetryRunner? retry,
@@ -33374,7 +33386,7 @@ base class FakeNotebookService implements NotebookService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteNotebookExecutionJob(
     DeleteNotebookExecutionJobRequest request, {
     RetryRunner? retry,
@@ -33773,7 +33785,7 @@ final class OnlineEvaluatorService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOnlineEvaluatorOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOnlineEvaluatorOperationMetadata>>
   deleteOnlineEvaluator(
     DeleteOnlineEvaluatorRequest request, {
     RetryRunner? retry,
@@ -33783,7 +33795,7 @@ final class OnlineEvaluatorService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOnlineEvaluatorOperationMetadata.fromJson,
       ),
     );
@@ -34134,7 +34146,7 @@ base class FakeOnlineEvaluatorService implements OnlineEvaluatorService {
   Function(UpdateOnlineEvaluatorRequest request, {RetryRunner? retry})?
   _updateOnlineEvaluator;
   final Future<
-    Operation<protobuf.Empty, DeleteOnlineEvaluatorOperationMetadata>
+    Operation<protobuf.WktEmpty, DeleteOnlineEvaluatorOperationMetadata>
   >
   Function(DeleteOnlineEvaluatorRequest request, {RetryRunner? retry})?
   _deleteOnlineEvaluator;
@@ -34223,7 +34235,7 @@ base class FakeOnlineEvaluatorService implements OnlineEvaluatorService {
     Future<Operation<OnlineEvaluator, UpdateOnlineEvaluatorOperationMetadata>>
     Function(UpdateOnlineEvaluatorRequest request, {RetryRunner? retry})?
     updateOnlineEvaluator,
-    Future<Operation<protobuf.Empty, DeleteOnlineEvaluatorOperationMetadata>>
+    Future<Operation<protobuf.WktEmpty, DeleteOnlineEvaluatorOperationMetadata>>
     Function(DeleteOnlineEvaluatorRequest request, {RetryRunner? retry})?
     deleteOnlineEvaluator,
     Future<ListOnlineEvaluatorsResponse> Function(
@@ -34382,7 +34394,7 @@ base class FakeOnlineEvaluatorService implements OnlineEvaluatorService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOnlineEvaluatorOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOnlineEvaluatorOperationMetadata>>
   deleteOnlineEvaluator(
     DeleteOnlineEvaluatorRequest request, {
     RetryRunner? retry,
@@ -34851,7 +34863,7 @@ final class PersistentResourceService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deletePersistentResource(
     DeletePersistentResourceRequest request, {
     RetryRunner? retry,
@@ -34861,7 +34873,7 @@ final class PersistentResourceService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -35192,7 +35204,7 @@ base class FakePersistentResourceService implements PersistentResourceService {
     RetryRunner? retry,
   })?
   _listPersistentResources;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeletePersistentResourceRequest request, {
     RetryRunner? retry,
   })?
@@ -35281,7 +35293,7 @@ base class FakePersistentResourceService implements PersistentResourceService {
       RetryRunner? retry,
     })?
     listPersistentResources,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeletePersistentResourceRequest request, {
       RetryRunner? retry,
     })?
@@ -35435,7 +35447,7 @@ base class FakePersistentResourceService implements PersistentResourceService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deletePersistentResource(
     DeletePersistentResourceRequest request, {
     RetryRunner? retry,
@@ -35872,7 +35884,7 @@ final class PipelineService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteTrainingPipeline(
     DeleteTrainingPipelineRequest request, {
     RetryRunner? retry,
@@ -35882,7 +35894,7 @@ final class PipelineService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -36003,7 +36015,8 @@ final class PipelineService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deletePipelineJob(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deletePipelineJob(
     DeletePipelineJobRequest request, {
     RetryRunner? retry,
   }) async {
@@ -36012,7 +36025,7 @@ final class PipelineService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -36379,7 +36392,7 @@ base class FakePipelineService implements PipelineService {
     RetryRunner? retry,
   })?
   _listTrainingPipelines;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteTrainingPipelineRequest request, {
     RetryRunner? retry,
   })?
@@ -36404,7 +36417,7 @@ base class FakePipelineService implements PipelineService {
     RetryRunner? retry,
   })?
   _listPipelineJobs;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeletePipelineJobRequest request, {
     RetryRunner? retry,
   })?
@@ -36501,7 +36514,7 @@ base class FakePipelineService implements PipelineService {
       RetryRunner? retry,
     })?
     listTrainingPipelines,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteTrainingPipelineRequest request, {
       RetryRunner? retry,
     })?
@@ -36526,7 +36539,7 @@ base class FakePipelineService implements PipelineService {
       RetryRunner? retry,
     })?
     listPipelineJobs,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeletePipelineJobRequest request, {
       RetryRunner? retry,
     })?
@@ -36684,7 +36697,7 @@ base class FakePipelineService implements PipelineService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteTrainingPipeline(
     DeleteTrainingPipelineRequest request, {
     RetryRunner? retry,
@@ -36809,7 +36822,8 @@ base class FakePipelineService implements PipelineService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deletePipelineJob(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deletePipelineJob(
     DeletePipelineJobRequest request, {
     RetryRunner? retry,
   }) async {
@@ -39461,7 +39475,7 @@ final class ReasoningEngineRuntimeRevisionService {
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<
     Operation<
-      protobuf.Empty,
+      protobuf.WktEmpty,
       DeleteReasoningEngineRuntimeRevisionOperationMetadata
     >
   >
@@ -39474,7 +39488,7 @@ final class ReasoningEngineRuntimeRevisionService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteReasoningEngineRuntimeRevisionOperationMetadata.fromJson,
       ),
     );
@@ -39726,7 +39740,7 @@ base class FakeReasoningEngineRuntimeRevisionService
   _listReasoningEngineRuntimeRevisions;
   final Future<
     Operation<
-      protobuf.Empty,
+      protobuf.WktEmpty,
       DeleteReasoningEngineRuntimeRevisionOperationMetadata
     >
   >
@@ -39806,7 +39820,7 @@ base class FakeReasoningEngineRuntimeRevisionService
     listReasoningEngineRuntimeRevisions,
     Future<
       Operation<
-        protobuf.Empty,
+        protobuf.WktEmpty,
         DeleteReasoningEngineRuntimeRevisionOperationMetadata
       >
     >
@@ -39928,7 +39942,7 @@ base class FakeReasoningEngineRuntimeRevisionService
   @override
   Future<
     Operation<
-      protobuf.Empty,
+      protobuf.WktEmpty,
       DeleteReasoningEngineRuntimeRevisionOperationMetadata
     >
   >
@@ -40357,7 +40371,7 @@ final class ReasoningEngineService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteReasoningEngine(
     DeleteReasoningEngineRequest request, {
     RetryRunner? retry,
@@ -40372,7 +40386,7 @@ final class ReasoningEngineService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -40631,7 +40645,7 @@ base class FakeReasoningEngineService implements ReasoningEngineService {
   >
   Function(UpdateReasoningEngineRequest request, {RetryRunner? retry})?
   _updateReasoningEngine;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteReasoningEngineRequest request, {
     RetryRunner? retry,
   })?
@@ -40711,7 +40725,7 @@ base class FakeReasoningEngineService implements ReasoningEngineService {
     Future<Operation<ReasoningEngine, UpdateReasoningEngineOperationMetadata>>
     Function(UpdateReasoningEngineRequest request, {RetryRunner? retry})?
     updateReasoningEngine,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteReasoningEngineRequest request, {
       RetryRunner? retry,
     })?
@@ -40880,7 +40894,7 @@ base class FakeReasoningEngineService implements ReasoningEngineService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteReasoningEngine(
     DeleteReasoningEngineRequest request, {
     RetryRunner? retry,
@@ -41209,7 +41223,7 @@ final class ScheduleService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteSchedule(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteSchedule(
     DeleteScheduleRequest request, {
     RetryRunner? retry,
   }) async {
@@ -41218,7 +41232,7 @@ final class ScheduleService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -41580,7 +41594,7 @@ base class FakeScheduleService implements ScheduleService {
     RetryRunner? retry,
   })?
   _createSchedule;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteScheduleRequest request, {
     RetryRunner? retry,
   })?
@@ -41674,7 +41688,7 @@ base class FakeScheduleService implements ScheduleService {
       RetryRunner? retry,
     })?
     createSchedule,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteScheduleRequest request, {
       RetryRunner? retry,
     })?
@@ -41784,7 +41798,7 @@ base class FakeScheduleService implements ScheduleService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteSchedule(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteSchedule(
     DeleteScheduleRequest request, {
     RetryRunner? retry,
   }) async {
@@ -42323,7 +42337,7 @@ final class SessionService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteSession(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteSession(
     DeleteSessionRequest request, {
     RetryRunner? retry,
   }) async {
@@ -42332,7 +42346,7 @@ final class SessionService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -42639,7 +42653,7 @@ base class FakeSessionService implements SessionService {
     RetryRunner? retry,
   })?
   _updateSession;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteSessionRequest request, {
     RetryRunner? retry,
   })?
@@ -42730,7 +42744,7 @@ base class FakeSessionService implements SessionService {
       RetryRunner? retry,
     })?
     updateSession,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteSessionRequest request, {
       RetryRunner? retry,
     })?
@@ -42906,7 +42920,7 @@ base class FakeSessionService implements SessionService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteSession(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteSession(
     DeleteSessionRequest request, {
     RetryRunner? retry,
   }) async {
@@ -43338,7 +43352,7 @@ final class SpecialistPoolService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteSpecialistPool(
     DeleteSpecialistPoolRequest request, {
     RetryRunner? retry,
@@ -43353,7 +43367,7 @@ final class SpecialistPoolService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -43644,7 +43658,7 @@ base class FakeSpecialistPoolService implements SpecialistPoolService {
     RetryRunner? retry,
   })?
   _listSpecialistPools;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteSpecialistPoolRequest request, {
     RetryRunner? retry,
   })?
@@ -43724,7 +43738,7 @@ base class FakeSpecialistPoolService implements SpecialistPoolService {
       RetryRunner? retry,
     })?
     listSpecialistPools,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteSpecialistPoolRequest request, {
       RetryRunner? retry,
     })?
@@ -43868,7 +43882,7 @@ base class FakeSpecialistPoolService implements SpecialistPoolService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteSpecialistPool(
     DeleteSpecialistPoolRequest request, {
     RetryRunner? retry,
@@ -44323,7 +44337,8 @@ final class TensorboardService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteTensorboard(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteTensorboard(
     DeleteTensorboardRequest request, {
     RetryRunner? retry,
   }) async {
@@ -44332,7 +44347,7 @@ final class TensorboardService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -44488,7 +44503,7 @@ final class TensorboardService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteTensorboardExperiment(
     DeleteTensorboardExperimentRequest request, {
     RetryRunner? retry,
@@ -44498,7 +44513,7 @@ final class TensorboardService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -44639,7 +44654,7 @@ final class TensorboardService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteTensorboardRun(
     DeleteTensorboardRunRequest request, {
     RetryRunner? retry,
@@ -44649,7 +44664,7 @@ final class TensorboardService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -44791,7 +44806,7 @@ final class TensorboardService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteTensorboardTimeSeries(
     DeleteTensorboardTimeSeriesRequest request, {
     RetryRunner? retry,
@@ -44801,7 +44816,7 @@ final class TensorboardService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -45212,7 +45227,7 @@ base class FakeTensorboardService implements TensorboardService {
     RetryRunner? retry,
   })?
   _listTensorboards;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteTensorboardRequest request, {
     RetryRunner? retry,
   })?
@@ -45247,7 +45262,7 @@ base class FakeTensorboardService implements TensorboardService {
     RetryRunner? retry,
   })?
   _listTensorboardExperiments;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteTensorboardExperimentRequest request, {
     RetryRunner? retry,
   })?
@@ -45277,7 +45292,7 @@ base class FakeTensorboardService implements TensorboardService {
     RetryRunner? retry,
   })?
   _listTensorboardRuns;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteTensorboardRunRequest request, {
     RetryRunner? retry,
   })?
@@ -45307,7 +45322,7 @@ base class FakeTensorboardService implements TensorboardService {
     RetryRunner? retry,
   })?
   _listTensorboardTimeSeries;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteTensorboardTimeSeriesRequest request, {
     RetryRunner? retry,
   })?
@@ -45421,7 +45436,7 @@ base class FakeTensorboardService implements TensorboardService {
       RetryRunner? retry,
     })?
     listTensorboards,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteTensorboardRequest request, {
       RetryRunner? retry,
     })?
@@ -45456,7 +45471,7 @@ base class FakeTensorboardService implements TensorboardService {
       RetryRunner? retry,
     })?
     listTensorboardExperiments,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteTensorboardExperimentRequest request, {
       RetryRunner? retry,
     })?
@@ -45486,7 +45501,7 @@ base class FakeTensorboardService implements TensorboardService {
       RetryRunner? retry,
     })?
     listTensorboardRuns,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteTensorboardRunRequest request, {
       RetryRunner? retry,
     })?
@@ -45516,7 +45531,7 @@ base class FakeTensorboardService implements TensorboardService {
       RetryRunner? retry,
     })?
     listTensorboardTimeSeries,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteTensorboardTimeSeriesRequest request, {
       RetryRunner? retry,
     })?
@@ -45740,7 +45755,8 @@ base class FakeTensorboardService implements TensorboardService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteTensorboard(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
+  deleteTensorboard(
     DeleteTensorboardRequest request, {
     RetryRunner? retry,
   }) async {
@@ -45893,7 +45909,7 @@ base class FakeTensorboardService implements TensorboardService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteTensorboardExperiment(
     DeleteTensorboardExperimentRequest request, {
     RetryRunner? retry,
@@ -46026,7 +46042,7 @@ base class FakeTensorboardService implements TensorboardService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteTensorboardRun(
     DeleteTensorboardRunRequest request, {
     RetryRunner? retry,
@@ -46161,7 +46177,7 @@ base class FakeTensorboardService implements TensorboardService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   deleteTensorboardTimeSeries(
     DeleteTensorboardTimeSeriesRequest request, {
     RetryRunner? retry,
@@ -46719,7 +46735,7 @@ final class VertexRagDataService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteRagCorpus(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteRagCorpus(
     DeleteRagCorpusRequest request, {
     RetryRunner? retry,
   }) async {
@@ -46735,7 +46751,7 @@ final class VertexRagDataService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -46853,7 +46869,7 @@ final class VertexRagDataService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteRagFile(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteRagFile(
     DeleteRagFileRequest request, {
     RetryRunner? retry,
   }) async {
@@ -46868,7 +46884,7 @@ final class VertexRagDataService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -47064,7 +47080,7 @@ final class VertexRagDataService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   batchDeleteRagDataSchemas(
     BatchDeleteRagDataSchemasRequest request, {
     RetryRunner? retry,
@@ -47080,7 +47096,7 @@ final class VertexRagDataService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -47246,7 +47262,7 @@ final class VertexRagDataService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   batchDeleteRagMetadata(
     BatchDeleteRagMetadataRequest request, {
     RetryRunner? retry,
@@ -47262,7 +47278,7 @@ final class VertexRagDataService {
     return Operation.fromJson(
       response,
       OperationHelper(
-        protobuf.Empty.fromJson,
+        protobuf.WktEmpty.fromJson,
         DeleteOperationMetadata.fromJson,
       ),
     );
@@ -47521,7 +47537,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
     RetryRunner? retry,
   })?
   _listRagCorpora;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteRagCorpusRequest request, {
     RetryRunner? retry,
   })?
@@ -47546,7 +47562,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
     RetryRunner? retry,
   })?
   _listRagFiles;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     DeleteRagFileRequest request, {
     RetryRunner? retry,
   })?
@@ -47589,7 +47605,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
     RetryRunner? retry,
   })?
   _deleteRagDataSchema;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     BatchDeleteRagDataSchemasRequest request, {
     RetryRunner? retry,
   })?
@@ -47627,7 +47643,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
     RetryRunner? retry,
   })?
   _deleteRagMetadata;
-  final Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+  final Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
     BatchDeleteRagMetadataRequest request, {
     RetryRunner? retry,
   })?
@@ -47711,7 +47727,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
       RetryRunner? retry,
     })?
     listRagCorpora,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteRagCorpusRequest request, {
       RetryRunner? retry,
     })?
@@ -47731,7 +47747,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
       RetryRunner? retry,
     })?
     listRagFiles,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       DeleteRagFileRequest request, {
       RetryRunner? retry,
     })?
@@ -47772,7 +47788,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
       RetryRunner? retry,
     })?
     deleteRagDataSchema,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       BatchDeleteRagDataSchemasRequest request, {
       RetryRunner? retry,
     })?
@@ -47810,7 +47826,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
       RetryRunner? retry,
     })?
     deleteRagMetadata,
-    Future<Operation<protobuf.Empty, DeleteOperationMetadata>> Function(
+    Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> Function(
       BatchDeleteRagMetadataRequest request, {
       RetryRunner? retry,
     })?
@@ -47993,7 +48009,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteRagCorpus(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteRagCorpus(
     DeleteRagCorpusRequest request, {
     RetryRunner? retry,
   }) async {
@@ -48108,7 +48124,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>> deleteRagFile(
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>> deleteRagFile(
     DeleteRagFileRequest request, {
     RetryRunner? retry,
   }) async {
@@ -48301,7 +48317,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   batchDeleteRagDataSchemas(
     BatchDeleteRagDataSchemasRequest request, {
     RetryRunner? retry,
@@ -48467,7 +48483,7 @@ base class FakeVertexRagDataService implements VertexRagDataService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<protobuf.Empty, DeleteOperationMetadata>>
+  Future<Operation<protobuf.WktEmpty, DeleteOperationMetadata>>
   batchDeleteRagMetadata(
     BatchDeleteRagMetadataRequest request, {
     RetryRunner? retry,
@@ -51107,13 +51123,13 @@ final class Annotation extends ProtoMessage {
 
   /// Required. The schema of the payload can be found in
   /// `payload_schema`.
-  final protobuf.Value? payload;
+  final protobuf.WktValue? payload;
 
   /// Output only. Timestamp when this Annotation was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Annotation was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Used to perform consistent read-modify-write updates. If not set,
   /// a blind "overwrite" update happens.
@@ -51169,15 +51185,15 @@ final class Annotation extends ProtoMessage {
       },
       payload: switch ((json.containsKey('payload'), json['payload'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -51235,10 +51251,10 @@ final class AnnotationSpec extends ProtoMessage {
   final String displayName;
 
   /// Output only. Timestamp when this AnnotationSpec was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when AnnotationSpec was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Used to perform consistent read-modify-write updates. If not set,
   /// a blind "overwrite" update happens.
@@ -51265,11 +51281,11 @@ final class AnnotationSpec extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -51387,10 +51403,10 @@ final class Artifact extends ProtoMessage {
   final Map<String, String> labels;
 
   /// Output only. Timestamp when this Artifact was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Artifact was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// The state of this Artifact. This is a property of the Artifact, and does
   /// not imply or capture any ongoing process. This property is managed by
@@ -51415,7 +51431,7 @@ final class Artifact extends ProtoMessage {
   /// Properties of the Artifact.
   /// Top level metadata keys' heading and trailing spaces will be trimmed.
   /// The size of this field should not exceed 200KB.
-  final protobuf.Struct? metadata;
+  final protobuf.WktStruct? metadata;
 
   /// Description of the Artifact
   final String description;
@@ -51464,11 +51480,11 @@ final class Artifact extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => Artifact_State.$default,
@@ -51484,7 +51500,7 @@ final class Artifact extends ProtoMessage {
       },
       metadata: switch (json['metadata']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       description: switch (json['description']) {
         null => '',
@@ -51620,7 +51636,7 @@ final class BatchPredictionJob extends ProtoMessage {
   /// [Model's][google.cloud.aiplatform.v1beta1.BatchPredictionJob.model]
   /// [PredictSchemata's][google.cloud.aiplatform.v1beta1.Model.predict_schemata]
   /// `parameters_schema_uri`.
-  final protobuf.Value? modelParameters;
+  final protobuf.WktValue? modelParameters;
 
   /// Required. The Configuration specifying where output predictions should
   /// be written.
@@ -51722,18 +51738,18 @@ final class BatchPredictionJob extends ProtoMessage {
   final CompletionStats? completionStats;
 
   /// Output only. Time when the BatchPredictionJob was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Time when the BatchPredictionJob for the first time entered
   /// the `JOB_STATE_RUNNING` state.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Time when the BatchPredictionJob entered any of the following
   /// states: `JOB_STATE_SUCCEEDED`, `JOB_STATE_FAILED`, `JOB_STATE_CANCELLED`.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   /// Output only. Time when the BatchPredictionJob was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// The labels with user-defined metadata to organize BatchPredictionJobs.
   ///
@@ -51851,7 +51867,7 @@ final class BatchPredictionJob extends ProtoMessage {
         json['modelParameters'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       outputConfig: switch (json['outputConfig']) {
         null => null,
@@ -51905,19 +51921,19 @@ final class BatchPredictionJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -52450,11 +52466,11 @@ final class CachedContent extends ProtoMessage {
   /// Timestamp of when this resource is considered expired.
   /// This is *always* provided on output, regardless of what was sent
   /// on input.
-  final protobuf.Timestamp? expireTime;
+  final protobuf.WktTimestamp? expireTime;
 
   /// Input only. The TTL for this resource. The expiration time is computed:
   /// now + TTL.
-  final protobuf.Duration? ttl;
+  final protobuf.WktDuration? ttl;
 
   /// Immutable. Identifier. The server-generated resource name of the cached
   /// content Format:
@@ -52486,10 +52502,10 @@ final class CachedContent extends ProtoMessage {
   final ToolConfig? toolConfig;
 
   /// Output only. Creation time of the cache entry.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. When the cache entry was last updated in UTC time.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. Metadata on the usage of the cached content.
   final CachedContent_UsageMetadata? usageMetadata;
@@ -52520,11 +52536,11 @@ final class CachedContent extends ProtoMessage {
     return CachedContent(
       expireTime: switch (json['expireTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       ttl: switch (json['ttl']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       name: switch (json['name']) {
         null => '',
@@ -52558,11 +52574,11 @@ final class CachedContent extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       usageMetadata: switch (json['usageMetadata']) {
         null => null,
@@ -53027,10 +53043,10 @@ final class VideoMetadata extends ProtoMessage {
       'google.cloud.aiplatform.v1beta1.VideoMetadata';
 
   /// Optional. The start offset of the video.
-  final protobuf.Duration? startOffset;
+  final protobuf.WktDuration? startOffset;
 
   /// Optional. The end offset of the video.
-  final protobuf.Duration? endOffset;
+  final protobuf.WktDuration? endOffset;
 
   VideoMetadata({this.startOffset, this.endOffset}) : super(fullyQualifiedName);
 
@@ -53039,11 +53055,11 @@ final class VideoMetadata extends ProtoMessage {
     return VideoMetadata(
       startOffset: switch (json['startOffset']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       endOffset: switch (json['endOffset']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
     );
   }
@@ -53436,7 +53452,7 @@ final class GenerationConfig extends ProtoMessage {
   /// be used within non-required properties. (Nullable properties are not
   /// sufficient.) If `$ref` is set on a sub-schema, no other properties, except
   /// for than those starting as a `$`, may be set.
-  final protobuf.Value? responseJsonSchema;
+  final protobuf.WktValue? responseJsonSchema;
 
   /// Optional. Routing configuration.
   final GenerationConfig_RoutingConfig? routingConfig;
@@ -53551,7 +53567,7 @@ final class GenerationConfig extends ProtoMessage {
         json['responseJsonSchema'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       routingConfig: switch (json['routingConfig']) {
         null => null,
@@ -55249,7 +55265,7 @@ final class GroundingChunk_Maps_Route extends ProtoMessage {
   final int distanceMeters;
 
   /// The total duration of the route.
-  final protobuf.Duration? duration;
+  final protobuf.WktDuration? duration;
 
   /// An encoded polyline of the route. See
   /// https://developers.google.com/maps/documentation/utilities/polylinealgorithm
@@ -55270,7 +55286,7 @@ final class GroundingChunk_Maps_Route extends ProtoMessage {
       },
       duration: switch (json['duration']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       encodedPolyline: switch (json['encodedPolyline']) {
         null => '',
@@ -55730,10 +55746,10 @@ final class Context extends ProtoMessage {
   final Map<String, String> labels;
 
   /// Output only. Timestamp when this Context was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Context was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. A list of resource names of Contexts that are parents of this
   /// Context. A Context may have at most 10 parent_contexts.
@@ -55756,7 +55772,7 @@ final class Context extends ProtoMessage {
   /// Properties of the Context.
   /// Top level metadata keys' heading and trailing spaces will be trimmed.
   /// The size of this field should not exceed 200KB.
-  final protobuf.Struct? metadata;
+  final protobuf.WktStruct? metadata;
 
   /// Description of the Context
   final String description;
@@ -55800,11 +55816,11 @@ final class Context extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       parentContexts: switch (json['parentContexts']) {
         null => [],
@@ -55821,7 +55837,7 @@ final class Context extends ProtoMessage {
       },
       metadata: switch (json['metadata']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       description: switch (json['description']) {
         null => '',
@@ -55882,18 +55898,18 @@ final class CustomJob extends ProtoMessage {
   final JobState state;
 
   /// Output only. Time when the CustomJob was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Time when the CustomJob for the first time entered the
   /// `JOB_STATE_RUNNING` state.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Time when the CustomJob entered any of the following states:
   /// `JOB_STATE_SUCCEEDED`, `JOB_STATE_FAILED`, `JOB_STATE_CANCELLED`.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   /// Output only. Time when the CustomJob was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. Only populated when job's state is `JOB_STATE_FAILED` or
   /// `JOB_STATE_CANCELLED`.
@@ -55971,19 +55987,19 @@ final class CustomJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       error: switch (json['error']) {
         null => null,
@@ -56569,7 +56585,7 @@ final class Scheduling extends ProtoMessage {
       'google.cloud.aiplatform.v1beta1.Scheduling';
 
   /// Optional. The maximum job running time. The default is 7 days.
-  final protobuf.Duration? timeout;
+  final protobuf.WktDuration? timeout;
 
   /// Optional. Restarts the entire CustomJob if a worker gets restarted.
   /// This feature can be used by distributed training jobs that are not
@@ -56588,7 +56604,7 @@ final class Scheduling extends ProtoMessage {
   /// requested resources to be provisioned if the scheduling strategy is set to
   /// [Strategy.DWS_FLEX_START].
   /// If set to 0, the job will wait indefinitely. The default is 24 hours.
-  final protobuf.Duration? maxWaitDuration;
+  final protobuf.WktDuration? maxWaitDuration;
 
   Scheduling({
     this.timeout,
@@ -56603,7 +56619,7 @@ final class Scheduling extends ProtoMessage {
     return Scheduling(
       timeout: switch (json['timeout']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       restartJobOnWorkerRestart: switch (json['restartJobOnWorkerRestart']) {
         null => false,
@@ -56619,7 +56635,7 @@ final class Scheduling extends ProtoMessage {
       },
       maxWaitDuration: switch (json['maxWaitDuration']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
     );
   }
@@ -56695,10 +56711,10 @@ final class DataItem extends ProtoMessage {
   final String name;
 
   /// Output only. Timestamp when this DataItem was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this DataItem was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. The labels with user-defined metadata to organize your DataItems.
   ///
@@ -56718,7 +56734,7 @@ final class DataItem extends ProtoMessage {
   /// [metadata
   /// schema's][google.cloud.aiplatform.v1beta1.Dataset.metadata_schema_uri]
   /// dataItemSchemaUri field.
-  final protobuf.Value? payload;
+  final protobuf.WktValue? payload;
 
   /// Optional. Used to perform consistent read-modify-write updates. If not set,
   /// a blind "overwrite" update happens.
@@ -56750,11 +56766,11 @@ final class DataItem extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -56766,7 +56782,7 @@ final class DataItem extends ProtoMessage {
       },
       payload: switch ((json.containsKey('payload'), json['payload'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -56853,7 +56869,7 @@ final class DataLabelingJob extends ProtoMessage {
   final String inputsSchemaUri;
 
   /// Required. Input config parameters for the DataLabelingJob.
-  final protobuf.Value? inputs;
+  final protobuf.WktValue? inputs;
 
   /// Output only. The detailed state of the job.
   final JobState state;
@@ -56867,10 +56883,10 @@ final class DataLabelingJob extends ProtoMessage {
   final Money? currentSpend;
 
   /// Output only. Timestamp when this DataLabelingJob was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this DataLabelingJob was updated most recently.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. DataLabelingJob errors. It is only populated when job's state
   /// is `JOB_STATE_FAILED` or `JOB_STATE_CANCELLED`.
@@ -56965,7 +56981,7 @@ final class DataLabelingJob extends ProtoMessage {
       },
       inputs: switch ((json.containsKey('inputs'), json['inputs'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       state: switch (json['state']) {
         null => JobState.$default,
@@ -56981,11 +56997,11 @@ final class DataLabelingJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       error: switch (json['error']) {
         null => null,
@@ -57273,17 +57289,17 @@ final class Dataset extends ProtoMessage {
   final String metadataSchemaUri;
 
   /// Required. Additional information about the Dataset.
-  final protobuf.Value? metadata;
+  final protobuf.WktValue? metadata;
 
   /// Output only. The number of DataItems in this Dataset. Only apply for
   /// non-structured Dataset.
   final int dataItemCount;
 
   /// Output only. Timestamp when this Dataset was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Dataset was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Used to perform consistent read-modify-write updates. If not set, a blind
   /// "overwrite" update happens.
@@ -57376,7 +57392,7 @@ final class Dataset extends ProtoMessage {
       },
       metadata: switch ((json.containsKey('metadata'), json['metadata'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       dataItemCount: switch (json['dataItemCount']) {
         null => 0,
@@ -57384,11 +57400,11 @@ final class Dataset extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -57770,7 +57786,7 @@ final class GetDatasetRequest extends ProtoMessage {
   final String name;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   GetDatasetRequest({required this.name, this.readMask})
     : super(fullyQualifiedName);
@@ -57784,7 +57800,7 @@ final class GetDatasetRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -57815,7 +57831,7 @@ final class UpdateDatasetRequest extends ProtoMessage {
   ///   * `display_name`
   ///   * `description`
   ///   * `labels`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateDatasetRequest({required this.dataset, required this.updateMask})
     : super(fullyQualifiedName);
@@ -57829,7 +57845,7 @@ final class UpdateDatasetRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -57858,7 +57874,7 @@ final class UpdateDatasetVersionRequest extends ProtoMessage {
   /// `google.protobuf.FieldMask`. Updatable fields:
   ///
   ///   * `display_name`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateDatasetVersionRequest({
     required this.datasetVersion,
@@ -57874,7 +57890,7 @@ final class UpdateDatasetVersionRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -57922,7 +57938,7 @@ final class ListDatasetsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   /// A comma-separated list of fields to order by, sorted in ascending order.
   /// Use "desc" after a field name for descending.
@@ -57963,7 +57979,7 @@ final class ListDatasetsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       orderBy: switch (json['orderBy']) {
         null => '',
@@ -58408,7 +58424,7 @@ final class GetDatasetVersionRequest extends ProtoMessage {
   final String name;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   GetDatasetVersionRequest({required this.name, this.readMask})
     : super(fullyQualifiedName);
@@ -58422,7 +58438,7 @@ final class GetDatasetVersionRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -58458,7 +58474,7 @@ final class ListDatasetVersionsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Optional. Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   /// Optional. A comma-separated list of fields to order by, sorted in ascending
   /// order. Use "desc" after a field name for descending.
@@ -58494,7 +58510,7 @@ final class ListDatasetVersionsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       orderBy: switch (json['orderBy']) {
         null => '',
@@ -58656,7 +58672,7 @@ final class ListDataItemsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   /// A comma-separated list of fields to order by, sorted in ascending order.
   /// Use "desc" after a field name for descending.
@@ -58692,7 +58708,7 @@ final class ListDataItemsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       orderBy: switch (json['orderBy']) {
         null => '',
@@ -58827,7 +58843,7 @@ final class SearchDataItemsRequest extends ProtoMessage {
 
   /// Mask specifying which fields of
   /// `DataItemView` to read.
-  final protobuf.FieldMask? fieldMask;
+  final protobuf.WktFieldMask? fieldMask;
 
   /// If set, only up to this many of Annotations will be returned per
   /// DataItemView. The maximum value is 1000. If not set, the maximum value will
@@ -58904,7 +58920,7 @@ final class SearchDataItemsRequest extends ProtoMessage {
       },
       fieldMask: switch (json['fieldMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       annotationsLimit: switch (json['annotationsLimit']) {
         null => 0,
@@ -59139,7 +59155,7 @@ final class ListSavedQueriesRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   /// A comma-separated list of fields to order by, sorted in ascending order.
   /// Use "desc" after a field name for descending.
@@ -59175,7 +59191,7 @@ final class ListSavedQueriesRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       orderBy: switch (json['orderBy']) {
         null => '',
@@ -59298,7 +59314,7 @@ final class GetAnnotationSpecRequest extends ProtoMessage {
   final String name;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   GetAnnotationSpecRequest({required this.name, this.readMask})
     : super(fullyQualifiedName);
@@ -59312,7 +59328,7 @@ final class GetAnnotationSpecRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -59348,7 +59364,7 @@ final class ListAnnotationsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   /// A comma-separated list of fields to order by, sorted in ascending order.
   /// Use "desc" after a field name for descending.
@@ -59384,7 +59400,7 @@ final class ListAnnotationsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       orderBy: switch (json['orderBy']) {
         null => '',
@@ -60400,10 +60416,10 @@ final class DatasetVersion extends ProtoMessage {
   final String name;
 
   /// Output only. Timestamp when this DatasetVersion was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this DatasetVersion was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Used to perform consistent read-modify-write updates. If not set, a blind
   /// "overwrite" update happens.
@@ -60418,7 +60434,7 @@ final class DatasetVersion extends ProtoMessage {
   final String displayName;
 
   /// Required. Output only. Additional information about the DatasetVersion.
-  final protobuf.Value? metadata;
+  final protobuf.WktValue? metadata;
 
   /// Output only. Reference to the public base model last used by the dataset
   /// version. Only set for prompt dataset versions.
@@ -60452,11 +60468,11 @@ final class DatasetVersion extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -60472,7 +60488,7 @@ final class DatasetVersion extends ProtoMessage {
       },
       metadata: switch ((json.containsKey('metadata'), json['metadata'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       modelReference: switch (json['modelReference']) {
         null => '',
@@ -60658,7 +60674,7 @@ final class DeploymentResourcePool extends ProtoMessage {
   final bool disableContainerLogging;
 
   /// Output only. Timestamp when this DeploymentResourcePool was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Reserved for future use.
   final bool satisfiesPzs;
@@ -60702,7 +60718,7 @@ final class DeploymentResourcePool extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       satisfiesPzs: switch (json['satisfiesPzs']) {
         null => false,
@@ -60992,7 +61008,7 @@ final class UpdateDeploymentResourcePoolRequest extends ProtoMessage {
   final DeploymentResourcePool? deploymentResourcePool;
 
   /// Required. The list of fields to update.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateDeploymentResourcePoolRequest({
     required this.deploymentResourcePool,
@@ -61008,7 +61024,7 @@ final class UpdateDeploymentResourcePoolRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -61315,10 +61331,10 @@ final class Endpoint extends ProtoMessage {
   final Map<String, String> labels;
 
   /// Output only. Timestamp when this Endpoint was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Endpoint was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Customer-managed encryption key spec for an Endpoint. If set, this
   /// Endpoint and all sub-resources of this Endpoint will be secured by
@@ -61468,11 +61484,11 @@ final class Endpoint extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       encryptionSpec: switch (json['encryptionSpec']) {
         null => null,
@@ -61633,7 +61649,7 @@ final class DeployedModel extends ProtoMessage {
   final String displayName;
 
   /// Output only. Timestamp when the DeployedModel was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Explanation configuration for this DeployedModel.
   ///
@@ -61782,7 +61798,7 @@ final class DeployedModel extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       explanationSpec: switch (json['explanationSpec']) {
         null => null,
@@ -61901,7 +61917,7 @@ final class DeployedModel_Status extends ProtoMessage {
   final String message;
 
   /// Output only. The time at which the status was last updated.
-  final protobuf.Timestamp? lastUpdateTime;
+  final protobuf.WktTimestamp? lastUpdateTime;
 
   /// Output only. The number of available replicas of the deployed model.
   final int availableReplicaCount;
@@ -61921,7 +61937,7 @@ final class DeployedModel_Status extends ProtoMessage {
       },
       lastUpdateTime: switch (json['lastUpdateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       availableReplicaCount: switch (json['availableReplicaCount']) {
         null => 0,
@@ -62186,7 +62202,7 @@ final class ClientConnectionConfig extends ProtoMessage {
       'google.cloud.aiplatform.v1beta1.ClientConnectionConfig';
 
   /// Customizable online prediction request timeout.
-  final protobuf.Duration? inferenceTimeout;
+  final protobuf.WktDuration? inferenceTimeout;
 
   ClientConnectionConfig({this.inferenceTimeout}) : super(fullyQualifiedName);
 
@@ -62195,7 +62211,7 @@ final class ClientConnectionConfig extends ProtoMessage {
     return ClientConnectionConfig(
       inferenceTimeout: switch (json['inferenceTimeout']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
     );
   }
@@ -62704,7 +62720,7 @@ final class ListEndpointsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Optional. Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListEndpointsRequest({
     required this.parent,
@@ -62735,7 +62751,7 @@ final class ListEndpointsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -62819,7 +62835,7 @@ final class UpdateEndpointRequest extends ProtoMessage {
 
   /// Required. The update mask applies to the resource. See
   /// `google.protobuf.FieldMask`.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateEndpointRequest({required this.endpoint, required this.updateMask})
     : super(fullyQualifiedName);
@@ -62833,7 +62849,7 @@ final class UpdateEndpointRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -63337,7 +63353,7 @@ final class MutateDeployedModelRequest extends ProtoMessage {
 
   /// Required. The update mask applies to the resource. See
   /// `google.protobuf.FieldMask`.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   MutateDeployedModelRequest({
     required this.endpoint,
@@ -63358,7 +63374,7 @@ final class MutateDeployedModelRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -63455,10 +63471,10 @@ final class EntityType extends ProtoMessage {
   final String description;
 
   /// Output only. Timestamp when this EntityType was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this EntityType was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. The labels with user-defined metadata to organize your
   /// EntityTypes.
@@ -63528,11 +63544,11 @@ final class EntityType extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -63750,7 +63766,7 @@ final class EvaluatedAnnotation extends ProtoMessage {
   ///
   /// The schema of the prediction is stored in
   /// `ModelEvaluation.annotation_schema_uri`
-  final List<protobuf.Value> predictions;
+  final List<protobuf.WktValue> predictions;
 
   /// Output only. The ground truth Annotations, i.e. the Annotations that exist
   /// in the test data the Model is evaluated on.
@@ -63769,11 +63785,11 @@ final class EvaluatedAnnotation extends ProtoMessage {
   ///
   /// The schema of the ground truth is stored in
   /// `ModelEvaluation.annotation_schema_uri`
-  final List<protobuf.Value> groundTruths;
+  final List<protobuf.WktValue> groundTruths;
 
   /// Output only. The data item payload that the Model predicted this
   /// EvaluatedAnnotation on.
-  final protobuf.Value? dataItemPayload;
+  final protobuf.WktValue? dataItemPayload;
 
   /// Output only. ID of the EvaluatedDataItemView under the same ancestor
   /// ModelEvaluation. The EvaluatedDataItemView consists of all ground truths
@@ -63816,12 +63832,12 @@ final class EvaluatedAnnotation extends ProtoMessage {
       },
       predictions: switch (json['predictions']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"predictions" is not a list'),
       },
       groundTruths: switch (json['groundTruths']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"groundTruths" is not a list'),
       },
       dataItemPayload: switch ((
@@ -63829,7 +63845,7 @@ final class EvaluatedAnnotation extends ProtoMessage {
         json['dataItemPayload'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       evaluatedDataItemViewId: switch (json['evaluatedDataItemViewId']) {
         null => '',
@@ -64339,11 +64355,11 @@ final class AgentEvent extends ProtoMessage {
   final Content? content;
 
   /// Optional. The timestamp when the event occurred.
-  final protobuf.Timestamp? eventTime;
+  final protobuf.WktTimestamp? eventTime;
 
   /// Optional. The change in the session state caused by this event. This is a
   /// key-value map of fields that were modified or added by the event.
-  final protobuf.Struct? stateDelta;
+  final protobuf.WktStruct? stateDelta;
 
   /// Optional. The list of tools that were active/available to the agent at the
   /// time of this event. This overrides the `AgentConfig.tools` if set.
@@ -64370,11 +64386,11 @@ final class AgentEvent extends ProtoMessage {
       },
       eventTime: switch (json['eventTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       stateDelta: switch (json['stateDelta']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       activeTools: switch (json['activeTools']) {
         null => [],
@@ -65259,7 +65275,7 @@ final class MetricMetadata extends ProtoMessage {
   final MetricMetadata_ScoreRange? scoreRange;
 
   /// Optional. Flexible metadata for user-defined attributes.
-  final protobuf.Struct? otherMetadata;
+  final protobuf.WktStruct? otherMetadata;
 
   MetricMetadata({this.title = '', this.scoreRange, this.otherMetadata})
     : super(fullyQualifiedName);
@@ -65277,7 +65293,7 @@ final class MetricMetadata extends ProtoMessage {
       },
       otherMetadata: switch (json['otherMetadata']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
     );
   }
@@ -65803,11 +65819,11 @@ final class EvaluationInstance_DeprecatedAgentData_AgentEvent
   final Content? content;
 
   /// Optional. The timestamp when the event occurred.
-  final protobuf.Timestamp? eventTime;
+  final protobuf.WktTimestamp? eventTime;
 
   /// Optional. The change in the session state caused by this event. This is
   /// a key-value map of fields that were modified or added by the event.
-  final protobuf.Struct? stateDelta;
+  final protobuf.WktStruct? stateDelta;
 
   /// Optional. The list of tools that were active/available to the agent at
   /// the time of this event. This overrides the `AgentConfig.tools` if set.
@@ -65836,11 +65852,11 @@ final class EvaluationInstance_DeprecatedAgentData_AgentEvent
       },
       eventTime: switch (json['eventTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       stateDelta: switch (json['stateDelta']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       activeTools: switch (json['activeTools']) {
         null => [],
@@ -67066,7 +67082,7 @@ final class PredefinedMetricSpec extends ProtoMessage {
   final String metricSpecName;
 
   /// Optional. The parameters needed to run the pre-defined metric.
-  final protobuf.Struct? metricSpecParameters;
+  final protobuf.WktStruct? metricSpecParameters;
 
   PredefinedMetricSpec({
     required this.metricSpecName,
@@ -67082,7 +67098,7 @@ final class PredefinedMetricSpec extends ProtoMessage {
       },
       metricSpecParameters: switch (json['metricSpecParameters']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
     );
   }
@@ -67110,7 +67126,7 @@ final class ComputationBasedMetricSpec extends ProtoMessage {
 
   /// Optional. A map of parameters for the metric, e.g. {"rouge_type":
   /// "rougeL"}.
-  final protobuf.Struct? parameters;
+  final protobuf.WktStruct? parameters;
 
   ComputationBasedMetricSpec({required this.type, this.parameters})
     : super(fullyQualifiedName);
@@ -67125,7 +67141,7 @@ final class ComputationBasedMetricSpec extends ProtoMessage {
       },
       parameters: switch (json['parameters']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
     );
   }
@@ -67206,7 +67222,7 @@ final class LlmbasedMetricSpec extends ProtoMessage {
   final AutoraterConfig? judgeAutoraterConfig;
 
   /// Optional. Optional additional configuration for the metric.
-  final protobuf.Struct? additionalConfig;
+  final protobuf.WktStruct? additionalConfig;
 
   /// Optional. The parser config for the metric result.
   final EvaluationParserConfig? resultParserConfig;
@@ -67252,7 +67268,7 @@ final class LlmbasedMetricSpec extends ProtoMessage {
       },
       additionalConfig: switch (json['additionalConfig']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       resultParserConfig: switch (json['resultParserConfig']) {
         null => null,
@@ -73781,7 +73797,7 @@ final class Event extends ProtoMessage {
   final String execution;
 
   /// Output only. Time the Event occurred.
-  final protobuf.Timestamp? eventTime;
+  final protobuf.WktTimestamp? eventTime;
 
   /// Required. The type of the Event.
   final Event_Type type;
@@ -73820,7 +73836,7 @@ final class Event extends ProtoMessage {
       },
       eventTime: switch (json['eventTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       type: switch (json['type']) {
         null => Event_Type.$default,
@@ -74087,10 +74103,10 @@ final class ExampleStore extends ProtoMessage {
   final String description;
 
   /// Output only. Timestamp when this ExampleStore was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this ExampleStore was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Required. Example Store config.
   final ExampleStoreConfig? exampleStoreConfig;
@@ -74121,11 +74137,11 @@ final class ExampleStore extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       exampleStoreConfig: switch (json['exampleStoreConfig']) {
         null => null,
@@ -74528,7 +74544,7 @@ final class UpdateExampleStoreRequest extends ProtoMessage {
   ///
   ///    * `display_name`
   ///    * `description`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateExampleStoreRequest({required this.exampleStore, this.updateMask})
     : super(fullyQualifiedName);
@@ -74542,7 +74558,7 @@ final class UpdateExampleStoreRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -74786,7 +74802,7 @@ final class Example extends ProtoMessage {
   final String exampleId;
 
   /// Output only. Timestamp when this Example was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   Example({
     this.storedContentsExample,
@@ -74812,7 +74828,7 @@ final class Example extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -75356,10 +75372,10 @@ final class Execution extends ProtoMessage {
   final Map<String, String> labels;
 
   /// Output only. Timestamp when this Execution was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Execution was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// The title of the schema describing the metadata.
   ///
@@ -75378,7 +75394,7 @@ final class Execution extends ProtoMessage {
   /// Properties of the Execution.
   /// Top level metadata keys' heading and trailing spaces will be trimmed.
   /// The size of this field should not exceed 200KB.
-  final protobuf.Struct? metadata;
+  final protobuf.WktStruct? metadata;
 
   /// Description of the Execution
   final String description;
@@ -75426,11 +75442,11 @@ final class Execution extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       schemaTitle: switch (json['schemaTitle']) {
         null => '',
@@ -75442,7 +75458,7 @@ final class Execution extends ProtoMessage {
       },
       metadata: switch (json['metadata']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       description: switch (json['description']) {
         null => '',
@@ -75706,7 +75722,7 @@ final class Attribution extends ProtoMessage {
   /// `Endpoint.deployed_models`
   /// object, points to the schema file that describes the features and their
   /// attribution values (if it is populated).
-  final protobuf.Value? featureAttributions;
+  final protobuf.WktValue? featureAttributions;
 
   /// Output only. The index that locates the explained prediction output.
   ///
@@ -75782,7 +75798,7 @@ final class Attribution extends ProtoMessage {
         json['featureAttributions'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       outputIndex: switch (json['outputIndex']) {
         null => [],
@@ -75963,7 +75979,7 @@ final class ExplanationParameters extends ProtoMessage {
   ///
   /// Only applicable to Models that predict multiple outputs (e,g, multi-class
   /// Models that predict multiple classes).
-  final protobuf.ListValue? outputIndices;
+  final protobuf.WktListValue? outputIndices;
 
   ExplanationParameters({
     this.sampledShapleyAttribution,
@@ -76000,7 +76016,7 @@ final class ExplanationParameters extends ProtoMessage {
       },
       outputIndices: switch (json['outputIndices']) {
         null => null,
-        Object $1 => protobuf.ListValue.fromJson($1),
+        Object $1 => protobuf.WktListValue.fromJson($1),
       },
     );
   }
@@ -76416,7 +76432,7 @@ final class Examples extends ProtoMessage {
   /// same as `metadata` and
   /// should match
   /// [NearestNeighborSearchConfig](https://cloud.google.com/vertex-ai/docs/explainable-ai/configuring-explanations-example-based#nearest-neighbor-search-config).
-  final protobuf.Value? nearestNeighborSearchConfig;
+  final protobuf.WktValue? nearestNeighborSearchConfig;
 
   /// Simplified preset configuration, which automatically sets configuration
   /// values based on the desired query speed-precision trade-off and modality.
@@ -76449,7 +76465,7 @@ final class Examples extends ProtoMessage {
         json['nearestNeighborSearchConfig'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       presets: switch (json['presets']) {
         null => null,
@@ -76761,7 +76777,7 @@ final class ExplanationMetadataOverride_InputMetadataOverride
   /// `ExplanationMetadata.InputMetadata`
   /// object of the corresponding feature's input metadata. If it's not
   /// specified, the original baselines are not overridden.
-  final List<protobuf.Value> inputBaselines;
+  final List<protobuf.WktValue> inputBaselines;
 
   ExplanationMetadataOverride_InputMetadataOverride({
     this.inputBaselines = const [],
@@ -76774,7 +76790,7 @@ final class ExplanationMetadataOverride_InputMetadataOverride
     return ExplanationMetadataOverride_InputMetadataOverride(
       inputBaselines: switch (json['inputBaselines']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"inputBaselines" is not a list'),
       },
     );
@@ -77087,7 +77103,7 @@ final class ExplanationMetadata_InputMetadata extends ProtoMessage {
   /// [Model's][google.cloud.aiplatform.v1beta1.DeployedModel.model]
   /// [PredictSchemata's][google.cloud.aiplatform.v1beta1.Model.predict_schemata]
   /// `instance_schema_uri`.
-  final List<protobuf.Value> inputBaselines;
+  final List<protobuf.WktValue> inputBaselines;
 
   /// Name of the input tensor for this feature. Required and is only
   /// applicable to Vertex AI-provided images for Tensorflow.
@@ -77140,7 +77156,7 @@ final class ExplanationMetadata_InputMetadata extends ProtoMessage {
   /// The shape of each baseline should match the shape of the encoded tensor.
   /// If a scalar is provided, Vertex AI broadcasts to the same shape as the
   /// encoded tensor.
-  final List<protobuf.Value> encodedBaselines;
+  final List<protobuf.WktValue> encodedBaselines;
 
   /// Visualization configurations for image explanation.
   final ExplanationMetadata_InputMetadata_Visualization? visualization;
@@ -77173,7 +77189,7 @@ final class ExplanationMetadata_InputMetadata extends ProtoMessage {
     return ExplanationMetadata_InputMetadata(
       inputBaselines: switch (json['inputBaselines']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"inputBaselines" is not a list'),
       },
       inputTensorName: switch (json['inputTensorName']) {
@@ -77212,7 +77228,7 @@ final class ExplanationMetadata_InputMetadata extends ProtoMessage {
       },
       encodedBaselines: switch (json['encodedBaselines']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"encodedBaselines" is not a list'),
       },
       visualization: switch (json['visualization']) {
@@ -77754,7 +77770,7 @@ final class ExplanationMetadata_OutputMetadata extends ProtoMessage {
   /// `Attribution.output_display_name`
   /// is populated by locating in the mapping with
   /// `Attribution.output_index`.
-  final protobuf.Value? indexDisplayNameMapping;
+  final protobuf.WktValue? indexDisplayNameMapping;
 
   /// Specify a field name in the prediction to look for the display name.
   ///
@@ -77784,7 +77800,7 @@ final class ExplanationMetadata_OutputMetadata extends ProtoMessage {
         json['indexDisplayNameMapping'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       displayNameMappingKey: switch (json['displayNameMappingKey']) {
         null => null,
@@ -77834,10 +77850,10 @@ final class Extension extends ProtoMessage {
   final String description;
 
   /// Output only. Timestamp when this Extension was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Extension was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Used to perform consistent read-modify-write updates. If not set,
   /// a blind "overwrite" update happens.
@@ -77898,11 +77914,11 @@ final class Extension extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -78472,7 +78488,7 @@ final class RuntimeConfig extends ProtoMessage {
   /// param value as the value.
   /// E.g. If this operation requires a param "name" to be set to "abc". you can
   /// set this to something like {"name": "abc"}.
-  final protobuf.Struct? defaultParams;
+  final protobuf.WktStruct? defaultParams;
 
   RuntimeConfig({
     this.codeInterpreterRuntimeConfig,
@@ -78497,7 +78513,7 @@ final class RuntimeConfig extends ProtoMessage {
           },
       defaultParams: switch (json['defaultParams']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
     );
   }
@@ -78679,7 +78695,7 @@ final class ExecuteExtensionRequest extends ProtoMessage {
   /// param value as the value.
   /// E.g. If this operation requires a param "name" to be set to "abc". you can
   /// set this to something like {"name": "abc"}.
-  final protobuf.Struct? operationParams;
+  final protobuf.WktStruct? operationParams;
 
   /// Optional. Auth config provided at runtime to override the default value in
   /// `Extension.manifest.auth_config`.
@@ -78707,7 +78723,7 @@ final class ExecuteExtensionRequest extends ProtoMessage {
       },
       operationParams: switch (json['operationParams']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       runtimeAuthConfig: switch (json['runtimeAuthConfig']) {
         null => null,
@@ -78977,7 +78993,7 @@ final class UpdateExtensionRequest extends ProtoMessage {
   ///    * `runtime_config`
   ///    * `tool_use_examples`
   ///    * `manifest.description`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateExtensionRequest({required this.extension, required this.updateMask})
     : super(fullyQualifiedName);
@@ -78991,7 +79007,7 @@ final class UpdateExtensionRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -79202,11 +79218,11 @@ final class Feature extends ProtoMessage {
 
   /// Output only. Only applicable for Vertex AI Feature Store (Legacy).
   /// Timestamp when this EntityType was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Only applicable for Vertex AI Feature Store (Legacy).
   /// Timestamp when this EntityType was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. The labels with user-defined metadata to organize your Features.
   ///
@@ -79311,11 +79327,11 @@ final class Feature extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -79564,10 +79580,10 @@ final class FeatureGroup extends ProtoMessage {
   final String name;
 
   /// Output only. Timestamp when this FeatureGroup was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this FeatureGroup was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Used to perform consistent read-modify-write updates. If not set,
   /// a blind "overwrite" update happens.
@@ -79628,11 +79644,11 @@ final class FeatureGroup extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -79859,10 +79875,10 @@ final class FeatureMonitor extends ProtoMessage {
   final String name;
 
   /// Output only. Timestamp when this FeatureMonitor was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this FeatureMonitor was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Used to perform consistent read-modify-write updates. If not set,
   /// a blind "overwrite" update happens.
@@ -79910,11 +79926,11 @@ final class FeatureMonitor extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -80097,7 +80113,7 @@ final class FeatureStatsAndAnomaly extends ProtoMessage {
 
   /// Feature stats. e.g. histogram buckets.
   /// In the format of tensorflow.metadata.v0.DatasetFeatureStatistics.
-  final protobuf.Value? featureStats;
+  final protobuf.WktValue? featureStats;
 
   /// Deviation from the current stats to baseline stats.
   ///   1. For categorical feature, the distribution distance is calculated by
@@ -80115,7 +80131,7 @@ final class FeatureStatsAndAnomaly extends ProtoMessage {
   final bool driftDetected;
 
   /// The timestamp we take snapshot for feature values to generate stats.
-  final protobuf.Timestamp? statsTime;
+  final protobuf.WktTimestamp? statsTime;
 
   /// The ID of the FeatureMonitorJob that generated this FeatureStatsAndAnomaly.
   final int featureMonitorJobId;
@@ -80147,7 +80163,7 @@ final class FeatureStatsAndAnomaly extends ProtoMessage {
         json['featureStats'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       distributionDeviation: switch (json['distributionDeviation']) {
         null => 0,
@@ -80163,7 +80179,7 @@ final class FeatureStatsAndAnomaly extends ProtoMessage {
       },
       statsTime: switch (json['statsTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       featureMonitorJobId: switch (json['featureMonitorJobId']) {
         null => 0,
@@ -80266,7 +80282,7 @@ final class FeatureMonitorJob extends ProtoMessage {
   /// Output only. Timestamp when this FeatureMonitorJob was created. Creation of
   /// a FeatureMonitorJob means that the job is pending / waiting for sufficient
   /// resources but may not have started running yet.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Final status of the FeatureMonitorJob.
   final Status? finalStatus;
@@ -80295,7 +80311,7 @@ final class FeatureMonitorJob extends ProtoMessage {
   final int driftBaseFeatureMonitorJobId;
 
   /// Output only. Data snapshot time comparing to which the drift is calculated.
-  final protobuf.Timestamp? driftBaseSnapshotTime;
+  final protobuf.WktTimestamp? driftBaseSnapshotTime;
 
   /// Output only. Feature selection config used when creating FeatureMonitorJob.
   final FeatureSelectionConfig? featureSelectionConfig;
@@ -80325,7 +80341,7 @@ final class FeatureMonitorJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       finalStatus: switch (json['finalStatus']) {
         null => null,
@@ -80354,7 +80370,7 @@ final class FeatureMonitorJob extends ProtoMessage {
           },
       driftBaseSnapshotTime: switch (json['driftBaseSnapshotTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       featureSelectionConfig: switch (json['featureSelectionConfig']) {
         null => null,
@@ -80533,13 +80549,13 @@ final class FeatureStatsAnomaly extends ProtoMessage {
   /// For objectives where time window doesn't make sense (e.g. Featurestore
   /// Snapshot Monitoring), start_time is only used to indicate the monitoring
   /// intervals, so it always equals to (end_time - monitoring_interval).
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// The end timestamp of window where stats were generated.
   /// For objectives where time window doesn't make sense (e.g. Featurestore
   /// Snapshot Monitoring), end_time indicates the timestamp of the data used to
   /// generate stats (e.g. timestamp we take snapshots for feature values).
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   FeatureStatsAnomaly({
     this.score = 0,
@@ -80576,11 +80592,11 @@ final class FeatureStatsAnomaly extends ProtoMessage {
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -80635,10 +80651,10 @@ final class FeatureOnlineStore extends ProtoMessage {
   final String name;
 
   /// Output only. Timestamp when this FeatureOnlineStore was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this FeatureOnlineStore was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Used to perform consistent read-modify-write updates. If not set,
   /// a blind "overwrite" update happens.
@@ -80711,11 +80727,11 @@ final class FeatureOnlineStore extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -81402,7 +81418,7 @@ final class UpdateFeatureOnlineStoreRequest extends ProtoMessage {
   ///   * `bigtable`
   ///   * `bigtable.auto_scaling`
   ///   * `bigtable.enable_multi_region_replica`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateFeatureOnlineStoreRequest({
     required this.featureOnlineStore,
@@ -81418,7 +81434,7 @@ final class UpdateFeatureOnlineStoreRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -81778,7 +81794,7 @@ final class UpdateFeatureViewRequest extends ProtoMessage {
   ///   * `feature_registry_source.feature_groups`
   ///   * `sync_config`
   ///   * `sync_config.cron`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateFeatureViewRequest({required this.featureView, this.updateMask})
     : super(fullyQualifiedName);
@@ -81792,7 +81808,7 @@ final class UpdateFeatureViewRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -82391,7 +82407,7 @@ final class FetchFeatureValuesResponse extends ProtoMessage {
   final FetchFeatureValuesResponse_FeatureNameValuePairList? keyValues;
 
   /// Feature values in proto Struct format.
-  final protobuf.Struct? protoStruct;
+  final protobuf.WktStruct? protoStruct;
 
   /// The data key associated with this response.
   /// Will only be populated for
@@ -82412,7 +82428,7 @@ final class FetchFeatureValuesResponse extends ProtoMessage {
       },
       protoStruct: switch (json['protoStruct']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       dataKey: switch (json['dataKey']) {
         null => null,
@@ -83385,7 +83401,7 @@ final class FeatureViewDirectWriteRequest_DataKeyAndFeatureValues_Feature_Featur
   /// The feature timestamp to store with this value.
   /// If not set, then the Feature Store server will generate a timestamp
   /// when it receives the write request.
-  final protobuf.Timestamp? timestamp;
+  final protobuf.WktTimestamp? timestamp;
 
   FeatureViewDirectWriteRequest_DataKeyAndFeatureValues_Feature_FeatureValueAndTimestamp({
     this.value,
@@ -83403,7 +83419,7 @@ final class FeatureViewDirectWriteRequest_DataKeyAndFeatureValues_Feature_Featur
       },
       timestamp: switch (json['timestamp']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -83488,7 +83504,7 @@ final class FeatureViewDirectWriteResponse_WriteResponse extends ProtoMessage {
   /// If
   /// `FeatureViewDirectWriteResponse.status`
   /// is not OK, this field is not populated.
-  final protobuf.Timestamp? onlineStoreWriteTime;
+  final protobuf.WktTimestamp? onlineStoreWriteTime;
 
   FeatureViewDirectWriteResponse_WriteResponse({
     this.dataKey,
@@ -83504,7 +83520,7 @@ final class FeatureViewDirectWriteResponse_WriteResponse extends ProtoMessage {
       },
       onlineStoreWriteTime: switch (json['onlineStoreWriteTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -83560,7 +83576,7 @@ final class GenerateFetchAccessTokenResponse extends ProtoMessage {
   final String accessToken;
 
   /// Token expiration time. This is always set
-  final protobuf.Timestamp? expireTime;
+  final protobuf.WktTimestamp? expireTime;
 
   GenerateFetchAccessTokenResponse({this.accessToken = '', this.expireTime})
     : super(fullyQualifiedName);
@@ -83574,7 +83590,7 @@ final class GenerateFetchAccessTokenResponse extends ProtoMessage {
       },
       expireTime: switch (json['expireTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -83870,7 +83886,7 @@ final class UpdateFeatureGroupRequest extends ProtoMessage {
   ///   * `description`
   ///   * `big_query`
   ///   * `big_query.entity_id_columns`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateFeatureGroupRequest({required this.featureGroup, this.updateMask})
     : super(fullyQualifiedName);
@@ -83884,7 +83900,7 @@ final class UpdateFeatureGroupRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -84167,7 +84183,7 @@ final class UpdateFeatureMonitorRequest extends ProtoMessage {
   /// Updatable fields:
   ///
   ///   * `labels`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateFeatureMonitorRequest({required this.featureMonitor, this.updateMask})
     : super(fullyQualifiedName);
@@ -84181,7 +84197,7 @@ final class UpdateFeatureMonitorRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -84769,10 +84785,10 @@ final class FeatureView extends ProtoMessage {
   final String name;
 
   /// Output only. Timestamp when this FeatureView was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this FeatureView was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Used to perform consistent read-modify-write updates. If not set,
   /// a blind "overwrite" update happens.
@@ -84874,11 +84890,11 @@ final class FeatureView extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -85725,7 +85741,7 @@ final class FeatureViewSync extends ProtoMessage {
   /// Output only. Time when this FeatureViewSync is created. Creation of a
   /// FeatureViewSync means that the job is pending / waiting for sufficient
   /// resources but may not have started the actual data transfer yet.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Time when this FeatureViewSync is finished.
   final Interval? runTime;
@@ -85761,7 +85777,7 @@ final class FeatureViewSync extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       runTime: switch (json['runTime']) {
         null => null,
@@ -85822,7 +85838,7 @@ final class FeatureViewSync_SyncSummary extends ProtoMessage {
 
   /// Lower bound of the system time watermark for the sync job. This is only
   /// set for continuously syncing feature views.
-  final protobuf.Timestamp? systemWatermarkTime;
+  final protobuf.WktTimestamp? systemWatermarkTime;
 
   FeatureViewSync_SyncSummary({
     this.rowSynced = 0,
@@ -85843,7 +85859,7 @@ final class FeatureViewSync_SyncSummary extends ProtoMessage {
       },
       systemWatermarkTime: switch (json['systemWatermarkTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -85877,10 +85893,10 @@ final class Featurestore extends ProtoMessage {
   final String name;
 
   /// Output only. Timestamp when this Featurestore was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Featurestore was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Used to perform consistent read-modify-write updates. If not set,
   /// a blind "overwrite" update happens.
@@ -85950,11 +85966,11 @@ final class Featurestore extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -86273,7 +86289,7 @@ final class FeaturestoreMonitoringConfig_SnapshotAnalysis extends ProtoMessage {
   /// are set when creating/updating EntityTypes/Features,
   /// `monitoring_interval_days`
   /// will be used.
-  final protobuf.Duration? monitoringInterval;
+  final protobuf.WktDuration? monitoringInterval;
 
   /// Configuration of the snapshot analysis based monitoring pipeline
   /// running interval. The value indicates number of days.
@@ -86300,7 +86316,7 @@ final class FeaturestoreMonitoringConfig_SnapshotAnalysis extends ProtoMessage {
       },
       monitoringInterval: switch (json['monitoringInterval']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       monitoringIntervalDays: switch (json['monitoringIntervalDays']) {
         null => 0,
@@ -87142,7 +87158,7 @@ final class FeatureValue_Metadata extends ProtoMessage {
   /// Legacy Feature Store: For streaming ingestion, the time, aligned by days,
   /// must be no older than five years (1825 days) and no later than one year
   /// (366 days) in the future.
-  final protobuf.Timestamp? generateTime;
+  final protobuf.WktTimestamp? generateTime;
 
   FeatureValue_Metadata({this.generateTime}) : super(fullyQualifiedName);
 
@@ -87151,7 +87167,7 @@ final class FeatureValue_Metadata extends ProtoMessage {
     return FeatureValue_Metadata(
       generateTime: switch (json['generateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -87415,7 +87431,7 @@ final class ListFeaturestoresRequest extends ProtoMessage {
   final String orderBy;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListFeaturestoresRequest({
     required this.parent,
@@ -87451,7 +87467,7 @@ final class ListFeaturestoresRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -87553,7 +87569,7 @@ final class UpdateFeaturestoreRequest extends ProtoMessage {
   ///   * `online_serving_config.fixed_node_count`
   ///   * `online_serving_config.scaling`
   ///   * `online_storage_ttl_days`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateFeaturestoreRequest({required this.featurestore, this.updateMask})
     : super(fullyQualifiedName);
@@ -87567,7 +87583,7 @@ final class UpdateFeaturestoreRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -87643,7 +87659,7 @@ final class ImportFeatureValuesRequest extends ProtoMessage {
 
   /// Single Feature timestamp for all entities being imported. The
   /// timestamp must not have higher than millisecond precision.
-  final protobuf.Timestamp? featureTime;
+  final protobuf.WktTimestamp? featureTime;
 
   /// Required. The resource name of the EntityType grouping the Features for
   /// which values are being imported. Format:
@@ -87710,7 +87726,7 @@ final class ImportFeatureValuesRequest extends ProtoMessage {
       },
       featureTime: switch (json['featureTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       entityType: switch (json['entityType']) {
         null => '',
@@ -87956,7 +87972,7 @@ final class BatchReadFeatureValuesRequest extends ProtoMessage {
   /// Optional. Excludes Feature values with feature generation timestamp before
   /// this timestamp. If not set, retrieve oldest values kept in Feature Store.
   /// Timestamp, if present, must not have higher than millisecond precision.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   BatchReadFeatureValuesRequest({
     this.csvReadInstances,
@@ -88005,7 +88021,7 @@ final class BatchReadFeatureValuesRequest extends ProtoMessage {
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -88221,12 +88237,12 @@ final class ExportFeatureValuesRequest_SnapshotExport extends ProtoMessage {
   /// Exports Feature values as of this timestamp. If not set,
   /// retrieve values as of now. Timestamp, if present, must not have higher
   /// than millisecond precision.
-  final protobuf.Timestamp? snapshotTime;
+  final protobuf.WktTimestamp? snapshotTime;
 
   /// Excludes Feature values with feature generation timestamp before this
   /// timestamp. If not set, retrieve oldest values kept in Feature Store.
   /// Timestamp, if present, must not have higher than millisecond precision.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   ExportFeatureValuesRequest_SnapshotExport({this.snapshotTime, this.startTime})
     : super(fullyQualifiedName);
@@ -88236,11 +88252,11 @@ final class ExportFeatureValuesRequest_SnapshotExport extends ProtoMessage {
     return ExportFeatureValuesRequest_SnapshotExport(
       snapshotTime: switch (json['snapshotTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -88264,12 +88280,12 @@ final class ExportFeatureValuesRequest_FullExport extends ProtoMessage {
   /// Excludes Feature values with feature generation timestamp before this
   /// timestamp. If not set, retrieve oldest values kept in Feature Store.
   /// Timestamp, if present, must not have higher than millisecond precision.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Exports Feature values as of this timestamp. If not set,
   /// retrieve values as of now. Timestamp, if present, must not have higher
   /// than millisecond precision.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   ExportFeatureValuesRequest_FullExport({this.startTime, this.endTime})
     : super(fullyQualifiedName);
@@ -88279,11 +88295,11 @@ final class ExportFeatureValuesRequest_FullExport extends ProtoMessage {
     return ExportFeatureValuesRequest_FullExport(
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -88598,7 +88614,7 @@ final class ListEntityTypesRequest extends ProtoMessage {
   final String orderBy;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListEntityTypesRequest({
     required this.parent,
@@ -88634,7 +88650,7 @@ final class ListEntityTypesRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -88742,7 +88758,7 @@ final class UpdateEntityTypeRequest extends ProtoMessage {
   ///   * `monitoring_config.numerical_threshold_config.value`
   ///   * `monitoring_config.categorical_threshold_config.value`
   ///   * `offline_storage_ttl_days`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateEntityTypeRequest({required this.entityType, this.updateMask})
     : super(fullyQualifiedName);
@@ -88756,7 +88772,7 @@ final class UpdateEntityTypeRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -89081,7 +89097,7 @@ final class ListFeaturesRequest extends ProtoMessage {
   final String orderBy;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   /// Only applicable for Vertex AI Feature Store (Legacy).
   /// If set, return the most recent
@@ -89127,7 +89143,7 @@ final class ListFeaturesRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       latestStatsCount: switch (json['latestStatsCount']) {
         null => 0,
@@ -89431,7 +89447,7 @@ final class UpdateFeatureRequest extends ProtoMessage {
   ///   * `labels`
   ///   * `disable_monitoring` (Not supported for FeatureRegistryService Feature)
   ///   * `point_of_contact` (Not supported for FeaturestoreService FeatureStore)
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateFeatureRequest({required this.feature, this.updateMask})
     : super(fullyQualifiedName);
@@ -89445,7 +89461,7 @@ final class UpdateFeatureRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -90287,7 +90303,7 @@ final class UpdateCachedContentRequest extends ProtoMessage {
   final CachedContent? cachedContent;
 
   /// Required. The list of fields to update.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateCachedContentRequest({
     required this.cachedContent,
@@ -90303,7 +90319,7 @@ final class UpdateCachedContentRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -90829,20 +90845,20 @@ final class HyperparameterTuningJob extends ProtoMessage {
   final JobState state;
 
   /// Output only. Time when the HyperparameterTuningJob was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Time when the HyperparameterTuningJob for the first time
   /// entered the `JOB_STATE_RUNNING` state.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Time when the HyperparameterTuningJob entered any of the
   /// following states: `JOB_STATE_SUCCEEDED`, `JOB_STATE_FAILED`,
   /// `JOB_STATE_CANCELLED`.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   /// Output only. Time when the HyperparameterTuningJob was most recently
   /// updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. Only populated when job's state is JOB_STATE_FAILED or
   /// JOB_STATE_CANCELLED.
@@ -90931,19 +90947,19 @@ final class HyperparameterTuningJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       error: switch (json['error']) {
         null => null,
@@ -91041,7 +91057,7 @@ final class Index extends ProtoMessage {
   /// An additional information about the Index; the schema of the metadata can
   /// be found in
   /// `metadata_schema`.
-  final protobuf.Value? metadata;
+  final protobuf.WktValue? metadata;
 
   /// Output only. The pointers to DeployedIndexes created from this Index.
   /// An Index can be only deleted if all its DeployedIndexes had been undeployed
@@ -91062,7 +91078,7 @@ final class Index extends ProtoMessage {
   final Map<String, String> labels;
 
   /// Output only. Timestamp when this Index was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Index was most recently updated.
   /// This also includes any update to the contents of the Index.
@@ -91072,7 +91088,7 @@ final class Index extends ProtoMessage {
   /// little after the value of this timestamp, yet that does not mean their
   /// results are not already reflected in the Index. Result of any successfully
   /// completed Operation on the Index is reflected in it.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. Stats of the index resource.
   final IndexStats? indexStats;
@@ -91130,7 +91146,7 @@ final class Index extends ProtoMessage {
       },
       metadata: switch ((json.containsKey('metadata'), json['metadata'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       deployedIndexes: switch (json['deployedIndexes']) {
         null => [],
@@ -91151,11 +91167,11 @@ final class Index extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       indexStats: switch (json['indexStats']) {
         null => null,
@@ -91278,7 +91294,7 @@ final class IndexDatapoint extends ProtoMessage {
   final IndexDatapoint_CrowdingTag? crowdingTag;
 
   /// Optional. The key-value map of additional metadata for the datapoint.
-  final protobuf.Struct? embeddingMetadata;
+  final protobuf.WktStruct? embeddingMetadata;
 
   IndexDatapoint({
     required this.datapointId,
@@ -91326,7 +91342,7 @@ final class IndexDatapoint extends ProtoMessage {
       },
       embeddingMetadata: switch (json['embeddingMetadata']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
     );
   }
@@ -91707,13 +91723,13 @@ final class IndexEndpoint extends ProtoMessage {
   final Map<String, String> labels;
 
   /// Output only. Timestamp when this IndexEndpoint was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this IndexEndpoint was last updated.
   /// This timestamp is not updated when the endpoint's DeployedIndexes are
   /// updated, e.g. due to updates of the original Indexes they are the
   /// deployments of.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. The full name of the Google Compute Engine
   /// [network](https://cloud.google.com/compute/docs/networks-and-firewalls#networks)
@@ -91822,11 +91838,11 @@ final class IndexEndpoint extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       network: switch (json['network']) {
         null => '',
@@ -91927,7 +91943,7 @@ final class DeployedIndex extends ProtoMessage {
   final String displayName;
 
   /// Output only. Timestamp when the DeployedIndex was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Provides paths for users to send requests directly to the
   /// deployed index services running on Cloud via private services access. This
@@ -91950,7 +91966,7 @@ final class DeployedIndex extends ProtoMessage {
   /// Operations with
   /// `update_time`
   /// equal or before this sync time are contained in this DeployedIndex.
-  final protobuf.Timestamp? indexSyncTime;
+  final protobuf.WktTimestamp? indexSyncTime;
 
   /// Optional. A description of resources that the DeployedIndex uses, which to
   /// large degree are decided by Vertex AI, and optionally allows only a modest
@@ -92075,7 +92091,7 @@ final class DeployedIndex extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       privateEndpoints: switch (json['privateEndpoints']) {
         null => null,
@@ -92083,7 +92099,7 @@ final class DeployedIndex extends ProtoMessage {
       },
       indexSyncTime: switch (json['indexSyncTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       automaticResources: switch (json['automaticResources']) {
         null => null,
@@ -92459,7 +92475,7 @@ final class ListIndexEndpointsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Optional. Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListIndexEndpointsRequest({
     required this.parent,
@@ -92490,7 +92506,7 @@ final class ListIndexEndpointsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -92576,7 +92592,7 @@ final class UpdateIndexEndpointRequest extends ProtoMessage {
 
   /// Required. The update mask applies to the resource. See
   /// `google.protobuf.FieldMask`.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateIndexEndpointRequest({
     required this.indexEndpoint,
@@ -92592,7 +92608,7 @@ final class UpdateIndexEndpointRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -93114,7 +93130,7 @@ final class ListIndexesRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListIndexesRequest({
     required this.parent,
@@ -93145,7 +93161,7 @@ final class ListIndexesRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -93229,7 +93245,7 @@ final class UpdateIndexRequest extends ProtoMessage {
   /// The update mask applies to the resource.
   /// For the `FieldMask` definition, see
   /// `google.protobuf.FieldMask`.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateIndexRequest({required this.index, this.updateMask})
     : super(fullyQualifiedName);
@@ -93243,7 +93259,7 @@ final class UpdateIndexRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -93790,7 +93806,7 @@ final class UpsertDatapointsRequest extends ProtoMessage {
   /// Updatable fields:
   ///
   ///   * Use `all_restricts` to update both restricts and numeric_restricts.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpsertDatapointsRequest({
     required this.index,
@@ -93812,7 +93828,7 @@ final class UpsertDatapointsRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -94878,10 +94894,10 @@ final class SlackSource_SlackChannels_SlackChannel extends ProtoMessage {
   final String channelId;
 
   /// Optional. The starting timestamp for messages to import.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Optional. The ending timestamp for messages to import.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   SlackSource_SlackChannels_SlackChannel({
     required this.channelId,
@@ -94898,11 +94914,11 @@ final class SlackSource_SlackChannels_SlackChannel extends ProtoMessage {
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -95301,7 +95317,7 @@ final class ListCustomJobsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListCustomJobsRequest({
     required this.parent,
@@ -95332,7 +95348,7 @@ final class ListCustomJobsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -95591,7 +95607,7 @@ final class ListDataLabelingJobsRequest extends ProtoMessage {
   /// symbolic field paths. For example, the mask can be `paths: "name"`. The
   /// "name" here is a field in DataLabelingJob.
   /// If this field is not set, all fields of the DataLabelingJob are returned.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   /// A comma-separated list of fields to order by, sorted in ascending order by
   /// default.
@@ -95628,7 +95644,7 @@ final class ListDataLabelingJobsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       orderBy: switch (json['orderBy']) {
         null => '',
@@ -95900,7 +95916,7 @@ final class ListHyperparameterTuningJobsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListHyperparameterTuningJobsRequest({
     required this.parent,
@@ -95931,7 +95947,7 @@ final class ListHyperparameterTuningJobsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -96199,7 +96215,7 @@ final class ListNasJobsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListNasJobsRequest({
     required this.parent,
@@ -96230,7 +96246,7 @@ final class ListNasJobsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -96640,7 +96656,7 @@ final class ListBatchPredictionJobsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListBatchPredictionJobsRequest({
     required this.parent,
@@ -96671,7 +96687,7 @@ final class ListBatchPredictionJobsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -96900,11 +96916,11 @@ final class SearchModelDeploymentMonitoringStatsAnomaliesRequest
 
   /// The earliest timestamp of stats being generated.
   /// If not set, indicates fetching stats till the earliest possible one.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// The latest timestamp of stats being generated.
   /// If not set, indicates feching stats till the latest possible one.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   SearchModelDeploymentMonitoringStatsAnomaliesRequest({
     required this.modelDeploymentMonitoringJob,
@@ -96955,11 +96971,11 @@ final class SearchModelDeploymentMonitoringStatsAnomaliesRequest
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -97173,7 +97189,7 @@ final class ListModelDeploymentMonitoringJobsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListModelDeploymentMonitoringJobsRequest({
     required this.parent,
@@ -97204,7 +97220,7 @@ final class ListModelDeploymentMonitoringJobsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -97320,7 +97336,7 @@ final class UpdateModelDeploymentMonitoringJobRequest extends ProtoMessage {
   ///   * `model_deployment_monitoring_objective_configs.objective_config.training_dataset`
   ///   * `model_deployment_monitoring_objective_configs.objective_config.training_prediction_skew_detection_config`
   ///   * `model_deployment_monitoring_objective_configs.objective_config.prediction_drift_detection_config`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateModelDeploymentMonitoringJobRequest({
     required this.modelDeploymentMonitoringJob,
@@ -97337,7 +97353,7 @@ final class UpdateModelDeploymentMonitoringJobRequest extends ProtoMessage {
           },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -97553,7 +97569,7 @@ final class ComputeTokensRequest extends ProtoMessage {
   /// Optional. The instances that are the input to token computing API call.
   /// Schema is identical to the prediction schema of the text model, even for
   /// the non-text models, like chat models, or Codey models.
-  final List<protobuf.Value> instances;
+  final List<protobuf.WktValue> instances;
 
   /// Optional. The name of the publisher model requested to serve the
   /// prediction. Format:
@@ -97579,7 +97595,7 @@ final class ComputeTokensRequest extends ProtoMessage {
       },
       instances: switch (json['instances']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"instances" is not a list'),
       },
       model: switch (json['model']) {
@@ -98026,12 +98042,12 @@ final class DedicatedResources_ScaleToZeroSpec extends ProtoMessage {
   /// Optional. Minimum duration that a deployment will be scaled up before
   /// traffic is evaluated for potential scale-down. [MinValue=300] (5 minutes)
   /// [MaxValue=28800] (8 hours)
-  final protobuf.Duration? minScaleupPeriod;
+  final protobuf.WktDuration? minScaleupPeriod;
 
   /// Optional. Duration of no traffic before scaling to zero.
   /// [MinValue=300] (5 minutes)
   /// [MaxValue=28800] (8 hours)
-  final protobuf.Duration? idleScaledownPeriod;
+  final protobuf.WktDuration? idleScaledownPeriod;
 
   DedicatedResources_ScaleToZeroSpec({
     this.minScaleupPeriod,
@@ -98043,11 +98059,11 @@ final class DedicatedResources_ScaleToZeroSpec extends ProtoMessage {
     return DedicatedResources_ScaleToZeroSpec(
       minScaleupPeriod: switch (json['minScaleupPeriod']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       idleScaledownPeriod: switch (json['idleScaledownPeriod']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
     );
   }
@@ -98664,7 +98680,7 @@ final class FlexStart extends ProtoMessage {
   /// The max duration of the deployment is max_runtime_duration. The
   /// deployment will be terminated after the duration. The
   /// max_runtime_duration can be set up to 7 days.
-  final protobuf.Duration? maxRuntimeDuration;
+  final protobuf.WktDuration? maxRuntimeDuration;
 
   FlexStart({this.maxRuntimeDuration}) : super(fullyQualifiedName);
 
@@ -98673,7 +98689,7 @@ final class FlexStart extends ProtoMessage {
     return FlexStart(
       maxRuntimeDuration: switch (json['maxRuntimeDuration']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
     );
   }
@@ -99182,11 +99198,11 @@ final class Memory extends ProtoMessage {
   /// Optional. Timestamp of when this resource is considered expired.
   /// This is *always* provided on output, regardless of what `expiration` was
   /// sent on input.
-  final protobuf.Timestamp? expireTime;
+  final protobuf.WktTimestamp? expireTime;
 
   /// Optional. Input only. The TTL for this resource. The expiration time is
   /// computed: now + TTL.
-  final protobuf.Duration? ttl;
+  final protobuf.WktDuration? ttl;
 
   /// Identifier. The resource name of the Memory.
   /// Format:
@@ -99200,10 +99216,10 @@ final class Memory extends ProtoMessage {
   final String description;
 
   /// Output only. Timestamp when this Memory was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Memory was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Required. Semantic knowledge extracted from the source content.
   final String fact;
@@ -99230,11 +99246,11 @@ final class Memory extends ProtoMessage {
     return Memory(
       expireTime: switch (json['expireTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       ttl: switch (json['ttl']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       name: switch (json['name']) {
         null => '',
@@ -99250,11 +99266,11 @@ final class Memory extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       fact: switch (json['fact']) {
         null => '',
@@ -99435,7 +99451,7 @@ final class UpdateMemoryRequest extends ProtoMessage {
   ///    * `display_name`
   ///    * `description`
   ///    * `fact`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateMemoryRequest({required this.memory, this.updateMask})
     : super(fullyQualifiedName);
@@ -99449,7 +99465,7 @@ final class UpdateMemoryRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -99793,11 +99809,11 @@ final class GenerateMemoriesRequest_VertexSessionSource extends ProtoMessage {
   /// Optional. Time range to define which session events should be used to
   /// generate memories. Start time (inclusive) of the time range. If not set,
   /// the start time is unbounded.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Optional. End time (exclusive) of the time range. If not set, the end
   /// time is unbounded.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   GenerateMemoriesRequest_VertexSessionSource({
     required this.session,
@@ -99814,11 +99830,11 @@ final class GenerateMemoriesRequest_VertexSessionSource extends ProtoMessage {
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -100416,7 +100432,7 @@ final class MetadataSchema extends ProtoMessage {
   final MetadataSchema_MetadataSchemaType schemaType;
 
   /// Output only. Timestamp when this MetadataSchema was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Description of the Metadata Schema
   final String description;
@@ -100451,7 +100467,7 @@ final class MetadataSchema extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       description: switch (json['description']) {
         null => '',
@@ -101106,7 +101122,7 @@ final class UpdateArtifactRequest extends ProtoMessage {
   final Artifact? artifact;
 
   /// Optional. A FieldMask indicating which fields should be updated.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   /// If set to true, and the
   /// `Artifact` is not found, a new
@@ -101128,7 +101144,7 @@ final class UpdateArtifactRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       allowMissing: switch (json['allowMissing']) {
         null => false,
@@ -101609,7 +101625,7 @@ final class UpdateContextRequest extends ProtoMessage {
   final Context? context;
 
   /// Optional. A FieldMask indicating which fields should be updated.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   /// If set to true, and the `Context`
   /// is not found, a new `Context` is
@@ -101631,7 +101647,7 @@ final class UpdateContextRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       allowMissing: switch (json['allowMissing']) {
         null => false,
@@ -102376,7 +102392,7 @@ final class UpdateExecutionRequest extends ProtoMessage {
   final Execution? execution;
 
   /// Optional. A FieldMask indicating which fields should be updated.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   /// If set to true, and the
   /// `Execution` is not found, a new
@@ -102398,7 +102414,7 @@ final class UpdateExecutionRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       allowMissing: switch (json['allowMissing']) {
         null => false,
@@ -103024,10 +103040,10 @@ final class MetadataStore extends ProtoMessage {
   final String name;
 
   /// Output only. Timestamp when this MetadataStore was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this MetadataStore was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Customer-managed encryption key spec for a Metadata Store. If set, this
   /// Metadata Store and all sub-resources of this Metadata Store are secured
@@ -103062,11 +103078,11 @@ final class MetadataStore extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       encryptionSpec: switch (json['encryptionSpec']) {
         null => null,
@@ -103196,10 +103212,10 @@ final class MigratableResource extends ProtoMessage {
   /// Output only. Timestamp when the last migration attempt on this
   /// MigratableResource started. Will not be set if there's no migration attempt
   /// on this MigratableResource.
-  final protobuf.Timestamp? lastMigrateTime;
+  final protobuf.WktTimestamp? lastMigrateTime;
 
   /// Output only. Timestamp when this MigratableResource was last updated.
-  final protobuf.Timestamp? lastUpdateTime;
+  final protobuf.WktTimestamp? lastUpdateTime;
 
   MigratableResource({
     this.mlEngineModelVersion,
@@ -103231,11 +103247,11 @@ final class MigratableResource extends ProtoMessage {
       },
       lastMigrateTime: switch (json['lastMigrateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       lastUpdateTime: switch (json['lastUpdateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -104320,10 +104336,10 @@ final class Model extends ProtoMessage {
   final List<String> versionAliases;
 
   /// Output only. Timestamp when this version was created.
-  final protobuf.Timestamp? versionCreateTime;
+  final protobuf.WktTimestamp? versionCreateTime;
 
   /// Output only. Timestamp when this version was most recently updated.
-  final protobuf.Timestamp? versionUpdateTime;
+  final protobuf.WktTimestamp? versionUpdateTime;
 
   /// Required. The display name of the Model.
   /// The name can be up to 128 characters long and can consist of any UTF-8
@@ -104362,7 +104378,7 @@ final class Model extends ProtoMessage {
   /// metadata can be found in
   /// `metadata_schema`.
   /// Unset if the Model does not have any additional information.
-  final protobuf.Value? metadata;
+  final protobuf.WktValue? metadata;
 
   /// Output only. The formats in which this Model may be exported. If empty,
   /// this Model is not available for export.
@@ -104491,10 +104507,10 @@ final class Model extends ProtoMessage {
   final List<String> supportedOutputStorageFormats;
 
   /// Output only. Timestamp when this Model was uploaded into Vertex AI.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Model was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. The pointers to DeployedModels created from this Model. Note
   /// that Model could have been deployed to Endpoints in different Locations.
@@ -104635,11 +104651,11 @@ final class Model extends ProtoMessage {
       },
       versionCreateTime: switch (json['versionCreateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       versionUpdateTime: switch (json['versionUpdateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       displayName: switch (json['displayName']) {
         null => '',
@@ -104667,7 +104683,7 @@ final class Model extends ProtoMessage {
       },
       metadata: switch ((json.containsKey('metadata'), json['metadata'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       supportedExportFormats: switch (json['supportedExportFormats']) {
         null => [],
@@ -104718,11 +104734,11 @@ final class Model extends ProtoMessage {
           },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       deployedModels: switch (json['deployedModels']) {
         null => [],
@@ -105527,7 +105543,7 @@ final class ModelContainerSpec extends ProtoMessage {
 
   /// Immutable. Deployment timeout.
   /// Limit for deployment timeout is 2 hours.
-  final protobuf.Duration? deploymentTimeout;
+  final protobuf.WktDuration? deploymentTimeout;
 
   /// Immutable. The amount of the VM memory to reserve as the shared memory for
   /// the model in megabytes.
@@ -105605,7 +105621,7 @@ final class ModelContainerSpec extends ProtoMessage {
       },
       deploymentTimeout: switch (json['deploymentTimeout']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       sharedMemorySizeMb: switch (json['sharedMemorySizeMb']) {
         null => 0,
@@ -106275,7 +106291,7 @@ final class ModelDeploymentMonitoringJob extends ProtoMessage {
   /// `ModelDeploymentMonitoringJob.predict_instance_schema_uri`.
   /// If not set, we will generate predict schema from collected predict
   /// requests.
-  final protobuf.Value? samplePredictInstance;
+  final protobuf.WktValue? samplePredictInstance;
 
   /// YAML schema file uri describing the format of a single instance that you
   /// want Tensorflow Data Validation (TFDV) to analyze.
@@ -106300,7 +106316,7 @@ final class ModelDeploymentMonitoringJob extends ProtoMessage {
   /// The TTL of BigQuery tables in user projects which stores logs.
   /// A day is the basic unit of the TTL and we take the ceil of TTL/86400(a
   /// day). e.g. { second: 3600} indicates ttl = 1 day.
-  final protobuf.Duration? logTtl;
+  final protobuf.WktDuration? logTtl;
 
   /// The labels with user-defined metadata to organize your
   /// ModelDeploymentMonitoringJob.
@@ -106313,15 +106329,15 @@ final class ModelDeploymentMonitoringJob extends ProtoMessage {
   final Map<String, String> labels;
 
   /// Output only. Timestamp when this ModelDeploymentMonitoringJob was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this ModelDeploymentMonitoringJob was updated
   /// most recently.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. Timestamp when this monitoring pipeline will be scheduled to
   /// run for the next round.
-  final protobuf.Timestamp? nextScheduleTime;
+  final protobuf.WktTimestamp? nextScheduleTime;
 
   /// Stats anomalies base folder path.
   final GcsDestination? statsAnomaliesBaseDirectory;
@@ -106441,7 +106457,7 @@ final class ModelDeploymentMonitoringJob extends ProtoMessage {
         json['samplePredictInstance'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       analysisInstanceSchemaUri: switch (json['analysisInstanceSchemaUri']) {
         null => '',
@@ -106457,7 +106473,7 @@ final class ModelDeploymentMonitoringJob extends ProtoMessage {
       },
       logTtl: switch (json['logTtl']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -106469,15 +106485,15 @@ final class ModelDeploymentMonitoringJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       nextScheduleTime: switch (json['nextScheduleTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       statsAnomaliesBaseDirectory:
           switch (json['statsAnomaliesBaseDirectory']) {
@@ -106572,7 +106588,7 @@ final class ModelDeploymentMonitoringJob_LatestMonitoringPipelineMetadata
 
   /// The time that most recent monitoring pipelines that is related to this
   /// run.
-  final protobuf.Timestamp? runTime;
+  final protobuf.WktTimestamp? runTime;
 
   /// The status of the most recent monitoring pipeline.
   final Status? status;
@@ -106589,7 +106605,7 @@ final class ModelDeploymentMonitoringJob_LatestMonitoringPipelineMetadata
     return ModelDeploymentMonitoringJob_LatestMonitoringPipelineMetadata(
       runTime: switch (json['runTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       status: switch (json['status']) {
         null => null,
@@ -106840,7 +106856,7 @@ final class ModelDeploymentMonitoringScheduleConfig extends ProtoMessage {
   /// Required. The model monitoring job scheduling interval. It will be rounded
   /// up to next full hour. This defines how often the monitoring jobs are
   /// triggered.
-  final protobuf.Duration? monitorInterval;
+  final protobuf.WktDuration? monitorInterval;
 
   /// The time window of the prediction data being included in each prediction
   /// dataset. This window specifies how long the data should be collected from
@@ -106850,7 +106866,7 @@ final class ModelDeploymentMonitoringScheduleConfig extends ProtoMessage {
   /// the monitor_window is set to be 3600, then data from 2022-01-08 13:30:00 to
   /// 2022-01-08 14:30:00 will be retrieved and aggregated to calculate the
   /// monitoring statistics.
-  final protobuf.Duration? monitorWindow;
+  final protobuf.WktDuration? monitorWindow;
 
   ModelDeploymentMonitoringScheduleConfig({
     required this.monitorInterval,
@@ -106862,11 +106878,11 @@ final class ModelDeploymentMonitoringScheduleConfig extends ProtoMessage {
     return ModelDeploymentMonitoringScheduleConfig(
       monitorInterval: switch (json['monitorInterval']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       monitorWindow: switch (json['monitorWindow']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
     );
   }
@@ -107044,10 +107060,10 @@ final class ModelEvaluation extends ProtoMessage {
 
   /// Evaluation metrics of the Model. The schema of the metrics is stored in
   /// `metrics_schema_uri`
-  final protobuf.Value? metrics;
+  final protobuf.WktValue? metrics;
 
   /// Output only. Timestamp when this ModelEvaluation was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// All possible
   /// `dimensions`
@@ -107070,7 +107086,7 @@ final class ModelEvaluation extends ProtoMessage {
   /// For the ModelEvaluation uploaded from Managed Pipeline, metadata contains a
   /// structured value with keys of "pipeline_job_id", "evaluation_dataset_type",
   /// "evaluation_dataset_path", "row_based_metrics_path".
-  final protobuf.Value? metadata;
+  final protobuf.WktValue? metadata;
 
   /// Specify the configuration for bias detection.
   final ModelEvaluation_BiasConfig? biasConfigs;
@@ -107105,11 +107121,11 @@ final class ModelEvaluation extends ProtoMessage {
       },
       metrics: switch ((json.containsKey('metrics'), json['metrics'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       sliceDimensions: switch (json['sliceDimensions']) {
         null => [],
@@ -107130,7 +107146,7 @@ final class ModelEvaluation extends ProtoMessage {
       },
       metadata: switch ((json.containsKey('metadata'), json['metadata'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       biasConfigs: switch (json['biasConfigs']) {
         null => null,
@@ -107298,10 +107314,10 @@ final class ModelEvaluationSlice extends ProtoMessage {
   /// Output only. Sliced evaluation metrics of the Model. The schema of the
   /// metrics is stored in
   /// `metrics_schema_uri`
-  final protobuf.Value? metrics;
+  final protobuf.WktValue? metrics;
 
   /// Output only. Timestamp when this ModelEvaluationSlice was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Aggregated explanation metrics for the Model's prediction
   /// output over the data this ModelEvaluation uses. This field is populated
@@ -107335,11 +107351,11 @@ final class ModelEvaluationSlice extends ProtoMessage {
       },
       metrics: switch ((json.containsKey('metrics'), json['metrics'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       modelExplanation: switch (json['modelExplanation']) {
         null => null,
@@ -107542,7 +107558,7 @@ final class ModelEvaluationSlice_Slice_SliceSpec_SliceConfig
   /// If all_values is set to true, then all possible labels of the keyed
   /// feature will have another slice computed.
   /// Example: `{"all_values":{"value":true}}`
-  final protobuf.BoolValue? allValues;
+  final protobuf.WktBoolValue? allValues;
 
   ModelEvaluationSlice_Slice_SliceSpec_SliceConfig({
     this.value,
@@ -107563,7 +107579,7 @@ final class ModelEvaluationSlice_Slice_SliceSpec_SliceConfig
       },
       allValues: switch (json['allValues']) {
         null => null,
-        Object $1 => protobuf.BoolValue.fromJson($1),
+        Object $1 => protobuf.WktBoolValue.fromJson($1),
       },
     );
   }
@@ -109058,10 +109074,10 @@ final class ModelMonitor extends ProtoMessage {
   final EncryptionSpec? encryptionSpec;
 
   /// Output only. Timestamp when this ModelMonitor was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this ModelMonitor was updated most recently.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. Reserved for future use.
   final bool satisfiesPzs;
@@ -109131,11 +109147,11 @@ final class ModelMonitor extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       satisfiesPzs: switch (json['satisfiesPzs']) {
         null => false,
@@ -110267,10 +110283,10 @@ final class ModelMonitoringAnomaly_TabularAnomaly extends ProtoMessage {
   final String summary;
 
   /// Anomaly body.
-  final protobuf.Value? anomaly;
+  final protobuf.WktValue? anomaly;
 
   /// The time the anomaly was triggered.
-  final protobuf.Timestamp? triggerTime;
+  final protobuf.WktTimestamp? triggerTime;
 
   /// The alert condition associated with this anomaly.
   final ModelMonitoringAlertCondition? condition;
@@ -110296,11 +110312,11 @@ final class ModelMonitoringAnomaly_TabularAnomaly extends ProtoMessage {
       },
       anomaly: switch ((json.containsKey('anomaly'), json['anomaly'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       triggerTime: switch (json['triggerTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       condition: switch (json['condition']) {
         null => null,
@@ -110342,7 +110358,7 @@ final class ModelMonitoringAlert extends ProtoMessage {
   final String objectiveType;
 
   /// Alert creation time.
-  final protobuf.Timestamp? alertTime;
+  final protobuf.WktTimestamp? alertTime;
 
   /// Anomaly details.
   final ModelMonitoringAnomaly? anomaly;
@@ -110367,7 +110383,7 @@ final class ModelMonitoringAlert extends ProtoMessage {
       },
       alertTime: switch (json['alertTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       anomaly: switch (json['anomaly']) {
         null => null,
@@ -110416,11 +110432,11 @@ final class ModelMonitoringJob extends ProtoMessage {
   final ModelMonitoringSpec? modelMonitoringSpec;
 
   /// Output only. Timestamp when this ModelMonitoringJob was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this ModelMonitoringJob was updated most
   /// recently.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. The state of the monitoring job.
   ///  * When the job is still creating, the state will be 'JOB_STATE_PENDING'.
@@ -110440,7 +110456,7 @@ final class ModelMonitoringJob extends ProtoMessage {
 
   /// Output only. Timestamp when this ModelMonitoringJob was scheduled. It will
   /// only appear when this job is triggered by a schedule.
-  final protobuf.Timestamp? scheduleTime;
+  final protobuf.WktTimestamp? scheduleTime;
 
   ModelMonitoringJob({
     this.name = '',
@@ -110471,11 +110487,11 @@ final class ModelMonitoringJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => JobState.$default,
@@ -110491,7 +110507,7 @@ final class ModelMonitoringJob extends ProtoMessage {
       },
       scheduleTime: switch (json['scheduleTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -110745,7 +110761,7 @@ final class UpdateModelMonitorRequest extends ProtoMessage {
   final ModelMonitor? modelMonitor;
 
   /// Required. Mask specifying which fields to update.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateModelMonitorRequest({
     required this.modelMonitor,
@@ -110761,7 +110777,7 @@ final class UpdateModelMonitorRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -110859,7 +110875,7 @@ final class ListModelMonitorsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListModelMonitorsRequest({
     required this.parent,
@@ -110890,7 +110906,7 @@ final class ListModelMonitorsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -111125,7 +111141,7 @@ final class ListModelMonitoringJobsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListModelMonitoringJobsRequest({
     required this.parent,
@@ -111156,7 +111172,7 @@ final class ListModelMonitoringJobsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -112549,7 +112565,7 @@ final class ModelMonitoringStatsDataPoint extends ProtoMessage {
   final String schedule;
 
   /// Statistics create time.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Algorithm used to calculated the metrics, eg: jensen_shannon_divergence,
   /// l_infinity.
@@ -112595,7 +112611,7 @@ final class ModelMonitoringStatsDataPoint extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       algorithm: switch (json['algorithm']) {
         null => '',
@@ -112687,7 +112703,7 @@ final class ModelMonitoringStatsDataPoint_TypedValue_DistributionDataValue
 
   /// Predictive monitoring drift distribution in
   /// `tensorflow.metadata.v0.DatasetFeatureStatistics` format.
-  final protobuf.Value? distribution;
+  final protobuf.WktValue? distribution;
 
   /// Distribution distance deviation from the current dataset's statistics
   /// to baseline dataset's statistics.
@@ -112712,7 +112728,7 @@ final class ModelMonitoringStatsDataPoint_TypedValue_DistributionDataValue
         json['distribution'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       distributionDeviation: switch (json['distributionDeviation']) {
         null => 0,
@@ -113164,7 +113180,7 @@ final class ListModelsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListModelsRequest({
     required this.parent,
@@ -113195,7 +113211,7 @@ final class ListModelsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -113301,7 +113317,7 @@ final class ListModelVersionsRequest extends ProtoMessage {
   final String filter;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   /// A comma-separated list of fields to order by, sorted in ascending order.
   /// Use "desc" after a field name for descending.
@@ -113343,7 +113359,7 @@ final class ListModelVersionsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       orderBy: switch (json['orderBy']) {
         null => '',
@@ -113628,7 +113644,7 @@ final class UpdateModelRequest extends ProtoMessage {
   /// Required. The update mask applies to the resource.
   /// For the `FieldMask` definition, see
   /// `google.protobuf.FieldMask`.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateModelRequest({required this.model, required this.updateMask})
     : super(fullyQualifiedName);
@@ -113642,7 +113658,7 @@ final class UpdateModelRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -114548,7 +114564,7 @@ final class ListModelEvaluationsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListModelEvaluationsRequest({
     required this.parent,
@@ -114579,7 +114595,7 @@ final class ListModelEvaluationsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -114716,7 +114732,7 @@ final class ListModelEvaluationSlicesRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListModelEvaluationSlicesRequest({
     required this.parent,
@@ -114747,7 +114763,7 @@ final class ListModelEvaluationSlicesRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -115127,18 +115143,18 @@ final class NasJob extends ProtoMessage {
   final JobState state;
 
   /// Output only. Time when the NasJob was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Time when the NasJob for the first time entered the
   /// `JOB_STATE_RUNNING` state.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Time when the NasJob entered any of the following states:
   /// `JOB_STATE_SUCCEEDED`, `JOB_STATE_FAILED`, `JOB_STATE_CANCELLED`.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   /// Output only. Time when the NasJob was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. Only populated when job's state is JOB_STATE_FAILED or
   /// JOB_STATE_CANCELLED.
@@ -115211,19 +115227,19 @@ final class NasJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       error: switch (json['error']) {
         null => null,
@@ -115820,11 +115836,11 @@ final class NasTrial extends ProtoMessage {
   final Measurement? finalMeasurement;
 
   /// Output only. Time when the NasTrial was started.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Time when the NasTrial's status changed to `SUCCEEDED` or
   /// `INFEASIBLE`.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   NasTrial({
     this.id = '',
@@ -115851,11 +115867,11 @@ final class NasTrial extends ProtoMessage {
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -116068,7 +116084,7 @@ final class NotebookExecutionJob extends ProtoMessage {
   final String displayName;
 
   /// Max running time of the execution job in seconds (default 86400s / 24 hrs).
-  final protobuf.Duration? executionTimeout;
+  final protobuf.WktDuration? executionTimeout;
 
   /// The Schedule resource name if this job is triggered by one. Format:
   /// `projects/{project_id}/locations/{location}/schedules/{schedule_id}`
@@ -116083,11 +116099,11 @@ final class NotebookExecutionJob extends ProtoMessage {
   final Status? status;
 
   /// Output only. Timestamp when this NotebookExecutionJob was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this NotebookExecutionJob was most recently
   /// updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// The labels with user-defined metadata to organize NotebookExecutionJobs.
   ///
@@ -116183,7 +116199,7 @@ final class NotebookExecutionJob extends ProtoMessage {
       },
       executionTimeout: switch (json['executionTimeout']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       scheduleResourceName: switch (json['scheduleResourceName']) {
         null => '',
@@ -116199,11 +116215,11 @@ final class NotebookExecutionJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -116470,7 +116486,7 @@ final class NotebookIdleShutdownConfig extends ProtoMessage {
   /// Required. Duration is accurate to the second. In Notebook, Idle Timeout is
   /// accurate to minute so the range of idle_timeout (second) is: 10 * 60 ~ 1440
   /// * 60.
-  final protobuf.Duration? idleTimeout;
+  final protobuf.WktDuration? idleTimeout;
 
   /// Whether Idle Shutdown is disabled in this NotebookRuntimeTemplate.
   final bool idleShutdownDisabled;
@@ -116485,7 +116501,7 @@ final class NotebookIdleShutdownConfig extends ProtoMessage {
     return NotebookIdleShutdownConfig(
       idleTimeout: switch (json['idleTimeout']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       idleShutdownDisabled: switch (json['idleShutdownDisabled']) {
         null => false,
@@ -116584,11 +116600,11 @@ final class NotebookRuntimeTemplate extends ProtoMessage {
   final NotebookEucConfig? eucConfig;
 
   /// Output only. Timestamp when this NotebookRuntimeTemplate was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this NotebookRuntimeTemplate was most recently
   /// updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Immutable. The type of the notebook runtime template.
   final NotebookRuntimeType notebookRuntimeType;
@@ -116685,11 +116701,11 @@ final class NotebookRuntimeTemplate extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       notebookRuntimeType: switch (json['notebookRuntimeType']) {
         null => NotebookRuntimeType.$default,
@@ -116776,10 +116792,10 @@ final class NotebookRuntime extends ProtoMessage {
   final String proxyUri;
 
   /// Output only. Timestamp when this NotebookRuntime was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this NotebookRuntime was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. The health state of the NotebookRuntime.
   final NotebookRuntime_HealthState healthState;
@@ -116834,7 +116850,7 @@ final class NotebookRuntime extends ProtoMessage {
   /// expiration, system predifined runtime will be deleted.
   /// 2. User created NotebookRuntime: 6 months after last upgrade. After
   /// expiration, user created runtime will be stopped and allowed for upgrade.
-  final protobuf.Timestamp? expirationTime;
+  final protobuf.WktTimestamp? expirationTime;
 
   /// Output only. The VM os image version of NotebookRuntime.
   final String version;
@@ -116930,11 +116946,11 @@ final class NotebookRuntime extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       healthState: switch (json['healthState']) {
         null => NotebookRuntime_HealthState.$default,
@@ -116970,7 +116986,7 @@ final class NotebookRuntime extends ProtoMessage {
       },
       expirationTime: switch (json['expirationTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       version: switch (json['version']) {
         null => '',
@@ -117360,7 +117376,7 @@ final class ListNotebookRuntimeTemplatesRequest extends ProtoMessage {
   final String pageToken;
 
   /// Optional. Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   /// Optional. A comma-separated list of fields to order by, sorted in ascending
   /// order. Use "desc" after a field name for descending. Supported fields:
@@ -117402,7 +117418,7 @@ final class ListNotebookRuntimeTemplatesRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       orderBy: switch (json['orderBy']) {
         null => '',
@@ -117538,7 +117554,7 @@ final class UpdateNotebookRuntimeTemplateRequest extends ProtoMessage {
   /// `{paths: "${updated_filed}"}` Updatable fields:
   ///
   ///   * `encryption_spec.kms_key_name`
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateNotebookRuntimeTemplateRequest({
     required this.notebookRuntimeTemplate,
@@ -117554,7 +117570,7 @@ final class UpdateNotebookRuntimeTemplateRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -117781,7 +117797,7 @@ final class ListNotebookRuntimesRequest extends ProtoMessage {
   final String pageToken;
 
   /// Optional. Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   /// Optional. A comma-separated list of fields to order by, sorted in ascending
   /// order. Use "desc" after a field name for descending. Supported fields:
@@ -117823,7 +117839,7 @@ final class ListNotebookRuntimesRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       orderBy: switch (json['orderBy']) {
         null => '',
@@ -118802,10 +118818,10 @@ final class OnlineEvaluator extends ProtoMessage {
   final List<OnlineEvaluator_StateDetails> stateDetails;
 
   /// Output only. Timestamp when the OnlineEvaluator was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when the OnlineEvaluator was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Human-readable name for the `OnlineEvaluator`.
   ///
@@ -118866,11 +118882,11 @@ final class OnlineEvaluator extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       displayName: switch (json['displayName']) {
         null => '',
@@ -119472,7 +119488,7 @@ final class UpdateOnlineEvaluatorRequest extends ProtoMessage {
 
   /// Optional. Field mask is used to control which fields get updated. If the
   /// mask is not present, all fields will be updated.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateOnlineEvaluatorRequest({required this.onlineEvaluator, this.updateMask})
     : super(fullyQualifiedName);
@@ -119486,7 +119502,7 @@ final class UpdateOnlineEvaluatorRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -119878,7 +119894,7 @@ final class Schema extends ProtoMessage {
   final bool nullable;
 
   /// Optional. Default value of the data.
-  final protobuf.Value? default$;
+  final protobuf.WktValue? default$;
 
   /// Optional. SCHEMA FIELDS FOR TYPE ARRAY
   /// Schema of the elements of Type.ARRAY.
@@ -119933,7 +119949,7 @@ final class Schema extends ProtoMessage {
 
   /// Optional. Example of the object. Will only populated when the object is the
   /// root.
-  final protobuf.Value? example;
+  final protobuf.WktValue? example;
 
   /// Optional. The value should be validated against any (one or more) of the
   /// subschemas in the list.
@@ -119941,7 +119957,7 @@ final class Schema extends ProtoMessage {
 
   /// Optional. Can either be a boolean or an object; controls the presence of
   /// additional properties.
-  final protobuf.Value? additionalProperties;
+  final protobuf.WktValue? additionalProperties;
 
   /// Optional. Allows indirect references between schema nodes. The value should
   /// be a valid reference to a child of the root `defs`.
@@ -120023,7 +120039,7 @@ final class Schema extends ProtoMessage {
       },
       default$: switch ((json.containsKey('default'), json['default'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       items: switch (json['items']) {
         null => null,
@@ -120090,7 +120106,7 @@ final class Schema extends ProtoMessage {
       },
       example: switch ((json.containsKey('example'), json['example'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       anyOf: switch (json['anyOf']) {
         null => [],
@@ -120102,7 +120118,7 @@ final class Schema extends ProtoMessage {
         json['additionalProperties'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       ref: switch (json['ref']) {
         null => '',
@@ -120188,12 +120204,12 @@ final class GenericOperationMetadata extends ProtoMessage {
   final List<Status> partialFailures;
 
   /// Output only. Time when the operation was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Time when the operation was updated for the last time.
   /// If the operation has finished (successfully or not), this is the finish
   /// time.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   GenericOperationMetadata({
     this.partialFailures = const [],
@@ -120211,11 +120227,11 @@ final class GenericOperationMetadata extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -120286,14 +120302,14 @@ final class PersistentResource extends ProtoMessage {
   final Status? error;
 
   /// Output only. Time when the PersistentResource was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Time when the PersistentResource for the first time entered
   /// the `RUNNING` state.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Time when the PersistentResource was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. The labels with user-defined metadata to organize
   /// PersistentResource.
@@ -120399,15 +120415,15 @@ final class PersistentResource extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -121382,7 +121398,7 @@ final class UpdatePersistentResourceRequest extends ProtoMessage {
 
   /// Required. Specify the fields to be overwritten in the PersistentResource by
   /// the update method.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdatePersistentResourceRequest({
     required this.persistentResource,
@@ -121398,7 +121414,7 @@ final class UpdatePersistentResourceRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -121461,19 +121477,19 @@ final class PipelineJob extends ProtoMessage {
   final String displayName;
 
   /// Output only. Pipeline creation time.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Pipeline start time.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Pipeline end time.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   /// Output only. Timestamp when this PipelineJob was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// The spec of the pipeline.
-  final protobuf.Struct? pipelineSpec;
+  final protobuf.WktStruct? pipelineSpec;
 
   /// Output only. The detailed state of the job.
   final PipelineState state;
@@ -121623,23 +121639,23 @@ final class PipelineJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       pipelineSpec: switch (json['pipelineSpec']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       state: switch (json['state']) {
         null => PipelineState.$default,
@@ -121810,7 +121826,7 @@ final class PipelineJob_RuntimeConfig extends ProtoMessage {
   /// built using `PipelineJob.pipeline_spec.schema_version` 2.1.0, such as
   /// pipelines built using Kubeflow Pipelines SDK 1.9 or higher and the v2
   /// DSL.
-  final Map<String, protobuf.Value> parameterValues;
+  final Map<String, protobuf.WktValue> parameterValues;
 
   /// Represents the failure policy of a pipeline. Currently, the default of a
   /// pipeline is that the pipeline will continue to run until no more tasks
@@ -121858,7 +121874,7 @@ final class PipelineJob_RuntimeConfig extends ProtoMessage {
         null => {},
         Map<String, Object?> $1 => {
           for (final e in $1.entries)
-            decodeString(e.key): protobuf.Value.fromJson(e.value),
+            decodeString(e.key): protobuf.WktValue.fromJson(e.value),
         },
         _ => throw const FormatException('"parameterValues" is not an object'),
       },
@@ -122213,13 +122229,13 @@ final class PipelineTaskDetail extends ProtoMessage {
   final String taskName;
 
   /// Output only. Task create time.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Task start time.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Task end time.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   /// Output only. The detailed execution info.
   final PipelineTaskExecutorDetail? executorDetail;
@@ -122288,15 +122304,15 @@ final class PipelineTaskDetail extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       executorDetail: switch (json['executorDetail']) {
         null => null,
@@ -122388,7 +122404,7 @@ final class PipelineTaskDetail_PipelineTaskStatus extends ProtoMessage {
       'google.cloud.aiplatform.v1beta1.PipelineTaskDetail.PipelineTaskStatus';
 
   /// Output only. Update time of this status.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. The state of the task.
   final PipelineTaskDetail_State state;
@@ -122411,7 +122427,7 @@ final class PipelineTaskDetail_PipelineTaskStatus extends ProtoMessage {
     return PipelineTaskDetail_PipelineTaskStatus(
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => PipelineTaskDetail_State.$default,
@@ -122808,7 +122824,7 @@ final class PipelineTaskRerunConfig_Inputs extends ProtoMessage {
   final Map<String, PipelineTaskRerunConfig_ArtifactList> artifacts;
 
   /// Optional. Input parameters.
-  final Map<String, protobuf.Value> parameterValues;
+  final Map<String, protobuf.WktValue> parameterValues;
 
   PipelineTaskRerunConfig_Inputs({
     this.artifacts = const {},
@@ -122832,7 +122848,7 @@ final class PipelineTaskRerunConfig_Inputs extends ProtoMessage {
         null => {},
         Map<String, Object?> $1 => {
           for (final e in $1.entries)
-            decodeString(e.key): protobuf.Value.fromJson(e.value),
+            decodeString(e.key): protobuf.WktValue.fromJson(e.value),
         },
         _ => throw const FormatException('"parameterValues" is not an object'),
       },
@@ -123004,7 +123020,7 @@ final class ListTrainingPipelinesRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListTrainingPipelinesRequest({
     required this.parent,
@@ -123035,7 +123051,7 @@ final class ListTrainingPipelinesRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -123346,7 +123362,7 @@ final class ListPipelineJobsRequest extends ProtoMessage {
   final String orderBy;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListPipelineJobsRequest({
     required this.parent,
@@ -123382,7 +123398,7 @@ final class ListPipelineJobsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -123700,14 +123716,14 @@ final class PredictRequest extends ProtoMessage {
   /// [Model's][google.cloud.aiplatform.v1beta1.DeployedModel.model]
   /// [PredictSchemata's][google.cloud.aiplatform.v1beta1.Model.predict_schemata]
   /// `instance_schema_uri`.
-  final List<protobuf.Value> instances;
+  final List<protobuf.WktValue> instances;
 
   /// The parameters that govern the prediction. The schema of the parameters may
   /// be specified via Endpoint's DeployedModels' [Model's
   /// ][google.cloud.aiplatform.v1beta1.DeployedModel.model]
   /// [PredictSchemata's][google.cloud.aiplatform.v1beta1.Model.predict_schemata]
   /// `parameters_schema_uri`.
-  final protobuf.Value? parameters;
+  final protobuf.WktValue? parameters;
 
   /// Optional. The user labels for Imagen billing usage only. Only Imagen
   /// supports labels. For other use cases, it will be ignored.
@@ -123729,7 +123745,7 @@ final class PredictRequest extends ProtoMessage {
       },
       instances: switch (json['instances']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"instances" is not a list'),
       },
       parameters: switch ((
@@ -123737,7 +123753,7 @@ final class PredictRequest extends ProtoMessage {
         json['parameters'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -123777,7 +123793,7 @@ final class PredictResponse extends ProtoMessage {
   /// ][google.cloud.aiplatform.v1beta1.DeployedModel.model]
   /// [PredictSchemata's][google.cloud.aiplatform.v1beta1.Model.predict_schemata]
   /// `prediction_schema_uri`.
-  final List<protobuf.Value> predictions;
+  final List<protobuf.WktValue> predictions;
 
   /// ID of the Endpoint's DeployedModel that served this prediction.
   final String deployedModelId;
@@ -123797,7 +123813,7 @@ final class PredictResponse extends ProtoMessage {
 
   /// Output only. Request-level metadata returned by the model. The metadata
   /// type will be dependent upon the model implementation.
-  final protobuf.Value? metadata;
+  final protobuf.WktValue? metadata;
 
   PredictResponse({
     this.predictions = const [],
@@ -123813,7 +123829,7 @@ final class PredictResponse extends ProtoMessage {
     return PredictResponse(
       predictions: switch (json['predictions']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"predictions" is not a list'),
       },
       deployedModelId: switch (json['deployedModelId']) {
@@ -123834,7 +123850,7 @@ final class PredictResponse extends ProtoMessage {
       },
       metadata: switch ((json.containsKey('metadata'), json['metadata'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
     );
   }
@@ -124596,14 +124612,14 @@ final class ExplainRequest extends ProtoMessage {
   /// [Model's][google.cloud.aiplatform.v1beta1.DeployedModel.model]
   /// [PredictSchemata's][google.cloud.aiplatform.v1beta1.Model.predict_schemata]
   /// `instance_schema_uri`.
-  final List<protobuf.Value> instances;
+  final List<protobuf.WktValue> instances;
 
   /// The parameters that govern the prediction. The schema of the parameters may
   /// be specified via Endpoint's DeployedModels' [Model's
   /// ][google.cloud.aiplatform.v1beta1.DeployedModel.model]
   /// [PredictSchemata's][google.cloud.aiplatform.v1beta1.Model.predict_schemata]
   /// `parameters_schema_uri`.
-  final protobuf.Value? parameters;
+  final protobuf.WktValue? parameters;
 
   /// If specified, overrides the
   /// `explanation_spec`
@@ -124647,7 +124663,7 @@ final class ExplainRequest extends ProtoMessage {
       },
       instances: switch (json['instances']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"instances" is not a list'),
       },
       parameters: switch ((
@@ -124655,7 +124671,7 @@ final class ExplainRequest extends ProtoMessage {
         json['parameters'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       explanationSpecOverride: switch (json['explanationSpecOverride']) {
         null => null,
@@ -124728,7 +124744,7 @@ final class ExplainResponse extends ProtoMessage {
   /// The predictions that are the output of the predictions call.
   /// Same as
   /// `PredictResponse.predictions`.
-  final List<protobuf.Value> predictions;
+  final List<protobuf.WktValue> predictions;
 
   ExplainResponse({
     this.explanations = const [],
@@ -124763,7 +124779,7 @@ final class ExplainResponse extends ProtoMessage {
       },
       predictions: switch (json['predictions']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"predictions" is not a list'),
       },
     );
@@ -124844,7 +124860,7 @@ final class CountTokensRequest extends ProtoMessage {
 
   /// Optional. The instances that are the input to token counting call.
   /// Schema is identical to the prediction schema of the underlying model.
-  final List<protobuf.Value> instances;
+  final List<protobuf.WktValue> instances;
 
   /// Optional. Input content.
   final List<Content> contents;
@@ -124889,7 +124905,7 @@ final class CountTokensRequest extends ProtoMessage {
       },
       instances: switch (json['instances']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) protobuf.WktValue.fromJson(i)],
         _ => throw const FormatException('"instances" is not a list'),
       },
       contents: switch (json['contents']) {
@@ -125164,7 +125180,7 @@ final class GenerateContentResponse extends ProtoMessage {
   final String modelVersion;
 
   /// Output only. Timestamp when the request is made to the server.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. response_id is used to identify each response. It is the
   /// encoding of the event_id.
@@ -125201,7 +125217,7 @@ final class GenerateContentResponse extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       responseId: switch (json['responseId']) {
         null => '',
@@ -127025,7 +127041,7 @@ final class ReasoningEngineSpec extends ProtoMessage {
 
   /// Optional. Declarations for object class methods in OpenAPI specification
   /// format.
-  final List<protobuf.Struct> classMethods;
+  final List<protobuf.WktStruct> classMethods;
 
   /// Optional. The OSS agent framework used to develop the agent.
   /// Currently supported values: "google-adk", "langchain", "langgraph", "ag2",
@@ -127078,7 +127094,9 @@ final class ReasoningEngineSpec extends ProtoMessage {
       },
       classMethods: switch (json['classMethods']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) protobuf.Struct.fromJson(i)],
+        List<Object?> $1 => [
+          for (final i in $1) protobuf.WktStruct.fromJson(i),
+        ],
         _ => throw const FormatException('"classMethods" is not a list'),
       },
       agentFramework: switch (json['agentFramework']) {
@@ -127767,10 +127785,10 @@ final class ReasoningEngine extends ProtoMessage {
   final ReasoningEngineSpec? spec;
 
   /// Output only. Timestamp when this ReasoningEngine was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this ReasoningEngine was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. Used to perform consistent read-modify-write updates. If not set,
   /// a blind "overwrite" update happens.
@@ -127826,11 +127844,11 @@ final class ReasoningEngine extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -128143,7 +128161,7 @@ final class ReasoningEngineContextSpec_MemoryBankConfig_TtlConfig
 
   /// Optional. The default TTL duration of the memories in the Memory
   /// Bank. This applies to all operations that create or update a memory.
-  final protobuf.Duration? defaultTtl;
+  final protobuf.WktDuration? defaultTtl;
 
   /// Optional. The granular TTL configuration of the memories in the
   /// Memory Bank.
@@ -128162,7 +128180,7 @@ final class ReasoningEngineContextSpec_MemoryBankConfig_TtlConfig
     return ReasoningEngineContextSpec_MemoryBankConfig_TtlConfig(
       defaultTtl: switch (json['defaultTtl']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       granularTtlConfig: switch (json['granularTtlConfig']) {
         null => null,
@@ -128192,18 +128210,18 @@ final class ReasoningEngineContextSpec_MemoryBankConfig_TtlConfig_GranularTtlCon
       'google.cloud.aiplatform.v1beta1.ReasoningEngineContextSpec.MemoryBankConfig.TtlConfig.GranularTtlConfig';
 
   /// Optional. The TTL duration for memories uploaded via CreateMemory.
-  final protobuf.Duration? createTtl;
+  final protobuf.WktDuration? createTtl;
 
   /// Optional. The TTL duration for memories newly generated via
   /// GenerateMemories
   /// (`GenerateMemoriesResponse.GeneratedMemory.Action.CREATED`).
-  final protobuf.Duration? generateCreatedTtl;
+  final protobuf.WktDuration? generateCreatedTtl;
 
   /// Optional. The TTL duration for memories updated via GenerateMemories
   /// (`GenerateMemoriesResponse.GeneratedMemory.Action.CREATED`).
   /// In the case of an UPDATE action, the `expire_time` of the existing
   /// memory will be updated to the new value (now + TTL).
-  final protobuf.Duration? generateUpdatedTtl;
+  final protobuf.WktDuration? generateUpdatedTtl;
 
   ReasoningEngineContextSpec_MemoryBankConfig_TtlConfig_GranularTtlConfig({
     this.createTtl,
@@ -128218,15 +128236,15 @@ final class ReasoningEngineContextSpec_MemoryBankConfig_TtlConfig_GranularTtlCon
     return ReasoningEngineContextSpec_MemoryBankConfig_TtlConfig_GranularTtlConfig(
       createTtl: switch (json['createTtl']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       generateCreatedTtl: switch (json['generateCreatedTtl']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       generateUpdatedTtl: switch (json['generateUpdatedTtl']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
     );
   }
@@ -128328,7 +128346,7 @@ final class QueryReasoningEngineRequest extends ProtoMessage {
 
   /// Optional. Input content provided by users in JSON object format. Examples
   /// include text query, function calling parameters, media bytes, etc.
-  final protobuf.Struct? input;
+  final protobuf.WktStruct? input;
 
   /// Optional. Class method to be used for the query.
   /// It is optional and defaults to "query" if unspecified.
@@ -128349,7 +128367,7 @@ final class QueryReasoningEngineRequest extends ProtoMessage {
       },
       input: switch (json['input']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       classMethod: switch (json['classMethod']) {
         null => '',
@@ -128378,7 +128396,7 @@ final class QueryReasoningEngineResponse extends ProtoMessage {
       'google.cloud.aiplatform.v1beta1.QueryReasoningEngineResponse';
 
   /// Response provided by users in JSON object format.
-  final protobuf.Value? output;
+  final protobuf.WktValue? output;
 
   QueryReasoningEngineResponse({this.output}) : super(fullyQualifiedName);
 
@@ -128387,7 +128405,7 @@ final class QueryReasoningEngineResponse extends ProtoMessage {
     return QueryReasoningEngineResponse(
       output: switch ((json.containsKey('output'), json['output'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
     );
   }
@@ -128411,7 +128429,7 @@ final class StreamQueryReasoningEngineRequest extends ProtoMessage {
 
   /// Optional. Input content provided by users in JSON object format. Examples
   /// include text query, function calling parameters, media bytes, etc.
-  final protobuf.Struct? input;
+  final protobuf.WktStruct? input;
 
   /// Optional. Class method to be used for the stream query.
   /// It is optional and defaults to "stream_query" if unspecified.
@@ -128432,7 +128450,7 @@ final class StreamQueryReasoningEngineRequest extends ProtoMessage {
       },
       input: switch (json['input']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       classMethod: switch (json['classMethod']) {
         null => '',
@@ -128658,7 +128676,7 @@ final class ReasoningEngineRuntimeRevision extends ProtoMessage {
 
   /// Output only. Timestamp when this ReasoningEngineRuntimeRevision was
   /// created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. The state of the revision.
   final ReasoningEngineRuntimeRevision_State state;
@@ -128683,7 +128701,7 @@ final class ReasoningEngineRuntimeRevision extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => ReasoningEngineRuntimeRevision_State.$default,
@@ -129084,7 +129102,7 @@ final class UpdateReasoningEngineRequest extends ProtoMessage {
   final ReasoningEngine? reasoningEngine;
 
   /// Optional. Mask specifying which fields to update.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateReasoningEngineRequest({required this.reasoningEngine, this.updateMask})
     : super(fullyQualifiedName);
@@ -129098,7 +129116,7 @@ final class UpdateReasoningEngineRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -129412,13 +129430,13 @@ final class SavedQuery extends ProtoMessage {
   final String displayName;
 
   /// Some additional information about the SavedQuery.
-  final protobuf.Value? metadata;
+  final protobuf.WktValue? metadata;
 
   /// Output only. Timestamp when this SavedQuery was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when SavedQuery was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. Filters on the Annotations in the dataset.
   final String annotationFilter;
@@ -129475,15 +129493,15 @@ final class SavedQuery extends ProtoMessage {
       },
       metadata: switch ((json.containsKey('metadata'), json['metadata'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       annotationFilter: switch (json['annotationFilter']) {
         null => '',
@@ -129577,7 +129595,7 @@ final class Schedule extends ProtoMessage {
 
   /// Optional. Timestamp after which the first run can be scheduled.
   /// Default to Schedule create time if not specified.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Optional. Timestamp after which no new runs can be scheduled.
   /// If specified, The schedule will be completed when either
@@ -129585,7 +129603,7 @@ final class Schedule extends ProtoMessage {
   /// If not specified, new runs will keep getting scheduled until this Schedule
   /// is paused or deleted. Already scheduled runs will be allowed to complete.
   /// Unset if not specified.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   /// Optional. Maximum run count of the schedule.
   /// If specified, The schedule will be completed when either
@@ -129602,23 +129620,23 @@ final class Schedule extends ProtoMessage {
   final Schedule_State state;
 
   /// Output only. Timestamp when this Schedule was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Schedule was updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. Timestamp when this Schedule should schedule the next run.
   /// Having a next_run_time in the past means the runs are being started
   /// behind schedule.
-  final protobuf.Timestamp? nextRunTime;
+  final protobuf.WktTimestamp? nextRunTime;
 
   /// Output only. Timestamp when this Schedule was last paused.
   /// Unset if never paused.
-  final protobuf.Timestamp? lastPauseTime;
+  final protobuf.WktTimestamp? lastPauseTime;
 
   /// Output only. Timestamp when this Schedule was last resumed.
   /// Unset if never resumed from pause.
-  final protobuf.Timestamp? lastResumeTime;
+  final protobuf.WktTimestamp? lastResumeTime;
 
   /// Required. Maximum number of runs that can be started concurrently for this
   /// Schedule. This is the limit for starting the scheduled requests and not the
@@ -129703,11 +129721,11 @@ final class Schedule extends ProtoMessage {
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       maxRunCount: switch (json['maxRunCount']) {
         null => 0,
@@ -129723,23 +129741,23 @@ final class Schedule extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       nextRunTime: switch (json['nextRunTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       lastPauseTime: switch (json['lastPauseTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       lastResumeTime: switch (json['lastResumeTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       maxConcurrentRunCount: switch (json['maxConcurrentRunCount']) {
         null => 0,
@@ -129818,7 +129836,7 @@ final class Schedule_RunResponse extends ProtoMessage {
       'google.cloud.aiplatform.v1beta1.Schedule.RunResponse';
 
   /// The scheduled run time based on the user-specified schedule.
-  final protobuf.Timestamp? scheduledRunTime;
+  final protobuf.WktTimestamp? scheduledRunTime;
 
   /// The response of the scheduled run.
   final String runResponse;
@@ -129831,7 +129849,7 @@ final class Schedule_RunResponse extends ProtoMessage {
     return Schedule_RunResponse(
       scheduledRunTime: switch (json['scheduledRunTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       runResponse: switch (json['runResponse']) {
         null => '',
@@ -130264,7 +130282,7 @@ final class UpdateScheduleRequest extends ProtoMessage {
 
   /// Required. The update mask applies to the resource. See
   /// `google.protobuf.FieldMask`.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateScheduleRequest({required this.schedule, required this.updateMask})
     : super(fullyQualifiedName);
@@ -130278,7 +130296,7 @@ final class UpdateScheduleRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -130661,11 +130679,11 @@ final class Session extends ProtoMessage {
   /// This is *always* provided on output, regardless of what was sent
   /// on input.
   /// The minimum value is 24 hours from the time of creation.
-  final protobuf.Timestamp? expireTime;
+  final protobuf.WktTimestamp? expireTime;
 
   /// Optional. Input only. The TTL for this session.
   /// The minimum value is 24 hours.
-  final protobuf.Duration? ttl;
+  final protobuf.WktDuration? ttl;
 
   /// Identifier. The resource name of the session.
   /// Format:
@@ -130673,10 +130691,10 @@ final class Session extends ProtoMessage {
   final String name;
 
   /// Output only. Timestamp when the session was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when the session was updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Optional. The display name of the session.
   final String displayName;
@@ -130691,7 +130709,7 @@ final class Session extends ProtoMessage {
   final Map<String, String> labels;
 
   /// Optional. Session specific memory which stores key conversation points.
-  final protobuf.Struct? sessionState;
+  final protobuf.WktStruct? sessionState;
 
   /// Required. Immutable. String id provided by the user
   final String userId;
@@ -130713,11 +130731,11 @@ final class Session extends ProtoMessage {
     return Session(
       expireTime: switch (json['expireTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       ttl: switch (json['ttl']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       name: switch (json['name']) {
         null => '',
@@ -130725,11 +130743,11 @@ final class Session extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       displayName: switch (json['displayName']) {
         null => '',
@@ -130745,7 +130763,7 @@ final class Session extends ProtoMessage {
       },
       sessionState: switch (json['sessionState']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       userId: switch (json['userId']) {
         null => '',
@@ -130801,7 +130819,7 @@ final class SessionEvent extends ProtoMessage {
   final EventActions? actions;
 
   /// Required. Timestamp when the event was created on client side.
-  final protobuf.Timestamp? timestamp;
+  final protobuf.WktTimestamp? timestamp;
 
   /// Optional. Error code if the response is an error. Code varies by model.
   final String errorCode;
@@ -130813,7 +130831,7 @@ final class SessionEvent extends ProtoMessage {
   final EventMetadata? eventMetadata;
 
   /// Optional. Weakly typed raw event data in proto struct format.
-  final protobuf.Struct? rawEvent;
+  final protobuf.WktStruct? rawEvent;
 
   SessionEvent({
     this.name = '',
@@ -130853,7 +130871,7 @@ final class SessionEvent extends ProtoMessage {
       },
       timestamp: switch (json['timestamp']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       errorCode: switch (json['errorCode']) {
         null => '',
@@ -130869,7 +130887,7 @@ final class SessionEvent extends ProtoMessage {
       },
       rawEvent: switch (json['rawEvent']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
     );
   }
@@ -130934,7 +130952,7 @@ final class EventMetadata extends ProtoMessage {
   final String branch;
 
   /// The custom metadata of the LlmResponse.
-  final protobuf.Struct? customMetadata;
+  final protobuf.WktStruct? customMetadata;
 
   /// Optional. Audio transcription of user input.
   final Transcription? inputTranscription;
@@ -130984,7 +131002,7 @@ final class EventMetadata extends ProtoMessage {
       },
       customMetadata: switch (json['customMetadata']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       inputTranscription: switch (json['inputTranscription']) {
         null => null,
@@ -131034,7 +131052,7 @@ final class EventActions extends ProtoMessage {
 
   /// Optional. Indicates that the event is updating the state with the given
   /// delta.
-  final protobuf.Struct? stateDelta;
+  final protobuf.WktStruct? stateDelta;
 
   /// Optional. Indicates that the event is updating an artifact. key is the
   /// filename, value is the version.
@@ -131047,7 +131065,7 @@ final class EventActions extends ProtoMessage {
   /// Struct key is the function call id since one function call response (from
   /// model) could correspond to multiple function calls. Struct value is the
   /// required auth config, which can be another struct.
-  final protobuf.Struct? requestedAuthConfigs;
+  final protobuf.WktStruct? requestedAuthConfigs;
 
   /// Optional. If set, the event transfers to the specified agent.
   final String transferAgent;
@@ -131070,7 +131088,7 @@ final class EventActions extends ProtoMessage {
       },
       stateDelta: switch (json['stateDelta']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       artifactDelta: switch (json['artifactDelta']) {
         null => {},
@@ -131085,7 +131103,7 @@ final class EventActions extends ProtoMessage {
       },
       requestedAuthConfigs: switch (json['requestedAuthConfigs']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       transferAgent: switch (json['transferAgent']) {
         null => '',
@@ -131436,7 +131454,7 @@ final class UpdateSessionRequest extends ProtoMessage {
 
   /// Optional. Field mask is used to control which fields get updated. If the
   /// mask is not present, all fields will be updated.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateSessionRequest({required this.session, this.updateMask})
     : super(fullyQualifiedName);
@@ -131450,7 +131468,7 @@ final class UpdateSessionRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -131931,7 +131949,7 @@ final class ListSpecialistPoolsRequest extends ProtoMessage {
   final String pageToken;
 
   /// Mask specifying which fields to read. FieldMask represents a set of
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListSpecialistPoolsRequest({
     required this.parent,
@@ -131957,7 +131975,7 @@ final class ListSpecialistPoolsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -132079,7 +132097,7 @@ final class UpdateSpecialistPoolRequest extends ProtoMessage {
   final SpecialistPool? specialistPool;
 
   /// Required. The update mask applies to the resource.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   UpdateSpecialistPoolRequest({
     required this.specialistPool,
@@ -132095,7 +132113,7 @@ final class UpdateSpecialistPoolRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -132175,7 +132193,7 @@ final class Study extends ProtoMessage {
   final Study_State state;
 
   /// Output only. Time at which the study was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. A human readable reason why the Study is inactive.
   /// This should be empty if a study is ACTIVE or COMPLETED.
@@ -132211,7 +132229,7 @@ final class Study extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       inactiveReason: switch (json['inactiveReason']) {
         null => '',
@@ -132298,11 +132316,11 @@ final class Trial extends ProtoMessage {
   final List<Measurement> measurements;
 
   /// Output only. Time when the Trial was started.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Time when the Trial's status changed to `SUCCEEDED` or
   /// `INFEASIBLE`.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   /// Output only. The identifier of the client that originally requested this
   /// Trial. Each client is identified by a unique client_id. When a client asks
@@ -132385,11 +132403,11 @@ final class Trial extends ProtoMessage {
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       clientId: switch (json['clientId']) {
         null => '',
@@ -132461,7 +132479,7 @@ final class Trial_Parameter extends ProtoMessage {
   /// in type 'INTEGER', 'DOUBLE' or 'DISCRETE'.
   /// `string_value` will be set if a parameter defined in StudySpec is
   /// in type 'CATEGORICAL'.
-  final protobuf.Value? value;
+  final protobuf.WktValue? value;
 
   Trial_Parameter({this.parameterId = '', this.value})
     : super(fullyQualifiedName);
@@ -132475,7 +132493,7 @@ final class Trial_Parameter extends ProtoMessage {
       },
       value: switch ((json.containsKey('value'), json['value'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
     );
   }
@@ -132586,10 +132604,10 @@ final class StudyTimeConstraint extends ProtoMessage {
       'google.cloud.aiplatform.v1beta1.StudyTimeConstraint';
 
   /// Counts the wallclock time passed since the creation of this Study.
-  final protobuf.Duration? maxDuration;
+  final protobuf.WktDuration? maxDuration;
 
   /// Compares the wallclock time to this time. Must use UTC timezone.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   StudyTimeConstraint({this.maxDuration, this.endTime})
     : super(fullyQualifiedName);
@@ -132599,11 +132617,11 @@ final class StudyTimeConstraint extends ProtoMessage {
     return StudyTimeConstraint(
       maxDuration: switch (json['maxDuration']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }
@@ -133820,7 +133838,7 @@ final class StudySpec_StudyStoppingConfig extends ProtoMessage {
   /// The bottom line is: set to true if you want to interrupt on-going
   /// evaluations of Trials as soon as the study stopping condition is met.
   /// (Please see Study.State documentation for the source of truth).
-  final protobuf.BoolValue? shouldStopAsap;
+  final protobuf.WktBoolValue? shouldStopAsap;
 
   /// Each "stopping rule" in this proto specifies an "if" condition. Before
   /// Vizier would generate a new suggestion, it first checks each specified
@@ -133849,22 +133867,22 @@ final class StudySpec_StudyStoppingConfig extends ProtoMessage {
 
   /// If there are fewer than this many COMPLETED trials, do not stop the
   /// study.
-  final protobuf.Int32Value? minNumTrials;
+  final protobuf.WktInt32Value? minNumTrials;
 
   /// If there are more than this many trials, stop the study.
-  final protobuf.Int32Value? maxNumTrials;
+  final protobuf.WktInt32Value? maxNumTrials;
 
   /// If the objective value has not improved for this many consecutive
   /// trials, stop the study.
   ///
   /// WARNING: Effective only for single-objective studies.
-  final protobuf.Int32Value? maxNumTrialsNoProgress;
+  final protobuf.WktInt32Value? maxNumTrialsNoProgress;
 
   /// If the objective value has not improved for this much time, stop the
   /// study.
   ///
   /// WARNING: Effective only for single-objective studies.
-  final protobuf.Duration? maxDurationNoProgress;
+  final protobuf.WktDuration? maxDurationNoProgress;
 
   StudySpec_StudyStoppingConfig({
     this.shouldStopAsap,
@@ -133881,7 +133899,7 @@ final class StudySpec_StudyStoppingConfig extends ProtoMessage {
     return StudySpec_StudyStoppingConfig(
       shouldStopAsap: switch (json['shouldStopAsap']) {
         null => null,
-        Object $1 => protobuf.BoolValue.fromJson($1),
+        Object $1 => protobuf.WktBoolValue.fromJson($1),
       },
       minimumRuntimeConstraint: switch (json['minimumRuntimeConstraint']) {
         null => null,
@@ -133893,19 +133911,19 @@ final class StudySpec_StudyStoppingConfig extends ProtoMessage {
       },
       minNumTrials: switch (json['minNumTrials']) {
         null => null,
-        Object $1 => protobuf.Int32Value.fromJson($1),
+        Object $1 => protobuf.WktInt32Value.fromJson($1),
       },
       maxNumTrials: switch (json['maxNumTrials']) {
         null => null,
-        Object $1 => protobuf.Int32Value.fromJson($1),
+        Object $1 => protobuf.WktInt32Value.fromJson($1),
       },
       maxNumTrialsNoProgress: switch (json['maxNumTrialsNoProgress']) {
         null => null,
-        Object $1 => protobuf.Int32Value.fromJson($1),
+        Object $1 => protobuf.WktInt32Value.fromJson($1),
       },
       maxDurationNoProgress: switch (json['maxDurationNoProgress']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
     );
   }
@@ -134041,7 +134059,7 @@ final class Measurement extends ProtoMessage {
 
   /// Output only. Time that the Trial has been running at the point of this
   /// Measurement.
-  final protobuf.Duration? elapsedDuration;
+  final protobuf.WktDuration? elapsedDuration;
 
   /// Output only. The number of steps the machine learning model has been
   /// trained for. Must be non-negative.
@@ -134062,7 +134080,7 @@ final class Measurement extends ProtoMessage {
     return Measurement(
       elapsedDuration: switch (json['elapsedDuration']) {
         null => null,
-        Object $1 => protobuf.Duration.fromJson($1),
+        Object $1 => protobuf.WktDuration.fromJson($1),
       },
       stepCount: switch (json['stepCount']) {
         null => 0,
@@ -134165,10 +134183,10 @@ final class Tensorboard extends ProtoMessage {
   final int runCount;
 
   /// Output only. Timestamp when this Tensorboard was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this Tensorboard was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// The labels with user-defined metadata to organize your Tensorboards.
   ///
@@ -134245,11 +134263,11 @@ final class Tensorboard extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -134388,7 +134406,7 @@ final class TimeSeriesDataPoint extends ProtoMessage {
   final TensorboardBlobSequence? blobs;
 
   /// Wall clock timestamp when this data point is generated by the end user.
-  final protobuf.Timestamp? wallTime;
+  final protobuf.WktTimestamp? wallTime;
 
   /// Step index of this data point within the run.
   final int step;
@@ -134418,7 +134436,7 @@ final class TimeSeriesDataPoint extends ProtoMessage {
       },
       wallTime: switch (json['wallTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       step: switch (json['step']) {
         null => 0,
@@ -134612,10 +134630,10 @@ final class TensorboardExperiment extends ProtoMessage {
   final String description;
 
   /// Output only. Timestamp when this TensorboardExperiment was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this TensorboardExperiment was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// The labels with user-defined metadata to organize your
   /// TensorboardExperiment.
@@ -134672,11 +134690,11 @@ final class TensorboardExperiment extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -134742,10 +134760,10 @@ final class TensorboardRun extends ProtoMessage {
   final String description;
 
   /// Output only. Timestamp when this TensorboardRun was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this TensorboardRun was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// The labels with user-defined metadata to organize your TensorboardRuns.
   ///
@@ -134798,11 +134816,11 @@ final class TensorboardRun extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -134948,7 +134966,7 @@ final class ListTensorboardsRequest extends ProtoMessage {
   final String orderBy;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListTensorboardsRequest({
     required this.parent,
@@ -134984,7 +135002,7 @@ final class ListTensorboardsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -135073,7 +135091,7 @@ final class UpdateTensorboardRequest extends ProtoMessage {
   /// the full request. A field is overwritten if it's in the mask. If the
   /// user does not provide a mask then all fields are overwritten if new
   /// values are specified.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   /// Required. The Tensorboard's `name` field is used to identify the
   /// Tensorboard to be updated. Format:
@@ -135090,7 +135108,7 @@ final class UpdateTensorboardRequest extends ProtoMessage {
     return UpdateTensorboardRequest(
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       tensorboard: switch (json['tensorboard']) {
         null => null,
@@ -135497,7 +135515,7 @@ final class ListTensorboardExperimentsRequest extends ProtoMessage {
   final String orderBy;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListTensorboardExperimentsRequest({
     required this.parent,
@@ -135533,7 +135551,7 @@ final class ListTensorboardExperimentsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -135628,7 +135646,7 @@ final class UpdateTensorboardExperimentRequest extends ProtoMessage {
   /// the full request. A field is overwritten if it's in the mask. If the
   /// user does not provide a mask then all fields are overwritten if new
   /// values are specified.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   /// Required. The TensorboardExperiment's `name` field is used to identify the
   /// TensorboardExperiment to be updated. Format:
@@ -135645,7 +135663,7 @@ final class UpdateTensorboardExperimentRequest extends ProtoMessage {
     return UpdateTensorboardExperimentRequest(
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       tensorboardExperiment: switch (json['tensorboardExperiment']) {
         null => null,
@@ -135990,7 +136008,7 @@ final class ListTensorboardRunsRequest extends ProtoMessage {
   final String orderBy;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListTensorboardRunsRequest({
     required this.parent,
@@ -136026,7 +136044,7 @@ final class ListTensorboardRunsRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -136115,7 +136133,7 @@ final class UpdateTensorboardRunRequest extends ProtoMessage {
   /// the full request. A field is overwritten if it's in the mask. If the
   /// user does not provide a mask then all fields are overwritten if new
   /// values are specified.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   /// Required. The TensorboardRun's `name` field is used to identify the
   /// TensorboardRun to be updated. Format:
@@ -136132,7 +136150,7 @@ final class UpdateTensorboardRunRequest extends ProtoMessage {
     return UpdateTensorboardRunRequest(
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       tensorboardRun: switch (json['tensorboardRun']) {
         null => null,
@@ -136408,7 +136426,7 @@ final class ListTensorboardTimeSeriesRequest extends ProtoMessage {
   final String orderBy;
 
   /// Mask specifying which fields to read.
-  final protobuf.FieldMask? readMask;
+  final protobuf.WktFieldMask? readMask;
 
   ListTensorboardTimeSeriesRequest({
     required this.parent,
@@ -136444,7 +136462,7 @@ final class ListTensorboardTimeSeriesRequest extends ProtoMessage {
       },
       readMask: switch (json['readMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
     );
   }
@@ -136539,7 +136557,7 @@ final class UpdateTensorboardTimeSeriesRequest extends ProtoMessage {
   /// the full request. A field is overwritten if it's in the mask. If the
   /// user does not provide a mask then all fields are overwritten if new
   /// values are specified.
-  final protobuf.FieldMask? updateMask;
+  final protobuf.WktFieldMask? updateMask;
 
   /// Required. The TensorboardTimeSeries' `name` field is used to identify the
   /// TensorboardTimeSeries to be updated.
@@ -136557,7 +136575,7 @@ final class UpdateTensorboardTimeSeriesRequest extends ProtoMessage {
     return UpdateTensorboardTimeSeriesRequest(
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => protobuf.FieldMask.fromJson($1),
+        Object $1 => protobuf.WktFieldMask.fromJson($1),
       },
       tensorboardTimeSeries: switch (json['tensorboardTimeSeries']) {
         null => null,
@@ -137142,10 +137160,10 @@ final class TensorboardTimeSeries extends ProtoMessage {
   final TensorboardTimeSeries_ValueType valueType;
 
   /// Output only. Timestamp when this TensorboardTimeSeries was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this TensorboardTimeSeries was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Used to perform a consistent read-modify-write updates. If not set, a blind
   /// "overwrite" update happens.
@@ -137197,11 +137215,11 @@ final class TensorboardTimeSeries extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -137262,7 +137280,7 @@ final class TensorboardTimeSeries_Metadata extends ProtoMessage {
 
   /// Output only. Max wall clock timestamp of all data points within a
   /// TensorboardTimeSeries.
-  final protobuf.Timestamp? maxWallTime;
+  final protobuf.WktTimestamp? maxWallTime;
 
   /// Output only. The largest blob sequence length (number of blobs) of all
   /// data points in this time series, if its ValueType is BLOB_SEQUENCE.
@@ -137283,7 +137301,7 @@ final class TensorboardTimeSeries_Metadata extends ProtoMessage {
       },
       maxWallTime: switch (json['maxWallTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       maxBlobSequenceLength: switch (json['maxBlobSequenceLength']) {
         null => 0,
@@ -137586,7 +137604,7 @@ final class Tool_ParallelAiSearch extends ProtoMessage {
   ///     "max_age_seconds": 3600
   ///   }
   /// }
-  final protobuf.Struct? customConfigs;
+  final protobuf.WktStruct? customConfigs;
 
   Tool_ParallelAiSearch({
     this.apiKey = '',
@@ -137607,7 +137625,7 @@ final class Tool_ParallelAiSearch extends ProtoMessage {
       },
       customConfigs: switch (json['customConfigs']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
     );
   }
@@ -137641,7 +137659,7 @@ final class Tool_ExaAiSearch extends ProtoMessage {
 
   /// Optional. This field can be used to pass any parameter from the Exa.ai
   /// Search API.
-  final protobuf.Struct? customConfigs;
+  final protobuf.WktStruct? customConfigs;
 
   Tool_ExaAiSearch({required this.apiKey, this.customConfigs})
     : super(fullyQualifiedName);
@@ -137655,7 +137673,7 @@ final class Tool_ExaAiSearch extends ProtoMessage {
       },
       customConfigs: switch (json['customConfigs']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
     );
   }
@@ -137860,10 +137878,10 @@ final class ToolUseExample extends ProtoMessage {
   final String query;
 
   /// Request parameters used for executing this tool.
-  final protobuf.Struct? requestParams;
+  final protobuf.WktStruct? requestParams;
 
   /// Response parameters generated by this tool.
-  final protobuf.Struct? responseParams;
+  final protobuf.WktStruct? responseParams;
 
   /// Summary of the tool response to the user query.
   final String responseSummary;
@@ -137899,11 +137917,11 @@ final class ToolUseExample extends ProtoMessage {
       },
       requestParams: switch (json['requestParams']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       responseParams: switch (json['responseParams']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       responseSummary: switch (json['responseSummary']) {
         null => '',
@@ -138034,7 +138052,7 @@ final class FunctionDeclaration extends ProtoMessage {
   /// ```
   ///
   /// This field is mutually exclusive with `parameters`.
-  final protobuf.Value? parametersJsonSchema;
+  final protobuf.WktValue? parametersJsonSchema;
 
   /// Optional. Describes the output from this function in JSON Schema format.
   /// Reflects the Open API 3.03 Response Object. The Schema defines the type
@@ -138045,7 +138063,7 @@ final class FunctionDeclaration extends ProtoMessage {
   /// The value specified by the schema is the response value of the function.
   ///
   /// This field is mutually exclusive with `response`.
-  final protobuf.Value? responseJsonSchema;
+  final protobuf.WktValue? responseJsonSchema;
 
   FunctionDeclaration({
     required this.name,
@@ -138076,7 +138094,7 @@ final class FunctionDeclaration extends ProtoMessage {
         json['parametersJsonSchema'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       response: switch (json['response']) {
         null => null,
@@ -138087,7 +138105,7 @@ final class FunctionDeclaration extends ProtoMessage {
         json['responseJsonSchema'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
     );
   }
@@ -138127,7 +138145,7 @@ final class FunctionCall extends ProtoMessage {
 
   /// Optional. The function parameters and values in JSON object format.
   /// See [FunctionDeclaration.parameters] for parameter details.
-  final protobuf.Struct? args;
+  final protobuf.WktStruct? args;
 
   /// Optional. The partial argument value of the function call.
   /// If provided, represents the arguments/fields that are streamed
@@ -138160,7 +138178,7 @@ final class FunctionCall extends ProtoMessage {
       },
       args: switch (json['args']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       partialArgs: switch (json['partialArgs']) {
         null => [],
@@ -138201,7 +138219,7 @@ final class PartialArg extends ProtoMessage {
       'google.cloud.aiplatform.v1beta1.PartialArg';
 
   /// Optional. Represents a null value.
-  final protobuf.NullValue? nullValue;
+  final protobuf.WktNullValue? nullValue;
 
   /// Optional. Represents a double value.
   final double? numberValue;
@@ -138235,7 +138253,7 @@ final class PartialArg extends ProtoMessage {
     return PartialArg(
       nullValue: switch ((json.containsKey('nullValue'), json['nullValue'])) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.NullValue.fromJson($1),
+        (true, Object? $1) => protobuf.WktNullValue.fromJson($1),
       },
       numberValue: switch (json['numberValue']) {
         null => null,
@@ -138476,7 +138494,7 @@ final class FunctionResponse extends ProtoMessage {
   /// Use "output" key to specify function output and "error" key to specify
   /// error details (if any). If "output" and "error" keys are not specified,
   /// then whole "response" is treated as function output.
-  final protobuf.Struct? response;
+  final protobuf.WktStruct? response;
 
   /// Optional. Ordered `Parts` that constitute a function response. Parts may
   /// have different IANA MIME types.
@@ -138502,7 +138520,7 @@ final class FunctionResponse extends ProtoMessage {
       },
       response: switch (json['response']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
       parts: switch (json['parts']) {
         null => [],
@@ -139672,7 +139690,7 @@ final class TrainingPipeline extends ProtoMessage {
   /// Required. The training task's parameter(s), as specified in the
   /// `training_task_definition`'s
   /// `inputs`.
-  final protobuf.Value? trainingTaskInputs;
+  final protobuf.WktValue? trainingTaskInputs;
 
   /// Output only. The metadata information as specified in the
   /// `training_task_definition`'s
@@ -139682,7 +139700,7 @@ final class TrainingPipeline extends ProtoMessage {
   /// pipeline's
   /// `training_task_definition`
   /// contains `metadata` object.
-  final protobuf.Value? trainingTaskMetadata;
+  final protobuf.WktValue? trainingTaskMetadata;
 
   /// Describes the Model that may be uploaded (via
   /// `ModelService.UploadModel`)
@@ -139723,19 +139741,19 @@ final class TrainingPipeline extends ProtoMessage {
   final Status? error;
 
   /// Output only. Time when the TrainingPipeline was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Time when the TrainingPipeline for the first time entered the
   /// `PIPELINE_STATE_RUNNING` state.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Time when the TrainingPipeline entered any of the following
   /// states: `PIPELINE_STATE_SUCCEEDED`, `PIPELINE_STATE_FAILED`,
   /// `PIPELINE_STATE_CANCELLED`.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   /// Output only. Time when the TrainingPipeline was most recently updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// The labels with user-defined metadata to organize TrainingPipelines.
   ///
@@ -139798,14 +139816,14 @@ final class TrainingPipeline extends ProtoMessage {
         json['trainingTaskInputs'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       trainingTaskMetadata: switch ((
         json.containsKey('trainingTaskMetadata'),
         json['trainingTaskMetadata'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => protobuf.Value.fromJson($1),
+        (true, Object? $1) => protobuf.WktValue.fromJson($1),
       },
       modelToUpload: switch (json['modelToUpload']) {
         null => null,
@@ -139829,19 +139847,19 @@ final class TrainingPipeline extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -140529,22 +140547,22 @@ final class TuningJob extends ProtoMessage {
 
   /// Output only. Time when the
   /// `TuningJob` was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Time when the
   /// `TuningJob` for the first time
   /// entered the `JOB_STATE_RUNNING` state.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// Output only. Time when the TuningJob entered any of the following
   /// `JobStates`: `JOB_STATE_SUCCEEDED`,
   /// `JOB_STATE_FAILED`, `JOB_STATE_CANCELLED`, `JOB_STATE_EXPIRED`.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   /// Output only. Time when the
   /// `TuningJob` was most recently
   /// updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. Only populated when job's state is `JOB_STATE_FAILED` or
   /// `JOB_STATE_CANCELLED`.
@@ -140683,19 +140701,19 @@ final class TuningJob extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       error: switch (json['error']) {
         null => null,
@@ -141978,7 +141996,7 @@ final class PartnerModelTuningSpec extends ProtoMessage {
 
   /// Hyperparameters for tuning. The accepted hyper_parameters and their valid
   /// range of values will differ depending on the base model.
-  final Map<String, protobuf.Value> hyperParameters;
+  final Map<String, protobuf.WktValue> hyperParameters;
 
   PartnerModelTuningSpec({
     required this.trainingDatasetUri,
@@ -142001,7 +142019,7 @@ final class PartnerModelTuningSpec extends ProtoMessage {
         null => {},
         Map<String, Object?> $1 => {
           for (final e in $1.entries)
-            decodeString(e.key): protobuf.Value.fromJson(e.value),
+            decodeString(e.key): protobuf.WktValue.fromJson(e.value),
         },
         _ => throw const FormatException('"hyperParameters" is not an object'),
       },
@@ -143112,7 +143130,7 @@ final class RuntimeArtifact extends ProtoMessage {
   final Map<String, Value> customProperties;
 
   /// Properties of the Artifact.
-  final protobuf.Struct? metadata;
+  final protobuf.WktStruct? metadata;
 
   RuntimeArtifact({
     this.name = '',
@@ -143156,7 +143174,7 @@ final class RuntimeArtifact extends ProtoMessage {
       },
       metadata: switch (json['metadata']) {
         null => null,
-        Object $1 => protobuf.Struct.fromJson($1),
+        Object $1 => protobuf.WktStruct.fromJson($1),
       },
     );
   }
@@ -144425,10 +144443,10 @@ final class RagCorpus extends ProtoMessage {
   final RagVectorDbConfig? ragVectorDbConfig;
 
   /// Output only. Timestamp when this RagCorpus was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this RagCorpus was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. RagCorpus state.
   final CorpusStatus? corpusStatus;
@@ -144505,11 +144523,11 @@ final class RagCorpus extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       corpusStatus: switch (json['corpusStatus']) {
         null => null,
@@ -144698,10 +144716,10 @@ final class RagFile extends ProtoMessage {
   final RagFile_RagFileType ragFileType;
 
   /// Output only. Timestamp when this RagFile was created.
-  final protobuf.Timestamp? createTime;
+  final protobuf.WktTimestamp? createTime;
 
   /// Output only. Timestamp when this RagFile was last updated.
-  final protobuf.Timestamp? updateTime;
+  final protobuf.WktTimestamp? updateTime;
 
   /// Output only. State of the RagFile.
   final FileStatus? fileStatus;
@@ -144777,11 +144795,11 @@ final class RagFile extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       fileStatus: switch (json['fileStatus']) {
         null => null,
@@ -149712,10 +149730,10 @@ final class SuggestTrialsResponse extends ProtoMessage {
   final Study_State studyState;
 
   /// The time at which the operation was started.
-  final protobuf.Timestamp? startTime;
+  final protobuf.WktTimestamp? startTime;
 
   /// The time at which operation processing completed.
-  final protobuf.Timestamp? endTime;
+  final protobuf.WktTimestamp? endTime;
 
   SuggestTrialsResponse({
     this.trials = const [],
@@ -149738,11 +149756,11 @@ final class SuggestTrialsResponse extends ProtoMessage {
       },
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => protobuf.Timestamp.fromJson($1),
+        Object $1 => protobuf.WktTimestamp.fromJson($1),
       },
     );
   }

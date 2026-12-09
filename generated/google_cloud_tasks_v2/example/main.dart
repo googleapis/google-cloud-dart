@@ -15,7 +15,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:google_cloud_protobuf/protobuf.dart' hide Duration;
+import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_tasks_v2/cloudtasks.dart';
 import 'package:googleapis_auth/auth_io.dart' as auth;
 

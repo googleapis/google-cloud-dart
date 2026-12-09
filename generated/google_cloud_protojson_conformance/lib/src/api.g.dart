@@ -245,76 +245,76 @@ final class TestAllTypesProto3 extends ProtoMessage {
 
   final TestAllTypesProto3_NestedEnum? oneofEnum;
 
-  final NullValue? oneofNullValue;
+  final WktNullValue? oneofNullValue;
 
   /// Well-known types
-  final BoolValue? optionalBoolWrapper;
+  final WktBoolValue? optionalBoolWrapper;
 
-  final Int32Value? optionalInt32Wrapper;
+  final WktInt32Value? optionalInt32Wrapper;
 
-  final Int64Value? optionalInt64Wrapper;
+  final WktInt64Value? optionalInt64Wrapper;
 
-  final Uint32Value? optionalUint32Wrapper;
+  final WktUint32Value? optionalUint32Wrapper;
 
-  final Uint64Value? optionalUint64Wrapper;
+  final WktUint64Value? optionalUint64Wrapper;
 
-  final FloatValue? optionalFloatWrapper;
+  final WktFloatValue? optionalFloatWrapper;
 
-  final DoubleValue? optionalDoubleWrapper;
+  final WktDoubleValue? optionalDoubleWrapper;
 
-  final StringValue? optionalStringWrapper;
+  final WktStringValue? optionalStringWrapper;
 
-  final BytesValue? optionalBytesWrapper;
+  final WktBytesValue? optionalBytesWrapper;
 
-  final List<BoolValue> repeatedBoolWrapper;
+  final List<WktBoolValue> repeatedBoolWrapper;
 
-  final List<Int32Value> repeatedInt32Wrapper;
+  final List<WktInt32Value> repeatedInt32Wrapper;
 
-  final List<Int64Value> repeatedInt64Wrapper;
+  final List<WktInt64Value> repeatedInt64Wrapper;
 
-  final List<Uint32Value> repeatedUint32Wrapper;
+  final List<WktUint32Value> repeatedUint32Wrapper;
 
-  final List<Uint64Value> repeatedUint64Wrapper;
+  final List<WktUint64Value> repeatedUint64Wrapper;
 
-  final List<FloatValue> repeatedFloatWrapper;
+  final List<WktFloatValue> repeatedFloatWrapper;
 
-  final List<DoubleValue> repeatedDoubleWrapper;
+  final List<WktDoubleValue> repeatedDoubleWrapper;
 
-  final List<StringValue> repeatedStringWrapper;
+  final List<WktStringValue> repeatedStringWrapper;
 
-  final List<BytesValue> repeatedBytesWrapper;
+  final List<WktBytesValue> repeatedBytesWrapper;
 
-  final Duration? optionalDuration;
+  final WktDuration? optionalDuration;
 
-  final Timestamp? optionalTimestamp;
+  final WktTimestamp? optionalTimestamp;
 
-  final FieldMask? optionalFieldMask;
+  final WktFieldMask? optionalFieldMask;
 
-  final Struct? optionalStruct;
+  final WktStruct? optionalStruct;
 
-  final Any? optionalAny;
+  final WktAny? optionalAny;
 
-  final Value? optionalValue;
+  final WktValue? optionalValue;
 
-  final NullValue optionalNullValue;
+  final WktNullValue optionalNullValue;
 
-  final Empty? optionalEmpty;
+  final WktEmpty? optionalEmpty;
 
-  final List<Duration> repeatedDuration;
+  final List<WktDuration> repeatedDuration;
 
-  final List<Timestamp> repeatedTimestamp;
+  final List<WktTimestamp> repeatedTimestamp;
 
-  final List<FieldMask> repeatedFieldmask;
+  final List<WktFieldMask> repeatedFieldmask;
 
-  final List<Struct> repeatedStruct;
+  final List<WktStruct> repeatedStruct;
 
-  final List<Any> repeatedAny;
+  final List<WktAny> repeatedAny;
 
-  final List<Value> repeatedValue;
+  final List<WktValue> repeatedValue;
 
-  final List<ListValue> repeatedListValue;
+  final List<WktListValue> repeatedListValue;
 
-  final List<Empty> repeatedEmpty;
+  final List<WktEmpty> repeatedEmpty;
 
   /// Test field-name-to-JSON-name convention.
   /// (protobuf says names can be any valid C/C++ identifier.)
@@ -480,7 +480,7 @@ final class TestAllTypesProto3 extends ProtoMessage {
     this.optionalStruct,
     this.optionalAny,
     this.optionalValue,
-    this.optionalNullValue = NullValue.$default,
+    this.optionalNullValue = WktNullValue.$default,
     this.optionalEmpty,
     this.repeatedDuration = const [],
     this.repeatedTimestamp = const [],
@@ -1068,181 +1068,181 @@ final class TestAllTypesProto3 extends ProtoMessage {
         json['oneofNullValue'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => NullValue.fromJson($1),
+        (true, Object? $1) => WktNullValue.fromJson($1),
       },
       optionalBoolWrapper: switch (json['optionalBoolWrapper']) {
         null => null,
-        Object $1 => BoolValue.fromJson($1),
+        Object $1 => WktBoolValue.fromJson($1),
       },
       optionalInt32Wrapper: switch (json['optionalInt32Wrapper']) {
         null => null,
-        Object $1 => Int32Value.fromJson($1),
+        Object $1 => WktInt32Value.fromJson($1),
       },
       optionalInt64Wrapper: switch (json['optionalInt64Wrapper']) {
         null => null,
-        Object $1 => Int64Value.fromJson($1),
+        Object $1 => WktInt64Value.fromJson($1),
       },
       optionalUint32Wrapper: switch (json['optionalUint32Wrapper']) {
         null => null,
-        Object $1 => Uint32Value.fromJson($1),
+        Object $1 => WktUint32Value.fromJson($1),
       },
       optionalUint64Wrapper: switch (json['optionalUint64Wrapper']) {
         null => null,
-        Object $1 => Uint64Value.fromJson($1),
+        Object $1 => WktUint64Value.fromJson($1),
       },
       optionalFloatWrapper: switch (json['optionalFloatWrapper']) {
         null => null,
-        Object $1 => FloatValue.fromJson($1),
+        Object $1 => WktFloatValue.fromJson($1),
       },
       optionalDoubleWrapper: switch (json['optionalDoubleWrapper']) {
         null => null,
-        Object $1 => DoubleValue.fromJson($1),
+        Object $1 => WktDoubleValue.fromJson($1),
       },
       optionalStringWrapper: switch (json['optionalStringWrapper']) {
         null => null,
-        Object $1 => StringValue.fromJson($1),
+        Object $1 => WktStringValue.fromJson($1),
       },
       optionalBytesWrapper: switch (json['optionalBytesWrapper']) {
         null => null,
-        Object $1 => BytesValue.fromJson($1),
+        Object $1 => WktBytesValue.fromJson($1),
       },
       repeatedBoolWrapper: switch (json['repeatedBoolWrapper']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) BoolValue.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktBoolValue.fromJson(i)],
         _ => throw const FormatException('"repeatedBoolWrapper" is not a list'),
       },
       repeatedInt32Wrapper: switch (json['repeatedInt32Wrapper']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Int32Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktInt32Value.fromJson(i)],
         _ => throw const FormatException(
           '"repeatedInt32Wrapper" is not a list',
         ),
       },
       repeatedInt64Wrapper: switch (json['repeatedInt64Wrapper']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Int64Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktInt64Value.fromJson(i)],
         _ => throw const FormatException(
           '"repeatedInt64Wrapper" is not a list',
         ),
       },
       repeatedUint32Wrapper: switch (json['repeatedUint32Wrapper']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Uint32Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktUint32Value.fromJson(i)],
         _ => throw const FormatException(
           '"repeatedUint32Wrapper" is not a list',
         ),
       },
       repeatedUint64Wrapper: switch (json['repeatedUint64Wrapper']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Uint64Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktUint64Value.fromJson(i)],
         _ => throw const FormatException(
           '"repeatedUint64Wrapper" is not a list',
         ),
       },
       repeatedFloatWrapper: switch (json['repeatedFloatWrapper']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) FloatValue.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktFloatValue.fromJson(i)],
         _ => throw const FormatException(
           '"repeatedFloatWrapper" is not a list',
         ),
       },
       repeatedDoubleWrapper: switch (json['repeatedDoubleWrapper']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) DoubleValue.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktDoubleValue.fromJson(i)],
         _ => throw const FormatException(
           '"repeatedDoubleWrapper" is not a list',
         ),
       },
       repeatedStringWrapper: switch (json['repeatedStringWrapper']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) StringValue.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktStringValue.fromJson(i)],
         _ => throw const FormatException(
           '"repeatedStringWrapper" is not a list',
         ),
       },
       repeatedBytesWrapper: switch (json['repeatedBytesWrapper']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) BytesValue.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktBytesValue.fromJson(i)],
         _ => throw const FormatException(
           '"repeatedBytesWrapper" is not a list',
         ),
       },
       optionalDuration: switch (json['optionalDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       optionalTimestamp: switch (json['optionalTimestamp']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       optionalFieldMask: switch (json['optionalFieldMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
       optionalStruct: switch (json['optionalStruct']) {
         null => null,
-        Object $1 => Struct.fromJson($1),
+        Object $1 => WktStruct.fromJson($1),
       },
       optionalAny: switch (json['optionalAny']) {
         null => null,
-        Object $1 => Any.fromJson($1),
+        Object $1 => WktAny.fromJson($1),
       },
       optionalValue: switch ((
         json.containsKey('optionalValue'),
         json['optionalValue'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => Value.fromJson($1),
+        (true, Object? $1) => WktValue.fromJson($1),
       },
       optionalNullValue: switch ((
         json.containsKey('optionalNullValue'),
         json['optionalNullValue'],
       )) {
-        (false, _) => NullValue.$default,
-        (true, Object? $1) => NullValue.fromJson($1),
+        (false, _) => WktNullValue.$default,
+        (true, Object? $1) => WktNullValue.fromJson($1),
       },
       optionalEmpty: switch (json['optionalEmpty']) {
         null => null,
-        Object $1 => Empty.fromJson($1),
+        Object $1 => WktEmpty.fromJson($1),
       },
       repeatedDuration: switch (json['repeatedDuration']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Duration.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktDuration.fromJson(i)],
         _ => throw const FormatException('"repeatedDuration" is not a list'),
       },
       repeatedTimestamp: switch (json['repeatedTimestamp']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Timestamp.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktTimestamp.fromJson(i)],
         _ => throw const FormatException('"repeatedTimestamp" is not a list'),
       },
       repeatedFieldmask: switch (json['repeatedFieldmask']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) FieldMask.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktFieldMask.fromJson(i)],
         _ => throw const FormatException('"repeatedFieldmask" is not a list'),
       },
       repeatedStruct: switch (json['repeatedStruct']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Struct.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktStruct.fromJson(i)],
         _ => throw const FormatException('"repeatedStruct" is not a list'),
       },
       repeatedAny: switch (json['repeatedAny']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Any.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktAny.fromJson(i)],
         _ => throw const FormatException('"repeatedAny" is not a list'),
       },
       repeatedValue: switch (json['repeatedValue']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktValue.fromJson(i)],
         _ => throw const FormatException('"repeatedValue" is not a list'),
       },
       repeatedListValue: switch (json['repeatedListValue']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) ListValue.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktListValue.fromJson(i)],
         _ => throw const FormatException('"repeatedListValue" is not a list'),
       },
       repeatedEmpty: switch (json['repeatedEmpty']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Empty.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktEmpty.fromJson(i)],
         _ => throw const FormatException('"repeatedEmpty" is not a list'),
       },
       fieldname1: switch (json['fieldname1']) {

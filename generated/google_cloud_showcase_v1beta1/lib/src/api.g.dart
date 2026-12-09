@@ -8309,7 +8309,7 @@ final class ErrorWithSingleDetail extends ProtoMessage {
   static const String fullyQualifiedName =
       'google.showcase.v1beta1.ErrorWithSingleDetail';
 
-  final Any? details;
+  final WktAny? details;
 
   ErrorWithSingleDetail({this.details}) : super(fullyQualifiedName);
 
@@ -8318,7 +8318,7 @@ final class ErrorWithSingleDetail extends ProtoMessage {
     return ErrorWithSingleDetail(
       details: switch (json['details']) {
         null => null,
-        Object $1 => Any.fromJson($1),
+        Object $1 => WktAny.fromJson($1),
       },
     );
   }
@@ -8334,7 +8334,7 @@ final class ErrorWithMultipleDetails extends ProtoMessage {
   static const String fullyQualifiedName =
       'google.showcase.v1beta1.ErrorWithMultipleDetails';
 
-  final List<Any> details;
+  final List<WktAny> details;
 
   ErrorWithMultipleDetails({this.details = const []})
     : super(fullyQualifiedName);
@@ -8344,7 +8344,7 @@ final class ErrorWithMultipleDetails extends ProtoMessage {
     return ErrorWithMultipleDetails(
       details: switch (json['details']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Any.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktAny.fromJson(i)],
         _ => throw const FormatException('"details" is not a list'),
       },
     );
@@ -8451,7 +8451,7 @@ final class ExpandRequest extends ProtoMessage {
   final Status? error;
 
   /// The wait time between each server streaming messages
-  final Duration? streamWaitTime;
+  final WktDuration? streamWaitTime;
 
   ExpandRequest({this.content = '', this.error, this.streamWaitTime})
     : super(fullyQualifiedName);
@@ -8469,7 +8469,7 @@ final class ExpandRequest extends ProtoMessage {
       },
       streamWaitTime: switch (json['streamWaitTime']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
     );
   }
@@ -8731,10 +8731,10 @@ final class WaitRequest extends ProtoMessage {
       'google.showcase.v1beta1.WaitRequest';
 
   /// The time that this operation will complete.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   /// The duration of this operation.
-  final Duration? ttl;
+  final WktDuration? ttl;
 
   /// The error that will be returned by the server. If this code is specified
   /// to be the OK rpc code, an empty response will be returned.
@@ -8751,11 +8751,11 @@ final class WaitRequest extends ProtoMessage {
     return WaitRequest(
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       ttl: switch (json['ttl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       error: switch (json['error']) {
         null => null,
@@ -8816,7 +8816,7 @@ final class WaitMetadata extends ProtoMessage {
       'google.showcase.v1beta1.WaitMetadata';
 
   /// The time that this operation will complete.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   WaitMetadata({this.endTime}) : super(fullyQualifiedName);
 
@@ -8825,7 +8825,7 @@ final class WaitMetadata extends ProtoMessage {
     return WaitMetadata(
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -8843,7 +8843,7 @@ final class BlockRequest extends ProtoMessage {
       'google.showcase.v1beta1.BlockRequest';
 
   /// The amount of time to block before returning a response.
-  final Duration? responseDelay;
+  final WktDuration? responseDelay;
 
   /// The error that will be returned by the server. If this code is specified
   /// to be the OK rpc code, an empty response will be returned.
@@ -8860,7 +8860,7 @@ final class BlockRequest extends ProtoMessage {
     return BlockRequest(
       responseDelay: switch (json['responseDelay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       error: switch (json['error']) {
         null => null,
@@ -8929,10 +8929,10 @@ final class User extends ProtoMessage {
   final String email;
 
   /// The timestamp at which the user was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// The latest timestamp at which the user was updated.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// The age of the user in years.
   final int? age;
@@ -8981,11 +8981,11 @@ final class User extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       age: switch (json['age']) {
         null => null,
@@ -9105,7 +9105,7 @@ final class UpdateUserRequest extends ProtoMessage {
 
   /// The field mask to determine which fields are to be updated. If empty, the
   /// server will assume all fields are to be updated.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateUserRequest({this.user, this.updateMask}) : super(fullyQualifiedName);
 
@@ -9118,7 +9118,7 @@ final class UpdateUserRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -9269,10 +9269,10 @@ final class Room extends ProtoMessage {
   final String description;
 
   /// The timestamp at which the room was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// The latest timestamp at which the room was updated.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   Room({
     this.name = '',
@@ -9299,11 +9299,11 @@ final class Room extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -9398,7 +9398,7 @@ final class UpdateRoomRequest extends ProtoMessage {
 
   /// The field mask to determine which fields are to be updated. If empty, the
   /// server will assume all fields are to be updated.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateRoomRequest({this.room, this.updateMask}) : super(fullyQualifiedName);
 
@@ -9411,7 +9411,7 @@ final class UpdateRoomRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -9566,10 +9566,10 @@ final class Blurb extends ProtoMessage {
   final Uint8List? image;
 
   /// The timestamp at which the blurb was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// The latest timestamp at which the blurb was updated.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// The legacy id of the room. This field is used to signal
   /// the use of the compound resource pattern
@@ -9613,11 +9613,11 @@ final class Blurb extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       legacyRoomId: switch (json['legacyRoomId']) {
         null => null,
@@ -9738,7 +9738,7 @@ final class UpdateBlurbRequest extends ProtoMessage {
 
   /// The field mask to determine which fields are to be updated. If empty, the
   /// server will assume all fields are to be updated.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateBlurbRequest({this.blurb, this.updateMask}) : super(fullyQualifiedName);
 
@@ -9751,7 +9751,7 @@ final class UpdateBlurbRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -10062,7 +10062,7 @@ final class StreamBlurbsRequest extends ProtoMessage {
   final String name;
 
   /// The time at which this stream will close.
-  final Timestamp? expireTime;
+  final WktTimestamp? expireTime;
 
   StreamBlurbsRequest({required this.name, required this.expireTime})
     : super(fullyQualifiedName);
@@ -10076,7 +10076,7 @@ final class StreamBlurbsRequest extends ProtoMessage {
       },
       expireTime: switch (json['expireTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -10298,7 +10298,7 @@ final class RestError_Status extends ProtoMessage {
   final Code status;
 
   /// This corresponds to `google.rpc.Status.details`.
-  final List<Any> details;
+  final List<WktAny> details;
 
   RestError_Status({
     this.code = 0,
@@ -10324,7 +10324,7 @@ final class RestError_Status extends ProtoMessage {
       },
       details: switch (json['details']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Any.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktAny.fromJson(i)],
         _ => throw const FormatException('"details" is not a list'),
       },
     );
@@ -10466,7 +10466,7 @@ final class Sequence_Response extends ProtoMessage {
   final Status? status;
 
   /// The amount of time to delay sending the response.
-  final Duration? delay;
+  final WktDuration? delay;
 
   Sequence_Response({this.status, this.delay}) : super(fullyQualifiedName);
 
@@ -10479,7 +10479,7 @@ final class Sequence_Response extends ProtoMessage {
       },
       delay: switch (json['delay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
     );
   }
@@ -10559,7 +10559,7 @@ final class StreamingSequence_Response extends ProtoMessage {
   final Status? status;
 
   /// The amount of time to delay sending the response.
-  final Duration? delay;
+  final WktDuration? delay;
 
   /// The index that the status should be sent at
   final int responseIndex;
@@ -10576,7 +10576,7 @@ final class StreamingSequence_Response extends ProtoMessage {
       },
       delay: switch (json['delay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       responseIndex: switch (json['responseIndex']) {
         null => 0,
@@ -10652,15 +10652,15 @@ final class StreamingSequenceReport_Attempt extends ProtoMessage {
   final int attemptNumber;
 
   /// The deadline dictated by the attempt to the server.
-  final Timestamp? attemptDeadline;
+  final WktTimestamp? attemptDeadline;
 
   /// The time that the server responded to the RPC attempt. Used for
   /// calculating attempt_delay.
-  final Timestamp? responseTime;
+  final WktTimestamp? responseTime;
 
   /// The server perceived delay between sending the last response and
   /// receiving this attempt. Used for validating attempt delay backoff.
-  final Duration? attemptDelay;
+  final WktDuration? attemptDelay;
 
   /// The status returned to the attempt.
   final Status? status;
@@ -10682,15 +10682,15 @@ final class StreamingSequenceReport_Attempt extends ProtoMessage {
       },
       attemptDeadline: switch (json['attemptDeadline']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       responseTime: switch (json['responseTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       attemptDelay: switch (json['attemptDelay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       status: switch (json['status']) {
         null => null,
@@ -10768,15 +10768,15 @@ final class SequenceReport_Attempt extends ProtoMessage {
   final int attemptNumber;
 
   /// The deadline dictated by the attempt to the server.
-  final Timestamp? attemptDeadline;
+  final WktTimestamp? attemptDeadline;
 
   /// The time that the server responded to the RPC attempt. Used for
   /// calculating attempt_delay.
-  final Timestamp? responseTime;
+  final WktTimestamp? responseTime;
 
   /// The server perceived delay between sending the last response and
   /// receiving this attempt. Used for validating attempt delay backoff.
-  final Duration? attemptDelay;
+  final WktDuration? attemptDelay;
 
   /// The status returned to the attempt.
   final Status? status;
@@ -10798,15 +10798,15 @@ final class SequenceReport_Attempt extends ProtoMessage {
       },
       attemptDeadline: switch (json['attemptDeadline']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       responseTime: switch (json['responseTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       attemptDelay: switch (json['attemptDelay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       status: switch (json['status']) {
         null => null,

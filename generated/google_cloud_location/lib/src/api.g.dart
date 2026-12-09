@@ -382,7 +382,7 @@ final class Location extends ProtoMessage {
 
   /// Service-specific metadata. For example the available capacity at the given
   /// location.
-  final Any? metadata;
+  final WktAny? metadata;
 
   Location({
     this.name = '',
@@ -417,7 +417,7 @@ final class Location extends ProtoMessage {
       },
       metadata: switch (json['metadata']) {
         null => null,
-        Object $1 => Any.fromJson($1),
+        Object $1 => WktAny.fromJson($1),
       },
     );
   }

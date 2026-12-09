@@ -1493,7 +1493,7 @@ final class UpdateQueueRequest extends ProtoMessage {
   /// A mask used to specify which fields of the queue are being updated.
   ///
   /// If empty, then all fields will be updated.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateQueueRequest({required this.queue, this.updateMask})
     : super(fullyQualifiedName);
@@ -1507,7 +1507,7 @@ final class UpdateQueueRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -2140,7 +2140,7 @@ final class Queue extends ProtoMessage {
   ///
   /// Purge time will be truncated to the nearest microsecond. Purge
   /// time will be unset if the queue has never been purged.
-  final Timestamp? purgeTime;
+  final WktTimestamp? purgeTime;
 
   /// Configuration options for writing logs to
   /// [Stackdriver Logging](https://cloud.google.com/logging/docs/). If this
@@ -2182,7 +2182,7 @@ final class Queue extends ProtoMessage {
       },
       purgeTime: switch (json['purgeTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       stackdriverLoggingConfig: switch (json['stackdriverLoggingConfig']) {
         null => null,
@@ -2417,7 +2417,7 @@ final class RetryConfig extends ProtoMessage {
   /// This field has the same meaning as
   /// [task_age_limit in
   /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-  final Duration? maxRetryDuration;
+  final WktDuration? maxRetryDuration;
 
   /// A task will be `scheduled` for
   /// retry between `min_backoff`
@@ -2435,7 +2435,7 @@ final class RetryConfig extends ProtoMessage {
   /// This field has the same meaning as
   /// [min_backoff_seconds in
   /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-  final Duration? minBackoff;
+  final WktDuration? minBackoff;
 
   /// A task will be `scheduled` for
   /// retry between `min_backoff`
@@ -2453,7 +2453,7 @@ final class RetryConfig extends ProtoMessage {
   /// This field has the same meaning as
   /// [max_backoff_seconds in
   /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-  final Duration? maxBackoff;
+  final WktDuration? maxBackoff;
 
   /// The time between retries will double `max_doublings` times.
   ///
@@ -2501,15 +2501,15 @@ final class RetryConfig extends ProtoMessage {
       },
       maxRetryDuration: switch (json['maxRetryDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       minBackoff: switch (json['minBackoff']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       maxBackoff: switch (json['maxBackoff']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       maxDoublings: switch (json['maxDoublings']) {
         null => 0,
@@ -3241,12 +3241,12 @@ final class Task extends ProtoMessage {
   /// The time when the task is scheduled to be attempted or retried.
   ///
   /// `schedule_time` will be truncated to the nearest microsecond.
-  final Timestamp? scheduleTime;
+  final WktTimestamp? scheduleTime;
 
   /// Output only. The time that the task was created.
   ///
   /// `create_time` will be truncated to the nearest second.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// The deadline for requests sent to the worker. If the worker does not
   /// respond by this deadline then the request is cancelled and the attempt
@@ -3281,7 +3281,7 @@ final class Task extends ProtoMessage {
   ///
   /// `dispatch_deadline` will be truncated to the nearest millisecond. The
   /// deadline is an approximate deadline.
-  final Duration? dispatchDeadline;
+  final WktDuration? dispatchDeadline;
 
   /// Output only. The number of attempts dispatched.
   ///
@@ -3337,15 +3337,15 @@ final class Task extends ProtoMessage {
       },
       scheduleTime: switch (json['scheduleTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       dispatchDeadline: switch (json['dispatchDeadline']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       dispatchCount: switch (json['dispatchCount']) {
         null => 0,
@@ -3446,17 +3446,17 @@ final class Attempt extends ProtoMessage {
   /// Output only. The time that this attempt was scheduled.
   ///
   /// `schedule_time` will be truncated to the nearest microsecond.
-  final Timestamp? scheduleTime;
+  final WktTimestamp? scheduleTime;
 
   /// Output only. The time that this attempt was dispatched.
   ///
   /// `dispatch_time` will be truncated to the nearest microsecond.
-  final Timestamp? dispatchTime;
+  final WktTimestamp? dispatchTime;
 
   /// Output only. The time that this attempt response was received.
   ///
   /// `response_time` will be truncated to the nearest microsecond.
-  final Timestamp? responseTime;
+  final WktTimestamp? responseTime;
 
   /// Output only. The response from the worker for this attempt.
   ///
@@ -3476,15 +3476,15 @@ final class Attempt extends ProtoMessage {
     return Attempt(
       scheduleTime: switch (json['scheduleTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       dispatchTime: switch (json['dispatchTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       responseTime: switch (json['responseTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       responseStatus: switch (json['responseStatus']) {
         null => null,

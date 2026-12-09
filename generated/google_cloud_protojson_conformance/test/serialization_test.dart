@@ -1604,10 +1604,10 @@ void main() async {
 
       test('oneof_null_value', () {
         checkField(
-          TestAllTypesProto3(oneofNullValue: NullValue.nullValue),
+          TestAllTypesProto3(oneofNullValue: WktNullValue.nullValue),
           {'oneofNullValue': null},
           (m) => m.oneofNullValue,
-          NullValue.nullValue,
+          WktNullValue.nullValue,
         );
       });
 
@@ -1628,19 +1628,19 @@ void main() async {
       group('google.protobuf.BoolValue', () {
         test('true', () {
           checkField(
-            TestAllTypesProto3(optionalBoolWrapper: BoolValue(value: true)),
+            TestAllTypesProto3(optionalBoolWrapper: WktBoolValue(value: true)),
             {'optionalBoolWrapper': true},
             (m) => m.optionalBoolWrapper,
-            BoolValue(value: true),
+            WktBoolValue(value: true),
           );
         });
 
         test('false', () {
           checkField(
-            TestAllTypesProto3(optionalBoolWrapper: BoolValue(value: false)),
+            TestAllTypesProto3(optionalBoolWrapper: WktBoolValue(value: false)),
             {'optionalBoolWrapper': false},
             (m) => m.optionalBoolWrapper,
-            BoolValue(value: false),
+            WktBoolValue(value: false),
           );
         });
       });
@@ -1648,18 +1648,18 @@ void main() async {
       group('google.protobuf.Int32Value', () {
         test('zero', () {
           checkField(
-            TestAllTypesProto3(optionalInt32Wrapper: Int32Value(value: 0)),
+            TestAllTypesProto3(optionalInt32Wrapper: WktInt32Value(value: 0)),
             {'optionalInt32Wrapper': 0},
             (m) => m.optionalInt32Wrapper,
-            Int32Value(value: 0),
+            WktInt32Value(value: 0),
           );
         });
         test('non-zero', () {
           checkField(
-            TestAllTypesProto3(optionalInt32Wrapper: Int32Value(value: 5)),
+            TestAllTypesProto3(optionalInt32Wrapper: WktInt32Value(value: 5)),
             {'optionalInt32Wrapper': 5},
             (m) => m.optionalInt32Wrapper,
-            Int32Value(value: 5),
+            WktInt32Value(value: 5),
           );
         });
       });
@@ -1667,19 +1667,19 @@ void main() async {
       group('google.protobuf.Int64Value', () {
         test('zero', () {
           checkField(
-            TestAllTypesProto3(optionalInt64Wrapper: Int64Value(value: 0)),
+            TestAllTypesProto3(optionalInt64Wrapper: WktInt64Value(value: 0)),
             {'optionalInt64Wrapper': '0'},
             (m) => m.optionalInt64Wrapper,
-            Int64Value(value: 0),
+            WktInt64Value(value: 0),
           );
         });
 
         test('non-zero', () {
           checkField(
-            TestAllTypesProto3(optionalInt64Wrapper: Int64Value(value: 5)),
+            TestAllTypesProto3(optionalInt64Wrapper: WktInt64Value(value: 5)),
             {'optionalInt64Wrapper': '5'},
             (m) => m.optionalInt64Wrapper,
-            Int64Value(value: 5),
+            WktInt64Value(value: 5),
           );
         });
       });
@@ -1687,19 +1687,19 @@ void main() async {
       group('google.protobuf.UInt32Value', () {
         test('zero', () {
           checkField(
-            TestAllTypesProto3(optionalUint32Wrapper: Uint32Value(value: 0)),
+            TestAllTypesProto3(optionalUint32Wrapper: WktUint32Value(value: 0)),
             {'optionalUint32Wrapper': 0},
             (m) => m.optionalUint32Wrapper,
-            Uint32Value(value: 0),
+            WktUint32Value(value: 0),
           );
         });
 
         test('non-zero', () {
           checkField(
-            TestAllTypesProto3(optionalUint32Wrapper: Uint32Value(value: 5)),
+            TestAllTypesProto3(optionalUint32Wrapper: WktUint32Value(value: 5)),
             {'optionalUint32Wrapper': 5},
             (m) => m.optionalUint32Wrapper,
-            Uint32Value(value: 5),
+            WktUint32Value(value: 5),
           );
         });
       });
@@ -1708,22 +1708,22 @@ void main() async {
         test('zero', () {
           checkField(
             TestAllTypesProto3(
-              optionalUint64Wrapper: Uint64Value(value: BigInt.zero),
+              optionalUint64Wrapper: WktUint64Value(value: BigInt.zero),
             ),
             {'optionalUint64Wrapper': '0'},
             (m) => m.optionalUint64Wrapper,
-            Uint64Value(value: BigInt.zero),
+            WktUint64Value(value: BigInt.zero),
           );
         });
 
         test('non-zero', () {
           checkField(
             TestAllTypesProto3(
-              optionalUint64Wrapper: Uint64Value(value: BigInt.from(5)),
+              optionalUint64Wrapper: WktUint64Value(value: BigInt.from(5)),
             ),
             {'optionalUint64Wrapper': '5'},
             (m) => m.optionalUint64Wrapper,
-            Uint64Value(value: BigInt.from(5)),
+            WktUint64Value(value: BigInt.from(5)),
           );
         });
       });
@@ -1732,19 +1732,19 @@ void main() async {
         // What about Inf, Nan?
         test('zero', () {
           checkField(
-            TestAllTypesProto3(optionalFloatWrapper: FloatValue(value: 0.0)),
+            TestAllTypesProto3(optionalFloatWrapper: WktFloatValue(value: 0.0)),
             {'optionalFloatWrapper': 0.0},
             (m) => m.optionalFloatWrapper,
-            FloatValue(value: 0.0),
+            WktFloatValue(value: 0.0),
           );
         });
 
         test('non-zero', () {
           checkField(
-            TestAllTypesProto3(optionalFloatWrapper: FloatValue(value: 1.5)),
+            TestAllTypesProto3(optionalFloatWrapper: WktFloatValue(value: 1.5)),
             {'optionalFloatWrapper': 1.5},
             (m) => m.optionalFloatWrapper,
-            FloatValue(value: 1.5),
+            WktFloatValue(value: 1.5),
           );
         });
       });
@@ -1753,19 +1753,23 @@ void main() async {
         // What about Inf, Nan?
         test('zero', () {
           checkField(
-            TestAllTypesProto3(optionalDoubleWrapper: DoubleValue(value: 0.0)),
+            TestAllTypesProto3(
+              optionalDoubleWrapper: WktDoubleValue(value: 0.0),
+            ),
             {'optionalDoubleWrapper': 0.0},
             (m) => m.optionalDoubleWrapper,
-            DoubleValue(value: 0.0),
+            WktDoubleValue(value: 0.0),
           );
         });
 
         test('non-zero', () {
           checkField(
-            TestAllTypesProto3(optionalDoubleWrapper: DoubleValue(value: 1.5)),
+            TestAllTypesProto3(
+              optionalDoubleWrapper: WktDoubleValue(value: 1.5),
+            ),
             {'optionalDoubleWrapper': 1.5},
             (m) => m.optionalDoubleWrapper,
-            DoubleValue(value: 1.5),
+            WktDoubleValue(value: 1.5),
           );
         });
       });
@@ -1773,21 +1777,23 @@ void main() async {
       group('google.protobuf.StringValue', () {
         test('empty', () {
           checkField(
-            TestAllTypesProto3(optionalStringWrapper: StringValue(value: '')),
+            TestAllTypesProto3(
+              optionalStringWrapper: WktStringValue(value: ''),
+            ),
             {'optionalStringWrapper': ''},
             (m) => m.optionalStringWrapper,
-            StringValue(value: ''),
+            WktStringValue(value: ''),
           );
         });
 
         test('non-empty', () {
           checkField(
             TestAllTypesProto3(
-              optionalStringWrapper: StringValue(value: 'foo'),
+              optionalStringWrapper: WktStringValue(value: 'foo'),
             ),
             {'optionalStringWrapper': 'foo'},
             (m) => m.optionalStringWrapper,
-            StringValue(value: 'foo'),
+            WktStringValue(value: 'foo'),
           );
         });
       });
@@ -1796,21 +1802,23 @@ void main() async {
         test('empty', () {
           checkField(
             TestAllTypesProto3(
-              optionalBytesWrapper: BytesValue(value: Uint8List(0)),
+              optionalBytesWrapper: WktBytesValue(value: Uint8List(0)),
             ),
             {'optionalBytesWrapper': ''},
             (m) => m.optionalBytesWrapper,
-            BytesValue(value: Uint8List(0)),
+            WktBytesValue(value: Uint8List(0)),
           );
         });
 
         test('non-empty', () {
           final bytes = Uint8List.fromList([1]);
           checkField(
-            TestAllTypesProto3(optionalBytesWrapper: BytesValue(value: bytes)),
+            TestAllTypesProto3(
+              optionalBytesWrapper: WktBytesValue(value: bytes),
+            ),
             {'optionalBytesWrapper': 'AQ=='},
             (m) => m.optionalBytesWrapper,
-            BytesValue(value: bytes),
+            WktBytesValue(value: bytes),
           );
         });
       });
@@ -1829,15 +1837,15 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedBoolWrapper: [
-                BoolValue(value: true),
-                BoolValue(value: false),
+                WktBoolValue(value: true),
+                WktBoolValue(value: false),
               ],
             ),
             {
               'repeatedBoolWrapper': [true, false],
             },
             (m) => m.repeatedBoolWrapper,
-            [BoolValue(value: true), BoolValue(value: false)],
+            [WktBoolValue(value: true), WktBoolValue(value: false)],
           );
         });
       });
@@ -1856,15 +1864,15 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedInt32Wrapper: [
-                Int32Value(value: 1),
-                Int32Value(value: 2),
+                WktInt32Value(value: 1),
+                WktInt32Value(value: 2),
               ],
             ),
             {
               'repeatedInt32Wrapper': [1, 2],
             },
             (m) => m.repeatedInt32Wrapper,
-            [Int32Value(value: 1), Int32Value(value: 2)],
+            [WktInt32Value(value: 1), WktInt32Value(value: 2)],
           );
         });
       });
@@ -1883,15 +1891,15 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedInt64Wrapper: [
-                Int64Value(value: 1),
-                Int64Value(value: 2),
+                WktInt64Value(value: 1),
+                WktInt64Value(value: 2),
               ],
             ),
             {
               'repeatedInt64Wrapper': ['1', '2'],
             },
             (m) => m.repeatedInt64Wrapper,
-            [Int64Value(value: 1), Int64Value(value: 2)],
+            [WktInt64Value(value: 1), WktInt64Value(value: 2)],
           );
         });
       });
@@ -1910,15 +1918,15 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedUint32Wrapper: [
-                Uint32Value(value: 1),
-                Uint32Value(value: 2),
+                WktUint32Value(value: 1),
+                WktUint32Value(value: 2),
               ],
             ),
             {
               'repeatedUint32Wrapper': [1, 2],
             },
             (m) => m.repeatedUint32Wrapper,
-            [Uint32Value(value: 1), Uint32Value(value: 2)],
+            [WktUint32Value(value: 1), WktUint32Value(value: 2)],
           );
         });
       });
@@ -1937,15 +1945,18 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedUint64Wrapper: [
-                Uint64Value(value: BigInt.one),
-                Uint64Value(value: BigInt.two),
+                WktUint64Value(value: BigInt.one),
+                WktUint64Value(value: BigInt.two),
               ],
             ),
             {
               'repeatedUint64Wrapper': ['1', '2'],
             },
             (m) => m.repeatedUint64Wrapper,
-            [Uint64Value(value: BigInt.one), Uint64Value(value: BigInt.two)],
+            [
+              WktUint64Value(value: BigInt.one),
+              WktUint64Value(value: BigInt.two),
+            ],
           );
         });
       });
@@ -1964,15 +1975,15 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedFloatWrapper: [
-                FloatValue(value: 1.5),
-                FloatValue(value: 2.5),
+                WktFloatValue(value: 1.5),
+                WktFloatValue(value: 2.5),
               ],
             ),
             {
               'repeatedFloatWrapper': [1.5, 2.5],
             },
             (m) => m.repeatedFloatWrapper,
-            [FloatValue(value: 1.5), FloatValue(value: 2.5)],
+            [WktFloatValue(value: 1.5), WktFloatValue(value: 2.5)],
           );
         });
       });
@@ -1991,15 +2002,15 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedDoubleWrapper: [
-                DoubleValue(value: 1.5),
-                DoubleValue(value: 2.5),
+                WktDoubleValue(value: 1.5),
+                WktDoubleValue(value: 2.5),
               ],
             ),
             {
               'repeatedDoubleWrapper': [1.5, 2.5],
             },
             (m) => m.repeatedDoubleWrapper,
-            [DoubleValue(value: 1.5), DoubleValue(value: 2.5)],
+            [WktDoubleValue(value: 1.5), WktDoubleValue(value: 2.5)],
           );
         });
       });
@@ -2018,15 +2029,15 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedStringWrapper: [
-                StringValue(value: 'foo'),
-                StringValue(value: 'bar'),
+                WktStringValue(value: 'foo'),
+                WktStringValue(value: 'bar'),
               ],
             ),
             {
               'repeatedStringWrapper': ['foo', 'bar'],
             },
             (m) => m.repeatedStringWrapper,
-            [StringValue(value: 'foo'), StringValue(value: 'bar')],
+            [WktStringValue(value: 'foo'), WktStringValue(value: 'bar')],
           );
         });
       });
@@ -2047,15 +2058,15 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedBytesWrapper: [
-                BytesValue(value: bytes1),
-                BytesValue(value: bytes2),
+                WktBytesValue(value: bytes1),
+                WktBytesValue(value: bytes2),
               ],
             ),
             {
               'repeatedBytesWrapper': ['AQ==', 'Ag=='],
             },
             (m) => m.repeatedBytesWrapper,
-            [BytesValue(value: bytes1), BytesValue(value: bytes2)],
+            [WktBytesValue(value: bytes1), WktBytesValue(value: bytes2)],
           );
         });
       });
@@ -2064,22 +2075,22 @@ void main() async {
         test('zero', () {
           checkField(
             TestAllTypesProto3(
-              optionalDuration: Duration(seconds: 0, nanos: 0),
+              optionalDuration: WktDuration(seconds: 0, nanos: 0),
             ),
             {'optionalDuration': '0s'},
             (m) => m.optionalDuration,
-            Duration(seconds: 0, nanos: 0),
+            WktDuration(seconds: 0, nanos: 0),
           );
         });
 
         test('non-zero', () {
           checkField(
             TestAllTypesProto3(
-              optionalDuration: Duration(seconds: 1, nanos: 500000000),
+              optionalDuration: WktDuration(seconds: 1, nanos: 500000000),
             ),
             {'optionalDuration': '1.500s'},
             (m) => m.optionalDuration,
-            Duration(seconds: 1, nanos: 500000000),
+            WktDuration(seconds: 1, nanos: 500000000),
           );
         });
       });
@@ -2088,11 +2099,11 @@ void main() async {
         test('epoch', () {
           checkField(
             TestAllTypesProto3(
-              optionalTimestamp: Timestamp(seconds: 0, nanos: 0),
+              optionalTimestamp: WktTimestamp(seconds: 0, nanos: 0),
             ),
             {'optionalTimestamp': '1970-01-01T00:00:00Z'},
             (m) => m.optionalTimestamp,
-            Timestamp(seconds: 0, nanos: 0),
+            WktTimestamp(seconds: 0, nanos: 0),
           );
         });
 
@@ -2100,14 +2111,14 @@ void main() async {
           // 2017-01-15T01:30:15.01Z = 1484443815 seconds + 10000000 nanos
           checkField(
             TestAllTypesProto3(
-              optionalTimestamp: Timestamp(
+              optionalTimestamp: WktTimestamp(
                 seconds: 1484443815,
                 nanos: 10000000,
               ),
             ),
             {'optionalTimestamp': '2017-01-15T01:30:15.010Z'},
             (m) => m.optionalTimestamp,
-            Timestamp(seconds: 1484443815, nanos: 10000000),
+            WktTimestamp(seconds: 1484443815, nanos: 10000000),
           );
         });
       });
@@ -2115,23 +2126,23 @@ void main() async {
       group('google.protobuf.FieldMask', () {
         test('empty', () {
           checkField(
-            TestAllTypesProto3(optionalFieldMask: FieldMask(paths: [])),
+            TestAllTypesProto3(optionalFieldMask: WktFieldMask(paths: [])),
             {'optionalFieldMask': ''},
             (m) => m.optionalFieldMask,
-            FieldMask(paths: []),
+            WktFieldMask(paths: []),
           );
         });
 
         test('non-empty', () {
           checkField(
             TestAllTypesProto3(
-              optionalFieldMask: FieldMask(
+              optionalFieldMask: WktFieldMask(
                 paths: ['foo.bar', 'baz', 'foo_bar'],
               ),
             ),
             {'optionalFieldMask': 'foo.bar,baz,fooBar'},
             (m) => m.optionalFieldMask,
-            FieldMask(paths: ['foo.bar', 'baz', 'foo_bar']),
+            WktFieldMask(paths: ['foo.bar', 'baz', 'foo_bar']),
           );
         });
       });
@@ -2140,20 +2151,20 @@ void main() async {
         test('empty', () {
           checkField(
             TestAllTypesProto3(
-              optionalStruct: Struct(fields: <String, Value>{}),
+              optionalStruct: WktStruct(fields: <String, WktValue>{}),
             ),
             {'optionalStruct': <String, dynamic>{}},
             (m) => m.optionalStruct,
-            Struct(fields: <String, Value>{}),
+            WktStruct(fields: <String, WktValue>{}),
           );
         });
 
         test('non-empty', () {
-          final s = Struct(
-            fields: <String, Value>{
-              'a': Value(numberValue: 1.0),
-              'b': Value(boolValue: true),
-              'c': Value(nullValue: NullValue.nullValue),
+          final s = WktStruct(
+            fields: <String, WktValue>{
+              'a': WktValue(numberValue: 1.0),
+              'b': WktValue(boolValue: true),
+              'c': WktValue(nullValue: WktNullValue.nullValue),
             },
           );
           checkField(
@@ -2170,17 +2181,17 @@ void main() async {
       group('google.protobuf.Any', () {
         test('empty', () {
           checkField(
-            TestAllTypesProto3(optionalAny: Any(json: {})),
+            TestAllTypesProto3(optionalAny: WktAny(json: {})),
             {'optionalAny': <String, dynamic>{}},
             (m) => m.optionalAny,
-            Any(json: {}),
+            WktAny(json: {}),
           );
         });
 
         test('message', () {
           final message = ForeignMessage(c: 5);
           checkField(
-            TestAllTypesProto3(optionalAny: Any.from(message)),
+            TestAllTypesProto3(optionalAny: WktAny.from(message)),
             {
               'optionalAny': {
                 '@type': 'type.googleapis.com/protobuf_test_messages.proto3.ForeignMessage',
@@ -2188,7 +2199,7 @@ void main() async {
               },
             },
             (m) => m.optionalAny,
-            Any.from(message),
+            WktAny.from(message),
           );
         });
       });
@@ -2201,38 +2212,38 @@ void main() async {
         test('null', () {
           checkField(
             TestAllTypesProto3(
-              optionalValue: Value(nullValue: NullValue.nullValue),
+              optionalValue: WktValue(nullValue: WktNullValue.nullValue),
             ),
             {'optionalValue': null},
             (m) => m.optionalValue,
-            Value(nullValue: NullValue.nullValue),
+            WktValue(nullValue: WktNullValue.nullValue),
           );
         });
 
         test('number', () {
           checkField(
-            TestAllTypesProto3(optionalValue: Value(numberValue: 1.5)),
+            TestAllTypesProto3(optionalValue: WktValue(numberValue: 1.5)),
             {'optionalValue': 1.5},
             (m) => m.optionalValue,
-            Value(numberValue: 1.5),
+            WktValue(numberValue: 1.5),
           );
         });
 
         test('string', () {
           checkField(
-            TestAllTypesProto3(optionalValue: Value(stringValue: 'foo')),
+            TestAllTypesProto3(optionalValue: WktValue(stringValue: 'foo')),
             {'optionalValue': 'foo'},
             (m) => m.optionalValue,
-            Value(stringValue: 'foo'),
+            WktValue(stringValue: 'foo'),
           );
         });
 
         test('bool', () {
           checkField(
-            TestAllTypesProto3(optionalValue: Value(boolValue: true)),
+            TestAllTypesProto3(optionalValue: WktValue(boolValue: true)),
             {'optionalValue': true},
             (m) => m.optionalValue,
-            Value(boolValue: true),
+            WktValue(boolValue: true),
           );
         });
       });
@@ -2240,10 +2251,10 @@ void main() async {
       group('google.protobuf.NullValue', () {
         test('null', () {
           checkField(
-            TestAllTypesProto3(optionalNullValue: NullValue.nullValue),
+            TestAllTypesProto3(optionalNullValue: WktNullValue.nullValue),
             {},
             (m) => m.optionalNullValue,
-            NullValue.nullValue,
+            WktNullValue.nullValue,
           );
         });
       });
@@ -2251,10 +2262,10 @@ void main() async {
       group('google.protobuf.Empty', () {
         test('empty', () {
           checkField(
-            TestAllTypesProto3(optionalEmpty: Empty()),
+            TestAllTypesProto3(optionalEmpty: WktEmpty()),
             {'optionalEmpty': <void, void>{}},
             (m) => m.optionalEmpty,
-            Empty(),
+            WktEmpty(),
           );
         });
       });
@@ -2273,8 +2284,8 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedDuration: [
-                Duration(seconds: 1, nanos: 500000000),
-                Duration(seconds: 2, nanos: 0),
+                WktDuration(seconds: 1, nanos: 500000000),
+                WktDuration(seconds: 2, nanos: 0),
               ],
             ),
             {
@@ -2282,8 +2293,8 @@ void main() async {
             },
             (m) => m.repeatedDuration,
             [
-              Duration(seconds: 1, nanos: 500000000),
-              Duration(seconds: 2, nanos: 0),
+              WktDuration(seconds: 1, nanos: 500000000),
+              WktDuration(seconds: 2, nanos: 0),
             ],
           );
         });
@@ -2303,8 +2314,8 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedTimestamp: [
-                Timestamp(seconds: 0, nanos: 0),
-                Timestamp(seconds: 1484443815, nanos: 10000000),
+                WktTimestamp(seconds: 0, nanos: 0),
+                WktTimestamp(seconds: 1484443815, nanos: 10000000),
               ],
             ),
             {
@@ -2315,8 +2326,8 @@ void main() async {
             },
             (m) => m.repeatedTimestamp,
             [
-              Timestamp(seconds: 0, nanos: 0),
-              Timestamp(seconds: 1484443815, nanos: 10000000),
+              WktTimestamp(seconds: 0, nanos: 0),
+              WktTimestamp(seconds: 1484443815, nanos: 10000000),
             ],
           );
         });
@@ -2336,8 +2347,8 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedFieldmask: [
-                FieldMask(paths: ['foo', 'bar']),
-                FieldMask(paths: ['baz']),
+                WktFieldMask(paths: ['foo', 'bar']),
+                WktFieldMask(paths: ['baz']),
               ],
             ),
             {
@@ -2345,8 +2356,8 @@ void main() async {
             },
             (m) => m.repeatedFieldmask,
             [
-              FieldMask(paths: ['foo', 'bar']),
-              FieldMask(paths: ['baz']),
+              WktFieldMask(paths: ['foo', 'bar']),
+              WktFieldMask(paths: ['baz']),
             ],
           );
         });
@@ -2363,11 +2374,11 @@ void main() async {
         });
 
         test('non-empty', () {
-          final s1 = Struct(
-            fields: <String, Value>{'a': Value(numberValue: 1.0)},
+          final s1 = WktStruct(
+            fields: <String, WktValue>{'a': WktValue(numberValue: 1.0)},
           );
-          final s2 = Struct(
-            fields: <String, Value>{'b': Value(boolValue: true)},
+          final s2 = WktStruct(
+            fields: <String, WktValue>{'b': WktValue(boolValue: true)},
           );
           checkField(
             TestAllTypesProto3(repeatedStruct: [s1, s2]),
@@ -2396,15 +2407,15 @@ void main() async {
         test('non-empty', () {
           final message1 = ForeignMessage(c: 5);
           // Value should check that more than value is not set.
-          final message2 = Value(nullValue: NullValue.nullValue);
+          final message2 = WktValue(nullValue: WktNullValue.nullValue);
           final message3 = ForeignMessage(c: 6);
 
           checkField(
             TestAllTypesProto3(
               repeatedAny: [
-                Any.from(message1),
-                Any.from(message2),
-                Any.from(message3),
+                WktAny.from(message1),
+                WktAny.from(message2),
+                WktAny.from(message3),
               ],
             ),
             {
@@ -2424,7 +2435,11 @@ void main() async {
               ],
             },
             (m) => m.repeatedAny,
-            [Any.from(message1), Any.from(message2), Any.from(message3)],
+            [
+              WktAny.from(message1),
+              WktAny.from(message2),
+              WktAny.from(message3),
+            ],
           );
         });
       });
@@ -2443,9 +2458,9 @@ void main() async {
           checkField(
             TestAllTypesProto3(
               repeatedValue: [
-                Value(numberValue: 1.0),
-                Value(nullValue: NullValue.nullValue),
-                Value(stringValue: 'foo'),
+                WktValue(numberValue: 1.0),
+                WktValue(nullValue: WktNullValue.nullValue),
+                WktValue(stringValue: 'foo'),
               ],
             ),
             {
@@ -2453,9 +2468,9 @@ void main() async {
             },
             (m) => m.repeatedValue,
             [
-              Value(numberValue: 1.0),
-              Value(nullValue: NullValue.nullValue),
-              Value(stringValue: 'foo'),
+              WktValue(numberValue: 1.0),
+              WktValue(nullValue: WktNullValue.nullValue),
+              WktValue(stringValue: 'foo'),
             ],
           );
         });
@@ -2472,10 +2487,10 @@ void main() async {
         });
 
         test('non-empty', () {
-          final l1 = ListValue(
-            values: [Value(numberValue: 1.0), Value(boolValue: true)],
+          final l1 = WktListValue(
+            values: [WktValue(numberValue: 1.0), WktValue(boolValue: true)],
           );
-          final l2 = ListValue(values: [Value(stringValue: 'foo')]);
+          final l2 = WktListValue(values: [WktValue(stringValue: 'foo')]);
           checkField(
             TestAllTypesProto3(repeatedListValue: [l1, l2]),
             {
@@ -2501,8 +2516,8 @@ void main() async {
         });
 
         test('non-empty', () {
-          final e1 = Empty();
-          final e2 = Empty();
+          final e1 = WktEmpty();
+          final e2 = WktEmpty();
           checkField(
             TestAllTypesProto3(repeatedEmpty: [e1, e2]),
             {

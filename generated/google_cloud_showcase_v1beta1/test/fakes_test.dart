@@ -167,7 +167,7 @@ void main() async {
               return Operation<WaitResponse, WaitMetadata>(
                 name: 'operations/123',
                 done: true,
-                response: Any.from(WaitResponse(content: 'Done')),
+                response: WktAny.from(WaitResponse(content: 'Done')),
                 operationHelper: OperationHelper(
                   WaitResponse.fromJson,
                   WaitMetadata.fromJson,
@@ -191,7 +191,7 @@ void main() async {
               return Operation<WaitResponse, WaitMetadata>(
                 name: 'operations/123',
                 done: true,
-                response: Any.from(WaitResponse(content: 'Done')),
+                response: WktAny.from(WaitResponse(content: 'Done')),
                 operationHelper: OperationHelper(
                   WaitResponse.fromJson,
                   WaitMetadata.fromJson,

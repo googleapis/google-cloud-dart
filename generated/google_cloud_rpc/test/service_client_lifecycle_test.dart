@@ -21,7 +21,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:fake_async/fake_async.dart';
-import 'package:google_cloud_protobuf/protobuf.dart' show JsonEncodable;
+import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_rpc/exceptions.dart';
 import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/service_client.dart';

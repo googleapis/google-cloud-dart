@@ -1238,7 +1238,7 @@ final class Secret extends ProtoMessage {
 
   /// Output only. The time at which the
   /// `Secret` was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// The labels assigned to this Secret.
   ///
@@ -1260,11 +1260,11 @@ final class Secret extends ProtoMessage {
   /// Optional. Timestamp in UTC when the
   /// `Secret` is scheduled to expire.
   /// This is always provided on output, regardless of what was sent on input.
-  final Timestamp? expireTime;
+  final WktTimestamp? expireTime;
 
   /// Input only. The TTL for the
   /// `Secret`.
-  final Duration? ttl;
+  final WktDuration? ttl;
 
   /// Optional. Etag of the currently stored
   /// `Secret`.
@@ -1308,7 +1308,7 @@ final class Secret extends ProtoMessage {
   /// For secret with TTL>0, version destruction doesn't happen immediately
   /// on calling destroy instead the version goes to a disabled state and
   /// destruction happens after the TTL expires.
-  final Duration? versionDestroyTtl;
+  final WktDuration? versionDestroyTtl;
 
   /// Optional. The customer-managed encryption configuration of the regionalized
   /// secrets. If no configuration is provided, Google-managed default encryption
@@ -1374,7 +1374,7 @@ final class Secret extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -1391,11 +1391,11 @@ final class Secret extends ProtoMessage {
       },
       expireTime: switch (json['expireTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       ttl: switch (json['ttl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -1422,7 +1422,7 @@ final class Secret extends ProtoMessage {
       },
       versionDestroyTtl: switch (json['versionDestroyTtl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       customerManagedEncryption: switch (json['customerManagedEncryption']) {
         null => null,
@@ -1538,14 +1538,14 @@ final class SecretVersion extends ProtoMessage {
 
   /// Output only. The time at which the
   /// `SecretVersion` was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The time this
   /// `SecretVersion` was destroyed.
   /// Only present if `state`
   /// is
   /// `DESTROYED`.
-  final Timestamp? destroyTime;
+  final WktTimestamp? destroyTime;
 
   /// Output only. The current state of the
   /// `SecretVersion`.
@@ -1572,7 +1572,7 @@ final class SecretVersion extends ProtoMessage {
   /// Secret with a valid version destroy TTL, when a secert version is
   /// destroyed, version is moved to disabled state and it is scheduled for
   /// destruction Version is destroyed only after the scheduled_destroy_time.
-  final Timestamp? scheduledDestroyTime;
+  final WktTimestamp? scheduledDestroyTime;
 
   /// Output only. The customer-managed encryption status of the
   /// `SecretVersion`. Only
@@ -1601,11 +1601,11 @@ final class SecretVersion extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       destroyTime: switch (json['destroyTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => SecretVersion_State.$default,
@@ -1626,7 +1626,7 @@ final class SecretVersion extends ProtoMessage {
           },
       scheduledDestroyTime: switch (json['scheduledDestroyTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       customerManagedEncryption: switch (json['customerManagedEncryption']) {
         null => null,
@@ -2177,7 +2177,7 @@ final class Rotation extends ProtoMessage {
   /// MUST  be set if
   /// `rotation_period`
   /// is set.
-  final Timestamp? nextRotationTime;
+  final WktTimestamp? nextRotationTime;
 
   /// Input only. The Duration between rotation notifications. Must be in seconds
   /// and at least 3600s (1h) and at most 3153600000s (100 years).
@@ -2190,7 +2190,7 @@ final class Rotation extends ProtoMessage {
   /// `next_rotation_time`
   /// will be advanced by this period when the service automatically sends
   /// rotation notifications.
-  final Duration? rotationPeriod;
+  final WktDuration? rotationPeriod;
 
   /// Output only. The current status of the managed rotation.
   /// This field is only applicable to Typed Secrets.
@@ -2208,11 +2208,11 @@ final class Rotation extends ProtoMessage {
     return Rotation(
       nextRotationTime: switch (json['nextRotationTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       rotationPeriod: switch (json['rotationPeriod']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       managedRotationStatus: switch (json['managedRotationStatus']) {
         null => null,
@@ -2984,7 +2984,7 @@ final class UpdateSecretRequest extends ProtoMessage {
   final Secret? secret;
 
   /// Required. Specifies the fields to be updated.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateSecretRequest({required this.secret, required this.updateMask})
     : super(fullyQualifiedName);
@@ -2998,7 +2998,7 @@ final class UpdateSecretRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
