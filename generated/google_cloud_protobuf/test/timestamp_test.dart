@@ -18,32 +18,32 @@ import 'package:test/test.dart';
 void main() {
   test('test zero seconds, zero nanos', () {
     const encoding = '1970-01-01T00:00:00Z';
-    // test Timestamp.encode()
-    final timestamp = Timestamp(seconds: 0, nanos: 0);
+    // test WktTimestamp.encode()
+    final timestamp = WktTimestamp(seconds: 0, nanos: 0);
     expect(timestamp.toJson(), encoding);
 
-    // test Timestamp.decode()
-    final copy = Timestamp.fromJson(encoding);
+    // test WktTimestamp.decode()
+    final copy = WktTimestamp.fromJson(encoding);
     expect(copy.seconds, 0);
     expect(copy.nanos, 0);
   });
 
   test('min seconds', () {
-    final timestamp = Timestamp.fromJson('0001-01-01T00:00:00Z');
+    final timestamp = WktTimestamp.fromJson('0001-01-01T00:00:00Z');
     expect(timestamp.seconds, TimestampExtension.minSeconds);
     expect(timestamp.nanos, 0);
   });
 
   test('max seconds', () {
-    final timestamp = Timestamp.fromJson('9999-12-31T23:59:59Z');
+    final timestamp = WktTimestamp.fromJson('9999-12-31T23:59:59Z');
     expect(timestamp.seconds, TimestampExtension.maxSeconds);
     expect(timestamp.nanos, 0);
   });
 
-  // Verify timestamps can roundtrip from String -> Timestamp -> String.
+  // Verify timestamps can roundtrip from String -> WktTimestamp -> String.
   void roundTrip(String rfc3339) {
     test('round trip $rfc3339', () {
-      final timestamp = Timestamp.fromJson(rfc3339);
+      final timestamp = WktTimestamp.fromJson(rfc3339);
       final encoded = timestamp.toJson();
       expect(encoded, rfc3339);
     });
@@ -71,7 +71,7 @@ void main() {
 
   void validate(String rfc3339, int seconds, int nanos) {
     test('validate $rfc3339', () {
-      final timestamp = Timestamp.fromJson(rfc3339);
+      final timestamp = WktTimestamp.fromJson(rfc3339);
       expect(timestamp.seconds, seconds);
       expect(timestamp.nanos, nanos);
       expect(timestamp.toJson(), rfc3339);
@@ -118,57 +118,60 @@ void main() {
 
   // bad format tests
   test('bad format', () {
-    expect(() => Timestamp.fromJson('2024-10-19T12:'), throwsFormatException);
+    expect(
+      () => WktTimestamp.fromJson('2024-10-19T12:'),
+      throwsFormatException,
+    );
   });
 
   test('seconds below range', () {
     expect(
-      () => Timestamp(seconds: TimestampExtension.minSeconds - 1, nanos: 0),
+      () => WktTimestamp(seconds: TimestampExtension.minSeconds - 1, nanos: 0),
       throwsArgumentError,
     );
   });
 
   test('seconds above range', () {
     expect(
-      () => Timestamp(seconds: TimestampExtension.maxSeconds + 1, nanos: 0),
+      () => WktTimestamp(seconds: TimestampExtension.maxSeconds + 1, nanos: 0),
       throwsArgumentError,
     );
   });
 
   test('nanos below range', () {
-    expect(() => Timestamp(seconds: 0, nanos: -1), throwsArgumentError);
+    expect(() => WktTimestamp(seconds: 0, nanos: -1), throwsArgumentError);
   });
 
   test('nanos above range', () {
     expect(
-      () => Timestamp(seconds: 0, nanos: 1_000_000_000),
+      () => WktTimestamp(seconds: 0, nanos: 1_000_000_000),
       throwsArgumentError,
     );
   });
 
   group('toDateTime', () {
     test('about now', () {
-      final timestamp = Timestamp.fromJson('2024-10-19T12:34:56Z');
+      final timestamp = WktTimestamp.fromJson('2024-10-19T12:34:56Z');
       expect(timestamp.toDateTime(), DateTime.utc(2024, 10, 19, 12, 34, 56));
     });
 
     test('min', () {
-      final timestamp = Timestamp.fromJson('0001-01-01T00:00:00Z');
+      final timestamp = WktTimestamp.fromJson('0001-01-01T00:00:00Z');
       expect(timestamp.toDateTime(), DateTime.utc(1, 1, 1));
     });
 
     test('max', () {
-      final timestamp = Timestamp.fromJson('9999-12-31T23:59:59Z');
+      final timestamp = WktTimestamp.fromJson('9999-12-31T23:59:59Z');
       expect(timestamp.toDateTime(), DateTime.utc(9999, 12, 31, 23, 59, 59));
     });
 
     test('round past max', () {
-      final timestamp = Timestamp.fromJson('9999-12-31T23:59:59.999999999Z');
+      final timestamp = WktTimestamp.fromJson('9999-12-31T23:59:59.999999999Z');
       expect(timestamp.toDateTime(), DateTime.utc(10000, 1, 1, 0, 0, 0));
     });
 
     test('with nanos', () {
-      final timestamp = Timestamp.fromJson('2024-10-19T12:34:56.123456789Z');
+      final timestamp = WktTimestamp.fromJson('2024-10-19T12:34:56.123456789Z');
       expect(
         timestamp.toDateTime(),
         DateTime.utc(2024, 10, 19, 12, 34, 56, 123, 457),

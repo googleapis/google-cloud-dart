@@ -239,7 +239,7 @@ final class FunctionService {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<Empty, OperationMetadata>> deleteFunction(
+  Future<Operation<WktEmpty, OperationMetadata>> deleteFunction(
     DeleteFunctionRequest request, {
     RetryRunner? retry,
   }) async {
@@ -247,7 +247,7 @@ final class FunctionService {
     final response = await _client.delete(url, retry: retry ?? noRetry);
     return Operation.fromJson(
       response,
-      OperationHelper(Empty.fromJson, OperationMetadata.fromJson),
+      OperationHelper(WktEmpty.fromJson, OperationMetadata.fromJson),
     );
   }
 
@@ -526,7 +526,7 @@ base class FakeFunctionService implements FunctionService {
     RetryRunner? retry,
   })?
   _updateFunction;
-  final Future<Operation<Empty, OperationMetadata>> Function(
+  final Future<Operation<WktEmpty, OperationMetadata>> Function(
     DeleteFunctionRequest request, {
     RetryRunner? retry,
   })?
@@ -605,7 +605,7 @@ base class FakeFunctionService implements FunctionService {
       RetryRunner? retry,
     })?
     updateFunction,
-    Future<Operation<Empty, OperationMetadata>> Function(
+    Future<Operation<WktEmpty, OperationMetadata>> Function(
       DeleteFunctionRequest request, {
       RetryRunner? retry,
     })?
@@ -779,7 +779,7 @@ base class FakeFunctionService implements FunctionService {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<Empty, OperationMetadata>> deleteFunction(
+  Future<Operation<WktEmpty, OperationMetadata>> deleteFunction(
     DeleteFunctionRequest request, {
     RetryRunner? retry,
   }) async {
@@ -1051,7 +1051,7 @@ final class Function$ extends ProtoMessage {
   final Function$_State state;
 
   /// Output only. The last update timestamp of a Cloud Function.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Labels associated with this Cloud Function.
   final Map<String, String> labels;
@@ -1077,7 +1077,7 @@ final class Function$ extends ProtoMessage {
 
   /// Output only. The create timestamp of a Cloud Function. This is only
   /// applicable to 2nd Gen functions.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   Function$({
     this.name = '',
@@ -1125,7 +1125,7 @@ final class Function$ extends ProtoMessage {
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -1158,7 +1158,7 @@ final class Function$ extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -2917,7 +2917,7 @@ final class UpdateFunctionRequest extends ProtoMessage {
 
   /// The list of fields to be updated.
   /// If no field mask is provided, all fields will be updated.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateFunctionRequest({required this.function, this.updateMask})
     : super(fullyQualifiedName);
@@ -2931,7 +2931,7 @@ final class UpdateFunctionRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -3431,10 +3431,10 @@ final class OperationMetadata extends ProtoMessage {
       'google.cloud.functions.v2.OperationMetadata';
 
   /// The time the operation was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// The time the operation finished running.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   /// Server-defined resource path for the target of the operation.
   final String target;
@@ -3457,7 +3457,7 @@ final class OperationMetadata extends ProtoMessage {
   final String apiVersion;
 
   /// The original request that started the operation.
-  final Any? requestResource;
+  final WktAny? requestResource;
 
   /// Mechanism for reporting in-progress stages
   final List<Stage> stages;
@@ -3492,11 +3492,11 @@ final class OperationMetadata extends ProtoMessage {
     return OperationMetadata(
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       target: switch (json['target']) {
         null => '',
@@ -3520,7 +3520,7 @@ final class OperationMetadata extends ProtoMessage {
       },
       requestResource: switch (json['requestResource']) {
         null => null,
-        Object $1 => Any.fromJson($1),
+        Object $1 => WktAny.fromJson($1),
       },
       stages: switch (json['stages']) {
         null => [],

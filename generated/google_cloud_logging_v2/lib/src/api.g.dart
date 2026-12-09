@@ -1116,7 +1116,7 @@ final class ConfigServiceV2 {
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<Empty, LinkMetadata>> deleteLink(
+  Future<Operation<WktEmpty, LinkMetadata>> deleteLink(
     DeleteLinkRequest request, {
     RetryRunner? retry,
   }) async {
@@ -1124,7 +1124,7 @@ final class ConfigServiceV2 {
     final response = await _client.delete(url, retry: retry ?? noRetry);
     return Operation.fromJson(
       response,
-      OperationHelper(Empty.fromJson, LinkMetadata.fromJson),
+      OperationHelper(WktEmpty.fromJson, LinkMetadata.fromJson),
     );
   }
 
@@ -1594,7 +1594,7 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
     RetryRunner? retry,
   })?
   _createLink;
-  final Future<Operation<Empty, LinkMetadata>> Function(
+  final Future<Operation<WktEmpty, LinkMetadata>> Function(
     DeleteLinkRequest request, {
     RetryRunner? retry,
   })?
@@ -1740,7 +1740,7 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
       RetryRunner? retry,
     })?
     createLink,
-    Future<Operation<Empty, LinkMetadata>> Function(
+    Future<Operation<WktEmpty, LinkMetadata>> Function(
       DeleteLinkRequest request, {
       RetryRunner? retry,
     })?
@@ -2307,7 +2307,7 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<Empty, LinkMetadata>> deleteLink(
+  Future<Operation<WktEmpty, LinkMetadata>> deleteLink(
     DeleteLinkRequest request, {
     RetryRunner? retry,
   }) async {
@@ -3226,14 +3226,14 @@ final class LogEntry extends ProtoMessage {
   ///
   ///   "type.googleapis.com/google.cloud.audit.AuditLog"
   ///   "type.googleapis.com/google.appengine.logging.v1.RequestLog"
-  final Any? protoPayload;
+  final WktAny? protoPayload;
 
   /// The log entry payload, represented as a Unicode string (UTF-8).
   final String? textPayload;
 
   /// The log entry payload, represented as a structure that is
   /// expressed as a JSON object.
-  final Struct? jsonPayload;
+  final WktStruct? jsonPayload;
 
   /// Optional. The time the event described by the log entry occurred. This time
   /// is used to compute the log entry's age and to enforce the logs retention
@@ -3247,10 +3247,10 @@ final class LogEntry extends ProtoMessage {
   /// period](https://cloud.google.com/logging/quotas#logs_retention_periods) in
   /// the past, and that don't exceed 24 hours in the future. Log entries outside
   /// those time boundaries aren't ingested by Logging.
-  final Timestamp? timestamp;
+  final WktTimestamp? timestamp;
 
   /// Output only. The time the log entry was received by Logging.
-  final Timestamp? receiveTimestamp;
+  final WktTimestamp? receiveTimestamp;
 
   /// Optional. The severity of the log entry. The default value is
   /// `LogSeverity.DEFAULT`.
@@ -3386,7 +3386,7 @@ final class LogEntry extends ProtoMessage {
       },
       protoPayload: switch (json['protoPayload']) {
         null => null,
-        Object $1 => Any.fromJson($1),
+        Object $1 => WktAny.fromJson($1),
       },
       textPayload: switch (json['textPayload']) {
         null => null,
@@ -3394,15 +3394,15 @@ final class LogEntry extends ProtoMessage {
       },
       jsonPayload: switch (json['jsonPayload']) {
         null => null,
-        Object $1 => Struct.fromJson($1),
+        Object $1 => WktStruct.fromJson($1),
       },
       timestamp: switch (json['timestamp']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       receiveTimestamp: switch (json['receiveTimestamp']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       severity: switch (json['severity']) {
         null => logging_type.LogSeverity.$default,
@@ -4344,7 +4344,7 @@ final class TailLogEntriesRequest extends ProtoMessage {
   /// being returned to prevent out of order results due to late arriving log
   /// entries. Valid values are between 0-60000 milliseconds. Defaults to 2000
   /// milliseconds.
-  final Duration? bufferWindow;
+  final WktDuration? bufferWindow;
 
   TailLogEntriesRequest({
     required this.resourceNames,
@@ -4366,7 +4366,7 @@ final class TailLogEntriesRequest extends ProtoMessage {
       },
       bufferWindow: switch (json['bufferWindow']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
     );
   }
@@ -4539,7 +4539,7 @@ final class IndexConfig extends ProtoMessage {
   ///
   /// This is used to return the timestamp, and will be ignored if supplied
   /// during update.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   IndexConfig({required this.fieldPath, required this.type, this.createTime})
     : super(fullyQualifiedName);
@@ -4557,7 +4557,7 @@ final class IndexConfig extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -4600,10 +4600,10 @@ final class LogBucket extends ProtoMessage {
 
   /// Output only. The creation timestamp of the bucket. This is not set for any
   /// of the default buckets.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The last update timestamp of the bucket.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Logs will be retained by default for this amount of time, after which they
   /// will automatically be deleted. The minimum retention period is 1 day. If
@@ -4671,11 +4671,11 @@ final class LogBucket extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       retentionDays: switch (json['retentionDays']) {
         null => 0,
@@ -4755,10 +4755,10 @@ final class LogView extends ProtoMessage {
   final String description;
 
   /// Output only. The creation timestamp of the view.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The last update timestamp of the view.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Filter that restricts which log entries in a bucket are visible in this
   /// view.
@@ -4797,11 +4797,11 @@ final class LogView extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       filter: switch (json['filter']) {
         null => '',
@@ -4933,12 +4933,12 @@ final class LogSink extends ProtoMessage {
   /// Output only. The creation timestamp of the sink.
   ///
   /// This field may not be present for older sinks.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The last update timestamp of the sink.
   ///
   /// This field may not be present for older sinks.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   LogSink({
     required this.name,
@@ -5001,11 +5001,11 @@ final class LogSink extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -5130,7 +5130,7 @@ final class Link extends ProtoMessage {
   final String description;
 
   /// Output only. The creation timestamp of the link.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The resource lifecycle state.
   final LifecycleState lifecycleState;
@@ -5162,7 +5162,7 @@ final class Link extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       lifecycleState: switch (json['lifecycleState']) {
         null => LifecycleState.$default,
@@ -5460,7 +5460,7 @@ final class UpdateBucketRequest extends ProtoMessage {
   /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.FieldMask
   ///
   /// For example: `updateMask=retention_days`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateBucketRequest({
     required this.name,
@@ -5481,7 +5481,7 @@ final class UpdateBucketRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -5808,7 +5808,7 @@ final class UpdateViewRequest extends ProtoMessage {
   /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.FieldMask
   ///
   /// For example: `updateMask=filter`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateViewRequest({required this.name, required this.view, this.updateMask})
     : super(fullyQualifiedName);
@@ -5826,7 +5826,7 @@ final class UpdateViewRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -6192,7 +6192,7 @@ final class UpdateSinkRequest extends ProtoMessage {
   /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.FieldMask
   ///
   /// For example: `updateMask=filter`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateSinkRequest({
     required this.sinkName,
@@ -6218,7 +6218,7 @@ final class UpdateSinkRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -6554,12 +6554,12 @@ final class LogExclusion extends ProtoMessage {
   /// Output only. The creation timestamp of the exclusion.
   ///
   /// This field may not be present for older exclusions.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The last update timestamp of the exclusion.
   ///
   /// This field may not be present for older exclusions.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   LogExclusion({
     required this.name,
@@ -6591,11 +6591,11 @@ final class LogExclusion extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -6850,7 +6850,7 @@ final class UpdateExclusionRequest extends ProtoMessage {
   ///
   /// For example, to change the filter and description of an exclusion,
   /// specify an `update_mask` of `"filter,description"`.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateExclusionRequest({
     required this.name,
@@ -6871,7 +6871,7 @@ final class UpdateExclusionRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -7018,7 +7018,7 @@ final class UpdateCmekSettingsRequest extends ProtoMessage {
   /// See `FieldMask` for more information.
   ///
   /// For example: `"updateMask=kmsKeyName"`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateCmekSettingsRequest({
     required this.name,
@@ -7039,7 +7039,7 @@ final class UpdateCmekSettingsRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -7272,7 +7272,7 @@ final class UpdateSettingsRequest extends ProtoMessage {
   /// See `FieldMask` for more information.
   ///
   /// For example: `"updateMask=kmsKeyName"`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateSettingsRequest({
     required this.name,
@@ -7293,7 +7293,7 @@ final class UpdateSettingsRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -7499,10 +7499,10 @@ final class CopyLogEntriesMetadata extends ProtoMessage {
       'google.logging.v2.CopyLogEntriesMetadata';
 
   /// The create time of an operation.
-  final Timestamp? startTime;
+  final WktTimestamp? startTime;
 
   /// The end time of an operation.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   /// State of an operation.
   final OperationState state;
@@ -7540,11 +7540,11 @@ final class CopyLogEntriesMetadata extends ProtoMessage {
     return CopyLogEntriesMetadata(
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => OperationState.$default,
@@ -7633,10 +7633,10 @@ final class BucketMetadata extends ProtoMessage {
   static const String fullyQualifiedName = 'google.logging.v2.BucketMetadata';
 
   /// The create time of an operation.
-  final Timestamp? startTime;
+  final WktTimestamp? startTime;
 
   /// The end time of an operation.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   /// State of an operation.
   final OperationState state;
@@ -7660,11 +7660,11 @@ final class BucketMetadata extends ProtoMessage {
     return BucketMetadata(
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => OperationState.$default,
@@ -7702,10 +7702,10 @@ final class LinkMetadata extends ProtoMessage {
   static const String fullyQualifiedName = 'google.logging.v2.LinkMetadata';
 
   /// The start time of an operation.
-  final Timestamp? startTime;
+  final WktTimestamp? startTime;
 
   /// The end time of an operation.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   /// State of an operation.
   final OperationState state;
@@ -7729,11 +7729,11 @@ final class LinkMetadata extends ProtoMessage {
     return LinkMetadata(
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => OperationState.$default,
@@ -7922,12 +7922,12 @@ final class LogMetric extends ProtoMessage {
   /// Output only. The creation timestamp of the metric.
   ///
   /// This field may not be present for older metrics.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The last update timestamp of the metric.
   ///
   /// This field may not be present for older metrics.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Deprecated. The API version that created or updated this metric.
   /// The v2 format is used by default and cannot be changed.
@@ -7993,11 +7993,11 @@ final class LogMetric extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       version: switch (json['version']) {
         null => LogMetric_ApiVersion.$default,

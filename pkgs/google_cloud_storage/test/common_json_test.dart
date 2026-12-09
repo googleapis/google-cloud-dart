@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:google_cloud_protobuf/protobuf.dart' show Timestamp;
+import 'package:google_cloud_protobuf/protobuf.dart' show WktTimestamp;
 import 'package:google_cloud_storage/src/common_json.dart';
 import 'package:test/test.dart';
 
@@ -62,7 +62,7 @@ void main() {
 
     test('timestampToJson', () {
       expect(timestampToJson(null), isNull);
-      final timestamp = Timestamp(seconds: 1000, nanos: 0);
+      final timestamp = WktTimestamp(seconds: 1000, nanos: 0);
       final json = timestampToJson(timestamp);
       expect(json, '1970-01-01T00:16:40Z');
     });

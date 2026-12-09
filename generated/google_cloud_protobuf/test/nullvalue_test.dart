@@ -17,18 +17,18 @@ import 'package:test/test.dart';
 
 void main() {
   test('encode null', () {
-    expect(NullValue.nullValue.toJson(), null);
+    expect(WktNullValue.nullValue.toJson(), null);
   });
 
   test('decode null', () {
-    expect(NullValue.fromJson(null), NullValue.nullValue);
+    expect(WktNullValue.fromJson(null), WktNullValue.nullValue);
   });
 
   test('decode NULL_VALUE', () {
-    expect(NullValue.fromJson('NULL_VALUE'), NullValue.nullValue);
+    expect(WktNullValue.fromJson('NULL_VALUE'), WktNullValue.nullValue);
   });
 
   test('decode invalid', () {
-    expect(() => NullValue.fromJson(5), throwsFormatException);
+    expect(() => WktNullValue.fromJson(5), throwsFormatException);
   });
 }

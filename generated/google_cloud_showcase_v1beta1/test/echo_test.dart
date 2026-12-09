@@ -32,7 +32,7 @@ import 'package:test_utils/matchers.dart';
 
 import 'showcase_server.dart';
 
-Matcher anyTypeName(dynamic matcher) => const TypeMatcher<protobuf.Any>()
+Matcher anyTypeName(dynamic matcher) => const TypeMatcher<protobuf.WktAny>()
     .having((a) => a.typeName, 'typeName', matcher);
 
 void main() async {
@@ -123,7 +123,7 @@ void main() async {
               .having((e) => e.status?.details, 'status.details', [
                 anyTypeName('google.rpc.ErrorInfo'),
                 anyTypeName('google.rpc.LocalizedMessage'),
-                wrapMatcher((protobuf.Any x) {
+                wrapMatcher((protobuf.WktAny x) {
                   final poetryError = x.unpackFrom(PoetryError.fromJson);
                   return poetryError.poem == text;
                 }),

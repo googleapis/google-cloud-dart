@@ -89691,7 +89691,7 @@ final class BackendService extends ProtoMessage {
   ///
   /// This field is only allowed when the loadBalancingScheme of
   /// the backend service is INTERNAL_SELF_MANAGED.
-  final Duration? maxStreamDuration;
+  final Duration$? maxStreamDuration;
 
   /// Deployment metadata associated with the resource to be set by a GKE hub
   /// controller and read by the backend RCTH
@@ -90069,7 +90069,7 @@ final class BackendService extends ProtoMessage {
       },
       maxStreamDuration: switch (json['maxStreamDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       metadatas: switch (json['metadatas']) {
         null => {},
@@ -92050,7 +92050,7 @@ final class BackendServiceHttpCookie extends ProtoMessage {
   final String? path;
 
   /// Lifetime of the cookie.
-  final Duration? ttl;
+  final Duration$? ttl;
 
   BackendServiceHttpCookie({this.name, this.path, this.ttl})
     : super(fullyQualifiedName);
@@ -92068,7 +92068,7 @@ final class BackendServiceHttpCookie extends ProtoMessage {
       },
       ttl: switch (json['ttl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
     );
   }
@@ -95427,7 +95427,7 @@ final class CachePolicy extends ProtoMessage {
   /// specified, Cloud CDN uses 3600s (1 hour) for `CACHE_ALL_STATIC` mode.
   /// Cannot exceed `maxTtl`. Cannot be specified when `cacheMode` is
   /// `USE_ORIGIN_HEADERS`.
-  final Duration? clientTtl;
+  final Duration$? clientTtl;
 
   /// Specifies the default TTL for cached content for responses that do not have
   /// an existing valid TTL (max-age or s-maxage). Setting a TTL of "0" means
@@ -95439,7 +95439,7 @@ final class CachePolicy extends ProtoMessage {
   /// not specified, Cloud CDN uses 3600s (1 hour) for `CACHE_ALL_STATIC` and
   /// `FORCE_CACHE_ALL` modes. Cannot be specified when `cacheMode` is
   /// `USE_ORIGIN_HEADERS`.
-  final Duration? defaultTtl;
+  final Duration$? defaultTtl;
 
   /// Specifies the maximum allowed TTL for cached content. Cache directives that
   /// attempt to set a max-age or s-maxage higher than this, or an Expires header
@@ -95451,7 +95451,7 @@ final class CachePolicy extends ProtoMessage {
   /// defined TTL. If not specified, Cloud CDN uses 86400s (1 day) for
   /// `CACHE_ALL_STATIC` mode. Can be specified only for `CACHE_ALL_STATIC` cache
   /// mode.
-  final Duration? maxTtl;
+  final Duration$? maxTtl;
 
   /// Negative caching allows per-status code TTLs to be set, in order
   /// to apply fine-grained caching for common errors or redirects.
@@ -95498,7 +95498,7 @@ final class CachePolicy extends ProtoMessage {
   /// response.
   /// The maximum allowed value is 604800 (1 week).
   /// Set this to zero (0) to disable serve-while-stale.
-  final Duration? serveWhileStale;
+  final Duration$? serveWhileStale;
 
   CachePolicy({
     this.cacheBypassRequestHeaderNames = const [],
@@ -95534,15 +95534,15 @@ final class CachePolicy extends ProtoMessage {
       },
       clientTtl: switch (json['clientTtl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       defaultTtl: switch (json['defaultTtl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       maxTtl: switch (json['maxTtl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       negativeCaching: switch (json['negativeCaching']) {
         null => null,
@@ -95563,7 +95563,7 @@ final class CachePolicy extends ProtoMessage {
       },
       serveWhileStale: switch (json['serveWhileStale']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
     );
   }
@@ -95797,7 +95797,7 @@ final class CachePolicyNegativeCachingPolicy extends ProtoMessage {
   /// corresponding status code.
   /// The maximum allowed value is 1800s (30 minutes). Infrequently accessed
   /// objects may be evicted from the cache before the defined TTL.
-  final Duration? ttl;
+  final Duration$? ttl;
 
   CachePolicyNegativeCachingPolicy({this.code, this.ttl})
     : super(fullyQualifiedName);
@@ -95811,7 +95811,7 @@ final class CachePolicyNegativeCachingPolicy extends ProtoMessage {
       },
       ttl: switch (json['ttl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
     );
   }
@@ -99772,7 +99772,7 @@ final class ConsistentHashLoadBalancerSettingsHttpCookie extends ProtoMessage {
   final String? path;
 
   /// Lifetime of the cookie.
-  final Duration? ttl;
+  final Duration$? ttl;
 
   ConsistentHashLoadBalancerSettingsHttpCookie({this.name, this.path, this.ttl})
     : super(fullyQualifiedName);
@@ -99790,7 +99790,7 @@ final class ConsistentHashLoadBalancerSettingsHttpCookie extends ProtoMessage {
       },
       ttl: switch (json['ttl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
     );
   }
@@ -112537,7 +112537,7 @@ final class DistributionPolicyZoneConfiguration extends ProtoMessage {
 /// as a count of seconds and fractions of seconds at nanosecond
 /// resolution. It is independent of any calendar and concepts like "day"
 /// or "month". Range is approximately 10,000 years.
-final class Duration extends ProtoMessage {
+final class Duration$ extends ProtoMessage {
   static const String fullyQualifiedName = 'google.cloud.compute.v1.Duration';
 
   /// Span of time that's a fraction of a second at nanosecond resolution.
@@ -112551,11 +112551,11 @@ final class Duration extends ProtoMessage {
   /// 60 sec/min * 60 min/hr * 24 hr/day * 365.25 days/year * 10000 years
   final int? seconds;
 
-  Duration({this.nanos, this.seconds}) : super(fullyQualifiedName);
+  Duration$({this.nanos, this.seconds}) : super(fullyQualifiedName);
 
-  factory Duration.fromJson(Object? j) {
+  factory Duration$.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
-    return Duration(
+    return Duration$(
       nanos: switch (json['nanos']) {
         null => null,
         Object $1 => decodeInt($1),
@@ -117278,7 +117278,7 @@ final class FutureReservation extends ProtoMessage {
   /// auto-created reservations will be automatically deleted by Compute
   /// Engine. Duration time unit is represented as a count of seconds
   /// and fractions of seconds at nanosecond resolution.
-  final Duration? autoCreatedReservationsDuration;
+  final Duration$? autoCreatedReservationsDuration;
 
   /// Setting for enabling or disabling automatic deletion for auto-created
   /// reservation. If set to true, auto-created reservations will be
@@ -117450,7 +117450,7 @@ final class FutureReservation extends ProtoMessage {
       autoCreatedReservationsDuration:
           switch (json['autoCreatedReservationsDuration']) {
             null => null,
-            Object $1 => Duration.fromJson($1),
+            Object $1 => Duration$.fromJson($1),
           },
       autoDeleteAutoCreatedReservations:
           switch (json['autoDeleteAutoCreatedReservations']) {
@@ -118762,7 +118762,7 @@ final class FutureReservationTimeWindow extends ProtoMessage {
   static const String fullyQualifiedName =
       'google.cloud.compute.v1.FutureReservationTimeWindow';
 
-  final Duration? duration;
+  final Duration$? duration;
 
   final String? endTime;
 
@@ -118778,7 +118778,7 @@ final class FutureReservationTimeWindow extends ProtoMessage {
     return FutureReservationTimeWindow(
       duration: switch (json['duration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
@@ -137355,7 +137355,7 @@ final class HttpFaultDelay extends ProtoMessage {
       'google.cloud.compute.v1.HttpFaultDelay';
 
   /// Specifies the value of the fixed delay interval.
-  final Duration? fixedDelay;
+  final Duration$? fixedDelay;
 
   /// The percentage of traffic for connections, operations, or requests for
   /// which a delay is introduced as part of fault injection.
@@ -137371,7 +137371,7 @@ final class HttpFaultDelay extends ProtoMessage {
     return HttpFaultDelay(
       fixedDelay: switch (json['fixedDelay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       percentage: switch (json['percentage']) {
         null => null,
@@ -138016,7 +138016,7 @@ final class HttpRetryPolicy extends ProtoMessage {
   ///
   /// Not supported when the URL map is bound to a target gRPC proxy that
   /// has the validateForProxyless field set to true.
-  final Duration? perTryTimeout;
+  final Duration$? perTryTimeout;
 
   /// Specifies one or more conditions when this retry policy applies. Valid
   /// values are:
@@ -138072,7 +138072,7 @@ final class HttpRetryPolicy extends ProtoMessage {
       },
       perTryTimeout: switch (json['perTryTimeout']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       retryConditions: switch (json['retryConditions']) {
         null => [],
@@ -138142,7 +138142,7 @@ final class HttpRouteAction extends ProtoMessage {
   ///
   /// This field is only allowed if the Url map is used with backend services
   /// with loadBalancingScheme set toINTERNAL_SELF_MANAGED.
-  final Duration? maxStreamDuration;
+  final Duration$? maxStreamDuration;
 
   /// Specifies the policy on how requests intended for the route's backends
   /// are shadowed to a separate mirrored backend service. The load balancer does
@@ -138166,7 +138166,7 @@ final class HttpRouteAction extends ProtoMessage {
   ///
   /// Not supported when the URL map is bound to a target gRPC proxy that
   /// has validateForProxyless field set to true.
-  final Duration? timeout;
+  final Duration$? timeout;
 
   /// The spec to modify the URL of the request, before forwarding the request
   /// to the matched service.
@@ -138219,7 +138219,7 @@ final class HttpRouteAction extends ProtoMessage {
       },
       maxStreamDuration: switch (json['maxStreamDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       requestMirrorPolicy: switch (json['requestMirrorPolicy']) {
         null => null,
@@ -138231,7 +138231,7 @@ final class HttpRouteAction extends ProtoMessage {
       },
       timeout: switch (json['timeout']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       urlRewrite: switch (json['urlRewrite']) {
         null => null,
@@ -149388,7 +149388,7 @@ final class InstanceGroupManagerResizeRequest extends ProtoMessage {
 
   /// Requested run duration for instances that will be created by this request.
   /// At the end of the run duration instance will be deleted.
-  final Duration? requestedRunDuration;
+  final Duration$? requestedRunDuration;
 
   /// The number of instances to be created by this resize request. The group's
   /// target size will be increased by this number. This field cannot be used
@@ -149464,7 +149464,7 @@ final class InstanceGroupManagerResizeRequest extends ProtoMessage {
       },
       requestedRunDuration: switch (json['requestedRunDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       resizeBy: switch (json['resizeBy']) {
         null => null,
@@ -152771,7 +152771,7 @@ final class InstanceParams extends ProtoMessage {
 
   /// Relative deadline for waiting for capacity. Relevant only for
   /// Instances.Insert API.
-  final Duration? requestValidForDuration;
+  final Duration$? requestValidForDuration;
 
   /// Input only. Resource manager tags to be bound to the instance. Tag keys and values
   /// have the same definition as resource
@@ -152792,7 +152792,7 @@ final class InstanceParams extends ProtoMessage {
     return InstanceParams(
       requestValidForDuration: switch (json['requestValidForDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       resourceManagerTags: switch (json['resourceManagerTags']) {
         null => {},
@@ -164763,7 +164763,7 @@ final class License extends ProtoMessage {
 
   /// If set, this license will be unable to be removed or replaced once attached
   /// to a disk until the minimum_retention period has passed.
-  final Duration? minimumRetention;
+  final Duration$? minimumRetention;
 
   /// If true, this license can only be used on VMs on multi tenant nodes.
   final bool? multiTenantOnly;
@@ -164881,7 +164881,7 @@ final class License extends ProtoMessage {
       },
       minimumRetention: switch (json['minimumRetention']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       multiTenantOnly: switch (json['multiTenantOnly']) {
         null => null,
@@ -165035,7 +165035,7 @@ final class LicenseCode extends ProtoMessage {
 
   /// If set, this license will be unable to be removed or replaced once attached
   /// to a disk until the minimum_retention period has passed.
-  final Duration? minimumRetention;
+  final Duration$? minimumRetention;
 
   /// If true, this license can only be used on VMs on multi tenant nodes.
   final bool? multiTenantOnly;
@@ -165143,7 +165143,7 @@ final class LicenseCode extends ProtoMessage {
       },
       minimumRetention: switch (json['minimumRetention']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       multiTenantOnly: switch (json['multiTenantOnly']) {
         null => null,
@@ -192912,7 +192912,7 @@ final class ManagedInstanceShutdownDetails extends ProtoMessage {
 
   /// Output only. The duration for graceful shutdown. Only applicable when the instance is
   /// in `PENDING_STOP` state.
-  final Duration? maxDuration;
+  final Duration$? maxDuration;
 
   /// Output only. Past timestamp indicating the beginning of `PENDING_STOP` state of
   /// instance in RFC3339
@@ -192927,7 +192927,7 @@ final class ManagedInstanceShutdownDetails extends ProtoMessage {
     return ManagedInstanceShutdownDetails(
       maxDuration: switch (json['maxDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       requestTimestamp: switch (json['requestTimestamp']) {
         null => null,
@@ -201530,7 +201530,7 @@ final class NodeGroupMaintenanceWindow extends ProtoMessage {
 
   /// Output only. [Output only] A predetermined duration for the window, automatically
   /// chosen to be the smallest possible in the given scenario.
-  final Duration? maintenanceDuration;
+  final Duration$? maintenanceDuration;
 
   /// Start time of the window. This must be in UTC format that resolves to one
   /// of 00:00, 04:00, 08:00,12:00, 16:00, or 20:00. For
@@ -201545,7 +201545,7 @@ final class NodeGroupMaintenanceWindow extends ProtoMessage {
     return NodeGroupMaintenanceWindow(
       maintenanceDuration: switch (json['maintenanceDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       startTime: switch (json['startTime']) {
         null => null,
@@ -203293,7 +203293,7 @@ final class NotificationEndpointGrpcSettings extends ProtoMessage {
   /// If specified, must be in the range between 600 seconds to 3600 seconds.
   /// Nanos are disallowed. Can only be set for regional notification
   /// endpoints.
-  final Duration? resendInterval;
+  final Duration$? resendInterval;
 
   /// How much time (in seconds) is spent attempting notification retries
   /// until a successful response is received. Default is 30s. Limit is 20m
@@ -203325,7 +203325,7 @@ final class NotificationEndpointGrpcSettings extends ProtoMessage {
       },
       resendInterval: switch (json['resendInterval']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       retryDurationSec: switch (json['retryDurationSec']) {
         null => null,
@@ -204185,7 +204185,7 @@ final class OutlierDetection extends ProtoMessage {
   /// can be ejected again in another ejection analysis. Thus, the total ejection
   /// time is equal to the base ejection time multiplied by the number of times
   /// the backend endpoint has been ejected. Defaults to 30000ms or 30s.
-  final Duration? baseEjectionTime;
+  final Duration$? baseEjectionTime;
 
   /// Number of consecutive errors before a backend endpoint is ejected from the
   /// load balancing pool. When the backend endpoint is accessed over HTTP, a 5xx
@@ -204220,7 +204220,7 @@ final class OutlierDetection extends ProtoMessage {
   /// equal to the number of seconds as defined in
   /// outlierDetection.interval.seconds plus the number of nanoseconds as defined
   /// in outlierDetection.interval.nanos. Defaults to 1 second.
-  final Duration? interval;
+  final Duration$? interval;
 
   /// Maximum percentage of backend endpoints in the load balancing pool for the
   /// backend service that can be ejected if the ejection conditions are met.
@@ -204274,7 +204274,7 @@ final class OutlierDetection extends ProtoMessage {
     return OutlierDetection(
       baseEjectionTime: switch (json['baseEjectionTime']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       consecutiveErrors: switch (json['consecutiveErrors']) {
         null => null,
@@ -204299,7 +204299,7 @@ final class OutlierDetection extends ProtoMessage {
       },
       interval: switch (json['interval']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       maxEjectionPercent: switch (json['maxEjectionPercent']) {
         null => null,
@@ -221097,7 +221097,7 @@ final class Reservation extends ProtoMessage {
 
   /// Duration time relative to reservation creation when Compute Engine will
   /// automatically delete this resource.
-  final Duration? deleteAfterDuration;
+  final Duration$? deleteAfterDuration;
 
   /// Absolute time in future when the reservation will be
   ///  auto-deleted by Compute Engine. Timestamp is represented inRFC3339 text format.
@@ -221268,7 +221268,7 @@ final class Reservation extends ProtoMessage {
       },
       deleteAfterDuration: switch (json['deleteAfterDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       deleteAtTime: switch (json['deleteAtTime']) {
         null => null,
@@ -226890,7 +226890,7 @@ final class ResourceStatusShutdownDetails extends ProtoMessage {
 
   /// The duration for graceful shutdown. Only applicable when
   /// `stop_state=PENDING_STOP`.
-  final Duration? maxDuration;
+  final Duration$? maxDuration;
 
   /// Past timestamp indicating the beginning of current `stopState` in RFC3339 text format.
   final String? requestTimestamp;
@@ -226915,7 +226915,7 @@ final class ResourceStatusShutdownDetails extends ProtoMessage {
     return ResourceStatusShutdownDetails(
       maxDuration: switch (json['maxDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       requestTimestamp: switch (json['requestTimestamp']) {
         null => null,
@@ -234484,7 +234484,7 @@ final class Scheduling extends ProtoMessage {
   /// recovery of the Local Ssd state is attempted. Its value should be in
   /// between 0 and 168 hours with hour granularity and the default value being 1
   /// hour.
-  final Duration? localSsdRecoveryTimeout;
+  final Duration$? localSsdRecoveryTimeout;
 
   /// An opaque location hint used to place the instance close to other
   /// resources.
@@ -234494,7 +234494,7 @@ final class Scheduling extends ProtoMessage {
   /// Specifies the max run duration for the given instance. If specified,
   /// the instance termination action will be performed at the end of the run
   /// duration.
-  final Duration? maxRunDuration;
+  final Duration$? maxRunDuration;
 
   /// The minimum number of virtual CPUs this instance will consume when running
   /// on a sole-tenant node.
@@ -234525,7 +234525,7 @@ final class Scheduling extends ProtoMessage {
   /// Specifies the Metadata Service preemption notice duration before the GCE ACPI G2
   /// Soft Off signal is triggered for Spot VMs only. If not specified,
   /// there will be no wait before the G2 Soft Off signal is triggered.
-  final Duration? preemptionNoticeDuration;
+  final Duration$? preemptionNoticeDuration;
 
   /// Specifies the provisioning model of the instance.
   /// Check the ProvisioningModel enum for the list of possible values.
@@ -234590,7 +234590,7 @@ final class Scheduling extends ProtoMessage {
       },
       localSsdRecoveryTimeout: switch (json['localSsdRecoveryTimeout']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       locationHint: switch (json['locationHint']) {
         null => null,
@@ -234598,7 +234598,7 @@ final class Scheduling extends ProtoMessage {
       },
       maxRunDuration: switch (json['maxRunDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       minNodeCpus: switch (json['minNodeCpus']) {
         null => null,
@@ -234625,7 +234625,7 @@ final class Scheduling extends ProtoMessage {
       },
       preemptionNoticeDuration: switch (json['preemptionNoticeDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
       provisioningModel: switch (json['provisioningModel']) {
         null => null,
@@ -234806,7 +234806,7 @@ final class SchedulingGracefulShutdown extends ProtoMessage {
   /// The time allotted for the instance to gracefully shut down. If the
   /// graceful shutdown isn't complete after this time, then the instance
   /// transitions to the STOPPING state.
-  final Duration? maxDuration;
+  final Duration$? maxDuration;
 
   SchedulingGracefulShutdown({this.enabled, this.maxDuration})
     : super(fullyQualifiedName);
@@ -234820,7 +234820,7 @@ final class SchedulingGracefulShutdown extends ProtoMessage {
       },
       maxDuration: switch (json['maxDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => Duration$.fromJson($1),
       },
     );
   }
@@ -251532,7 +251532,7 @@ final class Status extends ProtoMessage {
 
   /// A list of messages that carry the error details.  There is a common set of
   /// message types for APIs to use.
-  final List<Any> details;
+  final List<WktAny> details;
 
   /// A developer-facing error message, which should be in English. Any
   /// user-facing error message should be localized and sent in the
@@ -251551,7 +251551,7 @@ final class Status extends ProtoMessage {
       },
       details: switch (json['details']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Any.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktAny.fromJson(i)],
         _ => throw const FormatException('"details" is not a list'),
       },
       message: switch (json['message']) {

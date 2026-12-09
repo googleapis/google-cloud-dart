@@ -615,7 +615,7 @@ final class WaitOperationRequest extends ProtoMessage {
   /// The maximum duration to wait before timing out. If left blank, the wait
   /// will be at most the time permitted by the underlying HTTP/RPC protocol.
   /// If RPC context deadline is also specified, the shorter one will be used.
-  final Duration? timeout;
+  final WktDuration? timeout;
 
   WaitOperationRequest({this.name = '', this.timeout})
     : super(fullyQualifiedName);
@@ -629,7 +629,7 @@ final class WaitOperationRequest extends ProtoMessage {
       },
       timeout: switch (json['timeout']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
     );
   }

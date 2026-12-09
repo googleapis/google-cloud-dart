@@ -5806,7 +5806,7 @@ final class UpdateCachedContentRequest extends ProtoMessage {
   final CachedContent? cachedContent;
 
   /// The list of fields to update.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateCachedContentRequest({required this.cachedContent, this.updateMask})
     : super(fullyQualifiedName);
@@ -5820,7 +5820,7 @@ final class UpdateCachedContentRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -5877,10 +5877,10 @@ final class CachedContent extends ProtoMessage {
   /// Timestamp in UTC of when this resource is considered expired.
   /// This is *always* provided on output, regardless of what was sent
   /// on input.
-  final Timestamp? expireTime;
+  final WktTimestamp? expireTime;
 
   /// Input only. New TTL for this resource, input only.
-  final Duration? ttl;
+  final WktDuration? ttl;
 
   /// Output only. Identifier. The resource name referring to the cached content.
   /// Format: `cachedContents/{id}`
@@ -5910,10 +5910,10 @@ final class CachedContent extends ProtoMessage {
   final ToolConfig? toolConfig;
 
   /// Output only. Creation time of the cache entry.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. When the cache entry was last updated in UTC time.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Output only. Metadata on the usage of the cached content.
   final CachedContent_UsageMetadata? usageMetadata;
@@ -5938,11 +5938,11 @@ final class CachedContent extends ProtoMessage {
     return CachedContent(
       expireTime: switch (json['expireTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       ttl: switch (json['ttl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       name: switch (json['name']) {
         null => null,
@@ -5976,11 +5976,11 @@ final class CachedContent extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       usageMetadata: switch (json['usageMetadata']) {
         null => null,
@@ -6251,7 +6251,7 @@ final class Part extends ProtoMessage {
   /// Agents using genai.Part as content representation may need to keep track
   /// of the additional information. For example it can be name of a file/source
   /// from which the Part originates or a way to multiplex multiple Part streams.
-  final Struct? partMetadata;
+  final WktStruct? partMetadata;
 
   Part({
     this.text,
@@ -6313,7 +6313,7 @@ final class Part extends ProtoMessage {
       },
       partMetadata: switch (json['partMetadata']) {
         null => null,
-        Object $1 => Struct.fromJson($1),
+        Object $1 => WktStruct.fromJson($1),
       },
     );
   }
@@ -6528,10 +6528,10 @@ final class VideoMetadata extends ProtoMessage {
       'google.ai.generativelanguage.v1beta.VideoMetadata';
 
   /// Optional. The start offset of the video.
-  final Duration? startOffset;
+  final WktDuration? startOffset;
 
   /// Optional. The end offset of the video.
-  final Duration? endOffset;
+  final WktDuration? endOffset;
 
   /// Optional. The frame rate of the video sent to the model. If not specified,
   /// the default value will be 1.0. The fps range is (0.0, 24.0].
@@ -6545,11 +6545,11 @@ final class VideoMetadata extends ProtoMessage {
     return VideoMetadata(
       startOffset: switch (json['startOffset']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       endOffset: switch (json['endOffset']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       fps: switch (json['fps']) {
         null => 0,
@@ -7462,7 +7462,7 @@ final class FunctionDeclaration extends ProtoMessage {
   /// ```
   ///
   /// This field is mutually exclusive with `parameters`.
-  final Value? parametersJsonSchema;
+  final WktValue? parametersJsonSchema;
 
   /// Optional. Describes the output from this function in JSON Schema format.
   /// Reflects the Open API 3.03 Response Object. The Schema defines the type
@@ -7473,7 +7473,7 @@ final class FunctionDeclaration extends ProtoMessage {
   /// The value specified by the schema is the response value of the function.
   ///
   /// This field is mutually exclusive with `response`.
-  final Value? responseJsonSchema;
+  final WktValue? responseJsonSchema;
 
   /// Optional. Specifies the function Behavior.
   /// Currently only supported by the BidiGenerateContent method.
@@ -7509,7 +7509,7 @@ final class FunctionDeclaration extends ProtoMessage {
         json['parametersJsonSchema'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => Value.fromJson($1),
+        (true, Object? $1) => WktValue.fromJson($1),
       },
       response: switch (json['response']) {
         null => null,
@@ -7520,7 +7520,7 @@ final class FunctionDeclaration extends ProtoMessage {
         json['responseJsonSchema'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => Value.fromJson($1),
+        (true, Object? $1) => WktValue.fromJson($1),
       },
       behavior: switch (json['behavior']) {
         null => FunctionDeclaration_Behavior.$default,
@@ -7598,7 +7598,7 @@ final class FunctionCall extends ProtoMessage {
   final String name;
 
   /// Optional. The function parameters and values in JSON object format.
-  final Struct? args;
+  final WktStruct? args;
 
   FunctionCall({this.id = '', required this.name, this.args})
     : super(fullyQualifiedName);
@@ -7616,7 +7616,7 @@ final class FunctionCall extends ProtoMessage {
       },
       args: switch (json['args']) {
         null => null,
-        Object $1 => Struct.fromJson($1),
+        Object $1 => WktStruct.fromJson($1),
       },
     );
   }
@@ -7658,7 +7658,7 @@ final class FunctionResponse extends ProtoMessage {
   /// to return the function output, e.g. "output", "result", etc.
   /// In particular, if the function call failed to execute, the response can
   /// have an "error" key to return error details to the model.
-  final Struct? response;
+  final WktStruct? response;
 
   /// Optional. Ordered `Parts` that constitute a function response. Parts may
   /// have different IANA MIME types.
@@ -7701,7 +7701,7 @@ final class FunctionResponse extends ProtoMessage {
       },
       response: switch (json['response']) {
         null => null,
-        Object $1 => Struct.fromJson($1),
+        Object $1 => WktStruct.fromJson($1),
       },
       parts: switch (json['parts']) {
         null => [],
@@ -7847,7 +7847,7 @@ final class Schema extends ProtoMessage {
 
   /// Optional. Example of the object. Will only populated when the object is the
   /// root.
-  final Value? example;
+  final WktValue? example;
 
   /// Optional. The value should be validated against any (one or more) of the
   /// subschemas in the list.
@@ -7862,7 +7862,7 @@ final class Schema extends ProtoMessage {
   /// intended for documentation generators and doesn't affect validation. Thus
   /// it's included here and ignored so that developers who send schemas with a
   /// `default` field don't get unknown-field errors.
-  final Value? default$;
+  final WktValue? default$;
 
   Schema({
     required this.type,
@@ -7972,7 +7972,7 @@ final class Schema extends ProtoMessage {
       },
       example: switch ((json.containsKey('example'), json['example'])) {
         (false, _) => null,
-        (true, Object? $1) => Value.fromJson($1),
+        (true, Object? $1) => WktValue.fromJson($1),
       },
       anyOf: switch (json['anyOf']) {
         null => [],
@@ -7986,7 +7986,7 @@ final class Schema extends ProtoMessage {
       },
       default$: switch ((json.containsKey('default'), json['default'])) {
         (false, _) => null,
-        (true, Object? $1) => Value.fromJson($1),
+        (true, Object? $1) => WktValue.fromJson($1),
       },
     );
   }
@@ -8628,14 +8628,14 @@ final class File extends ProtoMessage {
   final int sizeBytes;
 
   /// Output only. The timestamp of when the `File` was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The timestamp of when the `File` was last updated.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Output only. The timestamp of when the `File` will be deleted. Only set if
   /// the `File` is scheduled to expire.
-  final Timestamp? expirationTime;
+  final WktTimestamp? expirationTime;
 
   /// Output only. SHA-256 hash of the uploaded bytes.
   final Uint8List sha256Hash;
@@ -8698,15 +8698,15 @@ final class File extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       expirationTime: switch (json['expirationTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       sha256Hash: switch (json['sha256Hash']) {
         null => Uint8List(0),
@@ -8829,7 +8829,7 @@ final class VideoFileMetadata extends ProtoMessage {
       'google.ai.generativelanguage.v1beta.VideoFileMetadata';
 
   /// Duration of the video.
-  final Duration? videoDuration;
+  final WktDuration? videoDuration;
 
   VideoFileMetadata({this.videoDuration}) : super(fullyQualifiedName);
 
@@ -8838,7 +8838,7 @@ final class VideoFileMetadata extends ProtoMessage {
     return VideoFileMetadata(
       videoDuration: switch (json['videoDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
     );
   }
@@ -9632,11 +9632,11 @@ final class GenerationConfig extends ProtoMessage {
   /// be used within non-required properties. (Nullable properties are not
   /// sufficient.) If `$ref` is set on a sub-schema, no other properties, except
   /// for than those starting as a `$`, may be set.
-  final Value? responseJsonSchema;
+  final WktValue? responseJsonSchema;
 
   /// Optional. An internal detail. Use `responseJsonSchema` rather than this
   /// field.
-  final Value? responseJsonSchemaOrdered;
+  final WktValue? responseJsonSchemaOrdered;
 
   /// Optional. Presence penalty applied to the next token's logprobs if the
   /// token has already been seen in the response.
@@ -9781,14 +9781,14 @@ final class GenerationConfig extends ProtoMessage {
         json['_responseJsonSchema'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => Value.fromJson($1),
+        (true, Object? $1) => WktValue.fromJson($1),
       },
       responseJsonSchemaOrdered: switch ((
         json.containsKey('responseJsonSchema'),
         json['responseJsonSchema'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => Value.fromJson($1),
+        (true, Object? $1) => WktValue.fromJson($1),
       },
       presencePenalty: switch (json['presencePenalty']) {
         null => null,
@@ -13515,7 +13515,7 @@ final class GoAway extends ProtoMessage {
   ///
   /// This duration will never be less than a model-specific minimum, which will
   /// be specified together with the rate limits for the model.
-  final Duration? timeLeft;
+  final WktDuration? timeLeft;
 
   GoAway({this.timeLeft}) : super(fullyQualifiedName);
 
@@ -13524,7 +13524,7 @@ final class GoAway extends ProtoMessage {
     return GoAway(
       timeLeft: switch (json['timeLeft']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
     );
   }
@@ -14484,7 +14484,7 @@ final class UpdateTunedModelRequest extends ProtoMessage {
   final TunedModel? tunedModel;
 
   /// Optional. The list of fields to update.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateTunedModelRequest({required this.tunedModel, this.updateMask})
     : super(fullyQualifiedName);
@@ -14498,7 +14498,7 @@ final class UpdateTunedModelRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -14893,7 +14893,7 @@ final class UpdatePermissionRequest extends ProtoMessage {
 
   /// Required. The list of fields to update. Accepted ones:
   ///  - role (`Permission.role` field)
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdatePermissionRequest({required this.permission, required this.updateMask})
     : super(fullyQualifiedName);
@@ -14907,7 +14907,7 @@ final class UpdatePermissionRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -15024,10 +15024,10 @@ final class PredictRequest extends ProtoMessage {
   final String model;
 
   /// Required. The instances that are the input to the prediction call.
-  final List<Value> instances;
+  final List<WktValue> instances;
 
   /// Optional. The parameters that govern the prediction call.
-  final Value? parameters;
+  final WktValue? parameters;
 
   PredictRequest({
     required this.model,
@@ -15044,7 +15044,7 @@ final class PredictRequest extends ProtoMessage {
       },
       instances: switch (json['instances']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktValue.fromJson(i)],
         _ => throw const FormatException('"instances" is not a list'),
       },
       parameters: switch ((
@@ -15052,7 +15052,7 @@ final class PredictRequest extends ProtoMessage {
         json['parameters'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => Value.fromJson($1),
+        (true, Object? $1) => WktValue.fromJson($1),
       },
     );
   }
@@ -15081,10 +15081,10 @@ final class PredictLongRunningRequest extends ProtoMessage {
   final String model;
 
   /// Required. The instances that are the input to the prediction call.
-  final List<Value> instances;
+  final List<WktValue> instances;
 
   /// Optional. The parameters that govern the prediction call.
-  final Value? parameters;
+  final WktValue? parameters;
 
   PredictLongRunningRequest({
     required this.model,
@@ -15101,7 +15101,7 @@ final class PredictLongRunningRequest extends ProtoMessage {
       },
       instances: switch (json['instances']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktValue.fromJson(i)],
         _ => throw const FormatException('"instances" is not a list'),
       },
       parameters: switch ((
@@ -15109,7 +15109,7 @@ final class PredictLongRunningRequest extends ProtoMessage {
         json['parameters'],
       )) {
         (false, _) => null,
-        (true, Object? $1) => Value.fromJson($1),
+        (true, Object? $1) => WktValue.fromJson($1),
       },
     );
   }
@@ -15134,7 +15134,7 @@ final class PredictResponse extends ProtoMessage {
       'google.ai.generativelanguage.v1beta.PredictResponse';
 
   /// The outputs of the prediction call.
-  final List<Value> predictions;
+  final List<WktValue> predictions;
 
   PredictResponse({this.predictions = const []}) : super(fullyQualifiedName);
 
@@ -15143,7 +15143,7 @@ final class PredictResponse extends ProtoMessage {
     return PredictResponse(
       predictions: switch (json['predictions']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Value.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktValue.fromJson(i)],
         _ => throw const FormatException('"predictions" is not a list'),
       },
     );
@@ -15357,10 +15357,10 @@ final class Corpus extends ProtoMessage {
   final String displayName;
 
   /// Output only. The Timestamp of when the `Corpus` was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The Timestamp of when the `Corpus` was last updated.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   Corpus({
     this.name = '',
@@ -15382,11 +15382,11 @@ final class Corpus extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -15430,10 +15430,10 @@ final class Document extends ProtoMessage {
   final List<CustomMetadata> customMetadata;
 
   /// Output only. The Timestamp of when the `Document` was last updated.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Output only. The Timestamp of when the `Document` was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   Document({
     this.name = '',
@@ -15461,11 +15461,11 @@ final class Document extends ProtoMessage {
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -15751,10 +15751,10 @@ final class Chunk extends ProtoMessage {
   final List<CustomMetadata> customMetadata;
 
   /// Output only. The Timestamp of when the `Chunk` was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The Timestamp of when the `Chunk` was last updated.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Output only. Current state of the `Chunk`.
   final Chunk_State state;
@@ -15786,11 +15786,11 @@ final class Chunk extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => Chunk_State.$default,
@@ -15944,7 +15944,7 @@ final class UpdateCorpusRequest extends ProtoMessage {
 
   /// Required. The list of fields to update.
   /// Currently, this only supports updating `display_name`.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateCorpusRequest({required this.corpus, required this.updateMask})
     : super(fullyQualifiedName);
@@ -15958,7 +15958,7 @@ final class UpdateCorpusRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -16376,7 +16376,7 @@ final class UpdateDocumentRequest extends ProtoMessage {
   /// Required. The list of fields to update.
   /// Currently, this only supports updating `display_name` and
   /// `custom_metadata`.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateDocumentRequest({required this.document, required this.updateMask})
     : super(fullyQualifiedName);
@@ -16390,7 +16390,7 @@ final class UpdateDocumentRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -16852,7 +16852,7 @@ final class UpdateChunkRequest extends ProtoMessage {
 
   /// Required. The list of fields to update.
   /// Currently, this only supports updating `custom_metadata` and `data`.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateChunkRequest({required this.chunk, required this.updateMask})
     : super(fullyQualifiedName);
@@ -16866,7 +16866,7 @@ final class UpdateChunkRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -18109,10 +18109,10 @@ final class TunedModel extends ProtoMessage {
   final TunedModel_State state;
 
   /// Output only. The timestamp when this model was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The timestamp when this model was updated.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Required. The tuning task that creates the tuned model.
   final TuningTask? tuningTask;
@@ -18177,11 +18177,11 @@ final class TunedModel extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       tuningTask: switch (json['tuningTask']) {
         null => null,
@@ -18314,10 +18314,10 @@ final class TuningTask extends ProtoMessage {
       'google.ai.generativelanguage.v1beta.TuningTask';
 
   /// Output only. The timestamp when tuning this model started.
-  final Timestamp? startTime;
+  final WktTimestamp? startTime;
 
   /// Output only. The timestamp when tuning this model completed.
-  final Timestamp? completeTime;
+  final WktTimestamp? completeTime;
 
   /// Output only. Metrics collected during tuning.
   final List<TuningSnapshot> snapshots;
@@ -18342,11 +18342,11 @@ final class TuningTask extends ProtoMessage {
     return TuningTask(
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       completeTime: switch (json['completeTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       snapshots: switch (json['snapshots']) {
         null => [],
@@ -18571,7 +18571,7 @@ final class TuningSnapshot extends ProtoMessage {
   final double meanLoss;
 
   /// Output only. The timestamp when this metric was computed.
-  final Timestamp? computeTime;
+  final WktTimestamp? computeTime;
 
   TuningSnapshot({
     this.step = 0,
@@ -18597,7 +18597,7 @@ final class TuningSnapshot extends ProtoMessage {
       },
       computeTime: switch (json['computeTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }

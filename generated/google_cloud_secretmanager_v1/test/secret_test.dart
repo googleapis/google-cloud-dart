@@ -51,7 +51,7 @@ void main() async {
           secretId: secretName,
           secret: Secret(
             replication: Replication(automatic: Replication_Automatic()),
-            ttl: protobuf.Duration(seconds: 120),
+            ttl: protobuf.WktDuration(seconds: 120),
           ),
         ),
       );
@@ -64,7 +64,7 @@ void main() async {
             annotations: {'a': 'b'},
             labels: {'x': 'y'},
           ),
-          updateMask: protobuf.FieldMask(paths: ['annotations']),
+          updateMask: protobuf.WktFieldMask(paths: ['annotations']),
         ),
       );
       expect(updatedSecret.name, endsWith(secretName));

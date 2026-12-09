@@ -58,7 +58,7 @@ void firestoreTest(Future<Firestore> Function() createFirestore) {
         parent: 'projects/$projectId/databases/$databaseId/documents',
         collectionId: 'users',
         document: Document(
-          fields: {'isNull': Value(nullValue: proto.NullValue.nullValue)},
+          fields: {'isNull': Value(nullValue: proto.WktNullValue.nullValue)},
         ),
       ),
     );
@@ -70,7 +70,7 @@ void firestoreTest(Future<Firestore> Function() createFirestore) {
     final doc = await firestoreService.getDocument(
       GetDocumentRequest(name: r.name),
     );
-    expect(doc.fields['isNull']?.nullValue, proto.NullValue.nullValue);
+    expect(doc.fields['isNull']?.nullValue, proto.WktNullValue.nullValue);
   });
 
   test('runQuery', () async {

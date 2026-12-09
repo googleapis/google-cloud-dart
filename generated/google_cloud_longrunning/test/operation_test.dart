@@ -20,10 +20,10 @@ import 'package:test/test.dart';
 void main() {
   test('responseAsMessage', () {
     final result = LocalizedMessage(locale: 'en-US', message: 'Lorem ipsum.');
-    final operation = Operation<LocalizedMessage, Any>(
+    final operation = Operation<LocalizedMessage, WktAny>(
       name: 'temp-name',
       done: true,
-      response: Any.from(result),
+      response: WktAny.from(result),
       operationHelper: OperationHelper(LocalizedMessage.fromJson),
     );
 
@@ -40,7 +40,7 @@ void main() {
     final operation = Operation<LocalizedMessage, Status>(
       name: 'temp-name',
       done: false,
-      metadata: Any.from(metadata),
+      metadata: WktAny.from(metadata),
       operationHelper: OperationHelper(
         LocalizedMessage.fromJson,
         Status.fromJson,

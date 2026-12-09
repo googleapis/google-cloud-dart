@@ -64,7 +64,7 @@ void main() async {
             (e) => e.status?.details,
             'details',
             [
-              isA<protobuf.Any>().having(
+              isA<protobuf.WktAny>().having(
                 (a) => a
                     .unpackFrom(WriteLogEntriesPartialErrors.fromJson)
                     .logEntryErrors,

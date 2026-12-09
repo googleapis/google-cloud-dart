@@ -334,7 +334,7 @@ final class SetIamPolicyRequest extends ProtoMessage {
   /// following default mask is used:
   ///
   /// `paths: "bindings, etag"`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   SetIamPolicyRequest({
     required this.resource,
@@ -355,7 +355,7 @@ final class SetIamPolicyRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }

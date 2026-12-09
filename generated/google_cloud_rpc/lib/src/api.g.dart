@@ -141,7 +141,7 @@ final class RetryInfo extends ProtoMessage {
   static const String fullyQualifiedName = 'google.rpc.RetryInfo';
 
   /// Clients should wait at least this long between retrying the same request.
-  final Duration? retryDelay;
+  final WktDuration? retryDelay;
 
   RetryInfo({this.retryDelay}) : super(fullyQualifiedName);
 
@@ -150,7 +150,7 @@ final class RetryInfo extends ProtoMessage {
     return RetryInfo(
       retryDelay: switch (json['retryDelay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
     );
   }
@@ -1074,7 +1074,7 @@ final class Status extends ProtoMessage {
 
   /// A list of messages that carry the error details.  There is a common set of
   /// message types for APIs to use.
-  final List<Any> details;
+  final List<WktAny> details;
 
   Status({this.code = 0, this.message = '', this.details = const []})
     : super(fullyQualifiedName);
@@ -1092,7 +1092,7 @@ final class Status extends ProtoMessage {
       },
       details: switch (json['details']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Any.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktAny.fromJson(i)],
         _ => throw const FormatException('"details" is not a list'),
       },
     );
