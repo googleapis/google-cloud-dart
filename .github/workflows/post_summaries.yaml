@@ -31,6 +31,6 @@ on:
 jobs:
   upload:
     if: ${{ github.repository_owner == 'googleapis' }}
-    uses: dart-lang/ecosystem/.github/workflows/post_summaries.yaml@1d2b5ff862c6b93cd86dd06eadac4c9f4d5d6c20 # main
+    uses: dart-lang/ecosystem/.github/workflows/post_summaries.yaml@9cbe56e48eb1a39b3bf9fac61455e90bfef6b306 # main
     permissions:
       pull-requests: write
