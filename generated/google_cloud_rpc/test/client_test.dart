@@ -12,9 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'dart:async';
 import 'dart:convert';
 
-import 'package:google_cloud_protobuf/protobuf.dart';
+import 'package:google_cloud_protobuf/protobuf.dart' show JsonEncodable;
 import 'package:google_cloud_rpc/exceptions.dart';
 import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/rpc.dart';
@@ -29,6 +30,13 @@ class TestMessage extends JsonEncodable {
   TestMessage(this.message);
   @override
   Object? toJson() => message;
+}
+
+class ThrowingMessage extends JsonEncodable {
+  final Exception error;
+  ThrowingMessage(this.error);
+  @override
+  Object? toJson() => throw error;
 }
 
 const _isVm = bool.fromEnvironment('dart.library.io');
@@ -299,6 +307,35 @@ void main() {
 
       expect(await service.post(sampleUrl), {'fruit': 'apple'});
     });
+
+    test('200 response, multi-byte UTF-8 split across chunks', () async {
+      final bytes = utf8.encode('{"emoji":"🍎"}');
+      final split = bytes.indexOf(0xF0) + 2;
+      final service = ServiceClient(
+        client: MockClient.streaming(
+          (_, _) async => StreamedResponse(
+            Stream.fromIterable([
+              bytes.sublist(0, split),
+              bytes.sublist(split),
+            ]),
+            200,
+          ),
+        ),
+      );
+
+      expect(await service.get(sampleUrl), {'emoji': '🍎'});
+    });
+
+    test('200 response, non-object JSON response', () async {
+      final service = ServiceClient(
+        client: MockClient((request) async => Response('[1, 2]', 200)),
+      );
+
+      await expectLater(
+        () => service.get(sampleUrl),
+        throwsA(isA<FormatException>()),
+      );
+    });
   });
 
   group('streaming', () {
@@ -541,19 +578,40 @@ void main() {
       );
     });
 
-    test('200 response, unexpected content-type', () async {
-      final service = ServiceClient(
-        client: MockClient(
-          (request) async =>
-              Response('', 200, headers: {'content-type': 'text/plain'}),
-        ),
-      );
+    for (final (description, headers) in [
+      ('unsupported', {'content-type': 'text/html'}),
+      ('missing', <String, String>{}),
+      ('malformed', {'content-type': 'not a content type'}),
+    ]) {
+      test('200 response, $description content type', () async {
+        var cancelled = false;
+        final service = ServiceClient(
+          client: MockClient.streaming(
+            (request, body) async => StreamedResponse(
+              StreamController<List<int>>(onCancel: () => cancelled = true)
+                  .stream,
+              200,
+              headers: headers,
+            ),
+          ),
+        );
 
-      expect(
-        service.postStreaming(sampleUrl, enableSse: true),
-        emitsInOrder([emitsError(isA<ServiceException>()), emitsDone]),
-      );
-    });
+        await expectLater(
+          service.postStreaming(sampleUrl, enableSse: true),
+          emitsInOrder([
+            emitsError(
+              isA<ServiceException>().having(
+                (e) => e.message,
+                'message',
+                contains('Unsupported content type'),
+              ),
+            ),
+            emitsDone,
+          ]),
+        );
+        expect(cancelled, isTrue, reason: 'the response should be cancelled');
+      });
+    }
 
     test('200 response, empty event stream response', () async {
       final service = ServiceClient(
@@ -680,6 +738,57 @@ void main() {
           {'fruit': 'banana'},
           emitsDone,
         ]),
+      );
+    });
+
+    test('200 response, non-list JSON response', () async {
+      final service = ServiceClient(
+        client: MockClient(
+          (request) async => Response(
+            '{"not":"a list"}',
+            200,
+            headers: {'content-type': 'application/json'},
+          ),
+        ),
+      );
+
+      await expectLater(
+        service.getStreaming(sampleUrl, enableSse: false),
+        emitsInOrder([emitsError(isA<FormatException>()), emitsDone]),
+      );
+    });
+
+    test('200 response, JSON list with non-object element', () async {
+      final service = ServiceClient(
+        client: MockClient(
+          (request) async => Response(
+            '[{"ok":1}, "not an object"]',
+            200,
+            headers: {'content-type': 'application/json'},
+          ),
+        ),
+      );
+
+      await expectLater(
+        service.getStreaming(sampleUrl, enableSse: false),
+        emitsInOrder([emitsError(isA<FormatException>()), emitsDone]),
+      );
+    });
+
+    test('200 response, event stream with non-object data', () async {
+      final service = ServiceClient(
+        client: MockClient(
+          (request) async => Response(
+            'data: [1, 2]\n',
+            200,
+            headers: {'content-type': 'text/event-stream'},
+          ),
+        ),
+      );
+
+      await expectLater(
+        service.getStreaming(sampleUrl, enableSse: true),
+        emitsInOrder([emitsError(isA<FormatException>()), emitsDone]),
       );
     });
   });
@@ -938,6 +1047,28 @@ void main() {
           ]),
         );
         expect(count, 1);
+      });
+
+      test('does not retry a body that fails to serialize', () {
+        final body = ThrowingMessage(const FormatException('bad body'));
+        var sent = false;
+        final service = ServiceClient(
+          client: MockClient((request) async {
+            sent = true;
+            return Response('', 200);
+          }),
+        );
+
+        expect(
+          () => service.postStreaming(
+            sampleUrl,
+            enableSse: true,
+            body: body,
+            retry: NoDelayRetry(retryIf: (_) => true, maxRetries: 3),
+          ),
+          throwsFormatException,
+        );
+        expect(sent, isFalse);
       });
     });
   });

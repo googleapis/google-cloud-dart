@@ -58,7 +58,7 @@ default:
       proto:google.protobuf: package:google_cloud_protobuf/protobuf.dart
       proto:google.rpc: package:google_cloud_rpc/rpc.dart
       proto:google.type: package:google_cloud_type/type.dart
-    sdk_version: ^3.9.0
+    sdk_version: ^3.13.3
 libraries:
   - name: google_cloud_ai_generativelanguage_v1beta
     version: 0.5.6
@@ -439,7 +439,10 @@ libraries:
       - path: google/rpc
     copyright_year: "2025"
     keep:
+      - AGENTS.md
       - CHANGELOG.md
+      - DEVELOPER_GUIDE.md
+      - state_machine.svg
       - lib/exceptions.dart
       - lib/retry.dart
       - lib/service_client.dart
@@ -450,11 +453,12 @@ libraries:
       - test/client_test.dart
       - test/exceptions_test.dart
       - test/retry_test.dart
+      - test/service_client_lifecycle_test.dart
       - test/status_test.dart
       - lib/src/rpc.p.dart
     dart:
       dependencies: clock,googleapis_auth,http,meta
-      dev_dependencies: test
+      dev_dependencies: fake_async,test
       part_file: rpc.p.dart
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_rpc
   - name: google_cloud_secretmanager_v1
