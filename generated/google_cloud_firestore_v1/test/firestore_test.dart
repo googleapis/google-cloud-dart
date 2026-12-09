@@ -16,7 +16,7 @@
 library;
 
 import 'package:google_cloud_firestore_v1/firestore.dart';
-import 'package:google_cloud_protobuf/protobuf.dart' as proto;
+import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:googleapis_auth/auth_io.dart' as auth;
 import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
@@ -58,7 +58,7 @@ void firestoreTest(Future<Firestore> Function() createFirestore) {
         parent: 'projects/$projectId/databases/$databaseId/documents',
         collectionId: 'users',
         document: Document(
-          fields: {'isNull': Value(nullValue: proto.WktNullValue.nullValue)},
+          fields: {'isNull': Value(nullValue: WktNullValue.nullValue)},
         ),
       ),
     );
@@ -70,7 +70,7 @@ void firestoreTest(Future<Firestore> Function() createFirestore) {
     final doc = await firestoreService.getDocument(
       GetDocumentRequest(name: r.name),
     );
-    expect(doc.fields['isNull']?.nullValue, proto.WktNullValue.nullValue);
+    expect(doc.fields['isNull']?.nullValue, WktNullValue.nullValue);
   });
 
   test('runQuery', () async {

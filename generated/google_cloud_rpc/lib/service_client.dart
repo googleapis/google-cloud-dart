@@ -16,7 +16,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data' show BytesBuilder;
 
-import 'package:google_cloud_protobuf/protobuf.dart' show JsonEncodable;
+import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:http/http.dart' as http;
 
 import 'exceptions.dart';
