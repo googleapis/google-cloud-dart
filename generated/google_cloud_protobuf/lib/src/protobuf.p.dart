@@ -199,7 +199,11 @@ class Value extends ProtoMessage {
     this.listValue,
   }) : super(fullyQualifiedName);
 
-  factory Value.fromJson(Object? json) {
+  factory Value.fromJson(Object? json) => _fromJson(json);
+
+  /// Decodes [json], where [seen] holds the maps and lists that contain it and
+  /// are being decoded.
+  static Value _fromJson(Object? json, [Set<Object>? seen]) {
     switch (json) {
       case null:
         return Value(nullValue: NullValue.nullValue);
@@ -212,9 +216,9 @@ class Value extends ProtoMessage {
       case bool b:
         return Value(boolValue: b);
       case List<dynamic> l:
-        return Value(listValue: ListValue.fromJson(l));
+        return Value(listValue: _ListValueHelper.decode(l, seen));
       case Map<dynamic, dynamic> m:
-        return Value(structValue: Struct.fromJson(m));
+        return Value(structValue: _StructHelper.decode(m, seen));
       default:
         throw FormatException('Invalid Value: $json');
     }
@@ -545,34 +549,32 @@ class _BytesValueHelper {
       BytesValue(value: decodeBytes(value as String));
 }
 
-/// The maps and lists that [_StructHelper] and [_ListValueHelper] are decoding,
-/// from the outermost to the current one.
+/// Adds [container], a map or list that is about to be decoded, to [seen], the
+/// maps and lists that contain it and are being decoded.
 ///
-/// A map or list that is already in the set contains itself, which JSON cannot
-/// represent, so decoding it would never end.
-final _containersBeingDecoded = Set<Object>.identity();
-
-T _decodeContainer<T>(Object container, T Function() decode) {
-  if (!_containersBeingDecoded.add(container)) {
+/// Returns [seen], or a new set if [seen] is null. Throws a [FormatException]
+/// if [container] is already in [seen]: it then contains itself, which JSON
+/// cannot represent, so decoding it would never end.
+Set<Object> _addContainer(Object container, Set<Object>? seen) {
+  final containers = seen ?? Set<Object>.identity();
+  if (!containers.add(container)) {
     throw const FormatException('Invalid Value: the JSON contains a cycle');
   }
-  try {
-    return decode();
-  } finally {
-    _containersBeingDecoded.remove(container);
-  }
+  return containers;
 }
 
 class _StructHelper {
   static Map<String, Object?> encode(Struct value) =>
       value.fields.map((key, value) => MapEntry(key, value.toJson()));
 
-  static Struct decode(Object? value) {
+  static Struct decode(Object? value, [Set<Object>? seen]) {
     final map = value as Map<String, dynamic>;
-    final fields = _decodeContainer(
-      map,
-      () => map.map((key, value) => MapEntry(key, Value.fromJson(value))),
+    final containers = _addContainer(map, seen);
+    final fields = map.map(
+      (key, value) => MapEntry(key, Value._fromJson(value, containers)),
     );
+    // A map that is used more than once without a cycle still decodes.
+    containers.remove(map);
     return Struct(fields: fields);
   }
 }
@@ -581,12 +583,12 @@ class _ListValueHelper {
   static List<Object?> encode(ListValue value) =>
       value.values.map((v) => v.toJson()).toList();
 
-  static ListValue decode(Object? value) {
+  static ListValue decode(Object? value, [Set<Object>? seen]) {
     final list = value as List;
-    final values = _decodeContainer(
-      list,
-      () => list.map(Value.fromJson).toList(),
-    );
+    final containers = _addContainer(list, seen);
+    final values = list.map((v) => Value._fromJson(v, containers)).toList();
+    // A list that is used more than once without a cycle still decodes.
+    containers.remove(list);
     return ListValue(values: values);
   }
 }
