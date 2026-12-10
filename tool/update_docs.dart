@@ -25,7 +25,8 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 void main() {
-  final result = _generateMermaidDiagram();
+  final workspacePackagePaths = _workspacePackagePaths();
+  final result = _generateMermaidDiagram(workspacePackagePaths);
 
   // Update DEVELOPER_GUIDE.md
   _updateSection(
@@ -40,11 +41,61 @@ void main() {
     filePath: 'README.md',
     startMarker: '<!-- PKG_TABLE_START -->',
     endMarker: '<!-- PKG_TABLE_END -->',
-    newContent: _generatePackageTable(result.publishablePackages),
+    newContent: _generatePackageTable(
+      result.publishablePackages,
+      workspacePackagePaths,
+    ),
   );
 }
 
-({String content, Set<String> publishablePackages}) _generateMermaidDiagram() {
+/// Returns a map from workspace package name to its repository-relative POSIX
+/// path.
+Map<String, String> _workspacePackagePaths() {
+  final results = Process.runSync(Platform.resolvedExecutable, [
+    'pub',
+    'workspace',
+    'list',
+    '--json',
+  ]);
+
+  if (results.exitCode != 0) {
+    stderr.writeln('Failed to list workspace packages');
+    throw ProcessException(
+      'pub',
+      ['workspace', 'list', '--json'],
+      results.stderr as String,
+      results.exitCode,
+    );
+  }
+
+  final json = jsonDecode(results.stdout as String) as Map<String, dynamic>;
+  final currentPath = Directory.current.absolute.path;
+
+  return {
+    for (final m in (json['packages'] as List).cast<Map<String, dynamic>>())
+      m['name'] as String: p.posix.joinAll(
+        p.split(p.relative(m['path'] as String, from: currentPath)),
+      ),
+  };
+}
+
+String _packageClass(String pkg, Map<String, String> workspacePackagePaths) {
+  final relPath = workspacePackagePaths[pkg];
+  if (relPath == null) {
+    throw StateError('Package "$pkg" not found in workspace.');
+  }
+  if (relPath.startsWith('generated/')) {
+    return 'generated';
+  }
+  if (relPath.startsWith('pkgs/')) {
+    return 'handwritten';
+  }
+  throw StateError('Unexpected location for package "$pkg": $relPath');
+}
+
+({String content, Set<String> publishablePackages}) _generateMermaidDiagram(
+  Map<String, String> workspacePackagePaths,
+) {
   final results = Process.runSync(Platform.resolvedExecutable, [
     'pub',
     'deps',
@@ -74,14 +125,15 @@ void main() {
     final packageName = packageMap['name'] as String;
     final packageVersion = packageMap['version'] as String;
 
-    // Only consider packages in our google_cloud ecosystem that are publishable
-    if (packageName.startsWith('google_cloud')) {
-      if (packageVersion != '0.0.0') {
-        publishablePackages.add(packageName);
-        final directDeps = (packageMap['directDependencies'] as List)
-            .cast<String>();
-        dependencies[packageName] = directDeps.toSet();
-      }
+    // Only consider workspace packages in our google_cloud ecosystem that are
+    // publishable.
+    if (packageName.startsWith('google_cloud') &&
+        packageVersion != '0.0.0' &&
+        workspacePackagePaths.containsKey(packageName)) {
+      publishablePackages.add(packageName);
+      final directDeps = (packageMap['directDependencies'] as List)
+          .cast<String>();
+      dependencies[packageName] = directDeps.toSet();
     }
   }
 
@@ -122,7 +174,16 @@ void main() {
   // Construct the Mermaid diagram block
   final buffer = StringBuffer()
     ..writeln('```mermaid')
-    ..writeln('graph TD');
+    ..writeln('graph TD')
+    ..writeln(
+      '  classDef generated '
+      'fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a',
+    )
+    ..writeln(
+      '  classDef handwritten '
+      'fill:#fed7aa,stroke:#ea580c,stroke-width:2px,color:#7c2d12',
+    )
+    ..writeln();
 
   // Output Subgraphs per Tier
   for (var i = 0; i < tiers.length; i++) {
@@ -140,10 +201,19 @@ void main() {
       final label = pkg.startsWith('google_cloud_')
           ? pkg.substring('google_cloud_'.length)
           : pkg;
-      buffer.writeln('    $pkg["$label"]');
+      final cssClass = _packageClass(pkg, workspacePackagePaths);
+      buffer.writeln('    $pkg["$label"]:::$cssClass');
     }
     buffer.writeln('  end\n');
   }
+
+  buffer
+    ..writeln('  subgraph Legend')
+    ..writeln('    direction LR')
+    ..writeln('    legend_generated["Generated (generated/)"]:::generated')
+    ..writeln('    legend_handwritten["Hand-written (pkgs/)"]:::handwritten')
+    ..writeln('    legend_generated ~~~ legend_handwritten')
+    ..writeln('  end\n');
 
   // Sort and output Link Declarations
   final sortedPackages = publishablePackages.toList()..sort();
@@ -163,45 +233,22 @@ void main() {
   return (content: buffer.toString(), publishablePackages: publishablePackages);
 }
 
-String _generatePackageTable(Set<String> publishablePackages) {
-  final results = Process.runSync(Platform.resolvedExecutable, [
-    'pub',
-    'workspace',
-    'list',
-    '--json',
-  ]);
-
-  if (results.exitCode != 0) {
-    stderr.writeln('Failed to list workspace packages');
-    throw ProcessException(
-      'pub',
-      ['workspace', 'list', '--json'],
-      results.stderr as String,
-      results.exitCode,
-    );
-  }
-
-  final json = jsonDecode(results.stdout as String) as Map<String, dynamic>;
-  final packages =
-      (json['packages'] as List)
-          .cast<Map<String, dynamic>>()
-          .map((m) => (name: m['name'] as String, path: m['path'] as String))
-          .where((p) => publishablePackages.contains(p.name))
-          .toList()
-        ..sort((a, b) => a.name.compareTo(b.name));
-  final currentPath = Directory.current.absolute.path;
+String _generatePackageTable(
+  Set<String> publishablePackages,
+  Map<String, String> workspacePackagePaths,
+) {
+  final packages = publishablePackages.toList()..sort();
 
   final tableBuffer = StringBuffer()
     ..writeln('| Package | Version | Source |')
     ..writeln('|---|---|---|');
 
-  for (final pkg in packages) {
-    final relPath = p.posix.joinAll(
-      p.split(p.relative(pkg.path, from: currentPath)),
-    );
+  for (final name in packages) {
+    final relPath = workspacePackagePaths[name];
+    if (relPath == null) continue;
     tableBuffer.writeln(
-      '| [`${pkg.name}`](https://pub.dev/packages/${pkg.name}) '
-      '| [![pub package](https://img.shields.io/pub/v/${pkg.name}.svg)](https://pub.dev/packages/${pkg.name}) '
+      '| [`$name`](https://pub.dev/packages/$name) '
+      '| [![pub package](https://img.shields.io/pub/v/$name.svg)](https://pub.dev/packages/$name) '
       '| [$relPath]($relPath) |',
     );
   }
