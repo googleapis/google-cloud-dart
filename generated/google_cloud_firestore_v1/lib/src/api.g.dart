@@ -19,6 +19,7 @@
 /// Accesses the NoSQL document database built for automatic scaling, high
 /// performance, and ease of application development.
 ///
+/// @docImport 'dart:async';
 /// @docImport 'package:google_cloud_rpc/exceptions.dart';
 library;
 
@@ -108,9 +109,19 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Document> getDocument(
     GetDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}',
@@ -124,7 +135,11 @@ final class Firestore {
           'requestOptions.requestTags': $1,
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Document.fromJson(response);
   }
 
@@ -136,9 +151,19 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListDocumentsResponse> listDocuments(
     ListDocumentsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/${request.collectionId}',
@@ -159,7 +184,11 @@ final class Firestore {
           'requestOptions.requestTags': $1,
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListDocumentsResponse.fromJson(response);
   }
 
@@ -171,9 +200,19 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Document> updateDocument(
     UpdateDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.document!.name}',
@@ -195,6 +234,7 @@ final class Firestore {
       url,
       body: request.document,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Document.fromJson(response);
   }
@@ -207,9 +247,19 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<void> deleteDocument(
     DeleteDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}',
@@ -223,7 +273,7 @@ final class Firestore {
           'requestOptions.requestTags': $1,
       },
     );
-    await _client.delete(url, retry: retry ?? noRetry);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Gets multiple documents.
@@ -237,9 +287,25 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [BatchGetDocumentsResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [BatchGetDocumentsResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   Stream<BatchGetDocumentsResponse> batchGetDocuments(
     BatchGetDocumentsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   }) {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:batchGet',
@@ -250,6 +316,8 @@ final class Firestore {
           body: request,
           enableSse: false,
           retry: retry ?? noRetry,
+          timeout: timeout,
+          streamWaitTimeout: streamWaitTimeout,
         )
         .map(BatchGetDocumentsResponse.fromJson);
   }
@@ -262,9 +330,19 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<BeginTransactionResponse> beginTransaction(
     BeginTransactionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:beginTransaction',
@@ -273,6 +351,7 @@ final class Firestore {
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return BeginTransactionResponse.fromJson(response);
   }
@@ -285,9 +364,19 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<CommitResponse> commit(
     CommitRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:commit',
@@ -296,6 +385,7 @@ final class Firestore {
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return CommitResponse.fromJson(response);
   }
@@ -308,11 +398,29 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
-  Future<void> rollback(RollbackRequest request, {RetryRunner? retry}) async {
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> rollback(
+    RollbackRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:rollback',
     );
-    await _client.post(url, body: request, retry: retry ?? noRetry);
+    await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
   }
 
   /// Runs a query.
@@ -323,9 +431,25 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [RunQueryResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [RunQueryResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   Stream<RunQueryResponse> runQuery(
     RunQueryRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   }) {
     final url = _endPoint.replace(path: '/v1/${request.parent}:runQuery');
     return _client
@@ -334,6 +458,8 @@ final class Firestore {
           body: request,
           enableSse: false,
           retry: retry ?? noRetry,
+          timeout: timeout,
+          streamWaitTimeout: streamWaitTimeout,
         )
         .map(RunQueryResponse.fromJson);
   }
@@ -346,9 +472,25 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [ExecutePipelineResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [ExecutePipelineResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   Stream<ExecutePipelineResponse> executePipeline(
     ExecutePipelineRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   }) {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:executePipeline',
@@ -359,6 +501,8 @@ final class Firestore {
           body: request,
           enableSse: false,
           retry: retry ?? noRetry,
+          timeout: timeout,
+          streamWaitTimeout: streamWaitTimeout,
         )
         .map(ExecutePipelineResponse.fromJson);
   }
@@ -383,9 +527,25 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [RunAggregationQueryResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [RunAggregationQueryResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   Stream<RunAggregationQueryResponse> runAggregationQuery(
     RunAggregationQueryRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   }) {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}:runAggregationQuery',
@@ -396,6 +556,8 @@ final class Firestore {
           body: request,
           enableSse: false,
           retry: retry ?? noRetry,
+          timeout: timeout,
+          streamWaitTimeout: streamWaitTimeout,
         )
         .map(RunAggregationQueryResponse.fromJson);
   }
@@ -410,15 +572,26 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<PartitionQueryResponse> partitionQuery(
     PartitionQueryRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v1/${request.parent}:partitionQuery');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return PartitionQueryResponse.fromJson(response);
   }
@@ -431,9 +604,19 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListCollectionIdsResponse> listCollectionIds(
     ListCollectionIdsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}:listCollectionIds',
@@ -442,6 +625,7 @@ final class Firestore {
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return ListCollectionIdsResponse.fromJson(response);
   }
@@ -463,9 +647,19 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<BatchWriteResponse> batchWrite(
     BatchWriteRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:batchWrite',
@@ -474,6 +668,7 @@ final class Firestore {
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return BatchWriteResponse.fromJson(response);
   }
@@ -486,9 +681,19 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Document> createDocument(
     CreateDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/${request.collectionId}',
@@ -506,6 +711,7 @@ final class Firestore {
       url,
       body: request.document,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Document.fromJson(response);
   }
@@ -518,9 +724,19 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListOperationsResponse> listOperations(
     ListOperationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}/operations',
@@ -534,7 +750,11 @@ final class Firestore {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -547,14 +767,27 @@ final class Firestore {
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
   ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request, {RetryRunner? retry}) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -566,12 +799,22 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<void> deleteOperation(
     DeleteOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    await _client.delete(url, retry: retry ?? noRetry);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Provides the `Operations` service functionality in this service.
@@ -582,12 +825,27 @@ final class Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<void> cancelOperation(
     CancelOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:cancel');
-    await _client.post(url, body: request, retry: retry ?? noRetry);
+    await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
   }
 
   /// Closes the client and cleans up any resources associated with it.
@@ -601,93 +859,118 @@ base class FakeFirestore implements Firestore {
   final Future<Document> Function(
     GetDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _getDocument;
   final Future<ListDocumentsResponse> Function(
     ListDocumentsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listDocuments;
   final Future<Document> Function(
     UpdateDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _updateDocument;
   final Future<void> Function(
     DeleteDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _deleteDocument;
   final Stream<BatchGetDocumentsResponse> Function(
     BatchGetDocumentsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   })?
   _batchGetDocuments;
   final Future<BeginTransactionResponse> Function(
     BeginTransactionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _beginTransaction;
   final Future<CommitResponse> Function(
     CommitRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _commit;
-  final Future<void> Function(RollbackRequest request, {RetryRunner? retry})?
+  final Future<void> Function(
+    RollbackRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _rollback;
   final Stream<RunQueryResponse> Function(
     RunQueryRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   })?
   _runQuery;
   final Stream<ExecutePipelineResponse> Function(
     ExecutePipelineRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   })?
   _executePipeline;
   final Stream<RunAggregationQueryResponse> Function(
     RunAggregationQueryRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   })?
   _runAggregationQuery;
   final Future<PartitionQueryResponse> Function(
     PartitionQueryRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _partitionQuery;
   final Future<ListCollectionIdsResponse> Function(
     ListCollectionIdsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listCollectionIds;
   final Future<BatchWriteResponse> Function(
     BatchWriteRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _batchWrite;
   final Future<Document> Function(
     CreateDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _createDocument;
   final Future<ListOperationsResponse> Function(
     ListOperationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request, {RetryRunner? retry})?
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
   _getOperation;
   final Future<void> Function(
     DeleteOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _deleteOperation;
   final Future<void> Function(
     CancelOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _cancelOperation;
 
@@ -699,85 +982,122 @@ base class FakeFirestore implements Firestore {
   bool isClosed = false;
 
   FakeFirestore({
-    Future<Document> Function(GetDocumentRequest request, {RetryRunner? retry})?
+    Future<Document> Function(
+      GetDocumentRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     getDocument,
     Future<ListDocumentsResponse> Function(
       ListDocumentsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listDocuments,
     Future<Document> Function(
       UpdateDocumentRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     updateDocument,
-    Future<void> Function(DeleteDocumentRequest request, {RetryRunner? retry})?
+    Future<void> Function(
+      DeleteDocumentRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     deleteDocument,
     Stream<BatchGetDocumentsResponse> Function(
       BatchGetDocumentsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
+      Duration? streamWaitTimeout,
     })?
     batchGetDocuments,
     Future<BeginTransactionResponse> Function(
       BeginTransactionRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     beginTransaction,
     Future<CommitResponse> Function(
       CommitRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     commit,
-    Future<void> Function(RollbackRequest request, {RetryRunner? retry})?
+    Future<void> Function(
+      RollbackRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     rollback,
     Stream<RunQueryResponse> Function(
       RunQueryRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
+      Duration? streamWaitTimeout,
     })?
     runQuery,
     Stream<ExecutePipelineResponse> Function(
       ExecutePipelineRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
+      Duration? streamWaitTimeout,
     })?
     executePipeline,
     Stream<RunAggregationQueryResponse> Function(
       RunAggregationQueryRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
+      Duration? streamWaitTimeout,
     })?
     runAggregationQuery,
     Future<PartitionQueryResponse> Function(
       PartitionQueryRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     partitionQuery,
     Future<ListCollectionIdsResponse> Function(
       ListCollectionIdsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listCollectionIds,
     Future<BatchWriteResponse> Function(
       BatchWriteRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     batchWrite,
     Future<Document> Function(
       CreateDocumentRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     createDocument,
     Future<ListOperationsResponse> Function(
       ListOperationsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request, {RetryRunner? retry})?
+    >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
     getOperation,
-    Future<void> Function(DeleteOperationRequest request, {RetryRunner? retry})?
+    Future<void> Function(
+      DeleteOperationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     deleteOperation,
-    Future<void> Function(CancelOperationRequest request, {RetryRunner? retry})?
+    Future<void> Function(
+      CancelOperationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     cancelOperation,
   }) : _getDocument = getDocument,
        _listDocuments = listDocuments,
@@ -807,15 +1127,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Document> getDocument(
     GetDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getDocument case final getDocument?) {
-      return getDocument(request, retry: retry);
+      return getDocument(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getDocument');
   }
@@ -828,15 +1158,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListDocumentsResponse> listDocuments(
     ListDocumentsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listDocuments case final listDocuments?) {
-      return listDocuments(request, retry: retry);
+      return listDocuments(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listDocuments');
   }
@@ -849,15 +1189,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Document> updateDocument(
     UpdateDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateDocument case final updateDocument?) {
-      return updateDocument(request, retry: retry);
+      return updateDocument(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateDocument');
   }
@@ -870,15 +1220,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<void> deleteDocument(
     DeleteDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteDocument case final deleteDocument?) {
-      return deleteDocument(request, retry: retry);
+      return deleteDocument(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteDocument');
   }
@@ -894,14 +1254,35 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [BatchGetDocumentsResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [BatchGetDocumentsResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   @override
   Stream<BatchGetDocumentsResponse> batchGetDocuments(
     BatchGetDocumentsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   }) {
     if (isClosed) throw StateError('Service is closed');
     if (_batchGetDocuments case final batchGetDocuments?) {
-      return batchGetDocuments(request, retry: retry);
+      return batchGetDocuments(
+        request,
+        retry: retry,
+        timeout: timeout,
+        streamWaitTimeout: streamWaitTimeout,
+      );
     }
     throw UnsupportedError('batchGetDocuments');
   }
@@ -914,15 +1295,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<BeginTransactionResponse> beginTransaction(
     BeginTransactionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_beginTransaction case final beginTransaction?) {
-      return beginTransaction(request, retry: retry);
+      return beginTransaction(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('beginTransaction');
   }
@@ -935,15 +1326,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<CommitResponse> commit(
     CommitRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_commit case final commit?) {
-      return commit(request, retry: retry);
+      return commit(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('commit');
   }
@@ -956,12 +1357,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> rollback(RollbackRequest request, {RetryRunner? retry}) async {
+  Future<void> rollback(
+    RollbackRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_rollback case final rollback?) {
-      return rollback(request, retry: retry);
+      return rollback(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('rollback');
   }
@@ -974,14 +1388,35 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [RunQueryResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [RunQueryResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   @override
   Stream<RunQueryResponse> runQuery(
     RunQueryRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   }) {
     if (isClosed) throw StateError('Service is closed');
     if (_runQuery case final runQuery?) {
-      return runQuery(request, retry: retry);
+      return runQuery(
+        request,
+        retry: retry,
+        timeout: timeout,
+        streamWaitTimeout: streamWaitTimeout,
+      );
     }
     throw UnsupportedError('runQuery');
   }
@@ -994,14 +1429,35 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [ExecutePipelineResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [ExecutePipelineResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   @override
   Stream<ExecutePipelineResponse> executePipeline(
     ExecutePipelineRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   }) {
     if (isClosed) throw StateError('Service is closed');
     if (_executePipeline case final executePipeline?) {
-      return executePipeline(request, retry: retry);
+      return executePipeline(
+        request,
+        retry: retry,
+        timeout: timeout,
+        streamWaitTimeout: streamWaitTimeout,
+      );
     }
     throw UnsupportedError('executePipeline');
   }
@@ -1026,14 +1482,35 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [RunAggregationQueryResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [RunAggregationQueryResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   @override
   Stream<RunAggregationQueryResponse> runAggregationQuery(
     RunAggregationQueryRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
   }) {
     if (isClosed) throw StateError('Service is closed');
     if (_runAggregationQuery case final runAggregationQuery?) {
-      return runAggregationQuery(request, retry: retry);
+      return runAggregationQuery(
+        request,
+        retry: retry,
+        timeout: timeout,
+        streamWaitTimeout: streamWaitTimeout,
+      );
     }
     throw UnsupportedError('runAggregationQuery');
   }
@@ -1048,15 +1525,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<PartitionQueryResponse> partitionQuery(
     PartitionQueryRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_partitionQuery case final partitionQuery?) {
-      return partitionQuery(request, retry: retry);
+      return partitionQuery(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('partitionQuery');
   }
@@ -1069,15 +1556,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListCollectionIdsResponse> listCollectionIds(
     ListCollectionIdsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listCollectionIds case final listCollectionIds?) {
-      return listCollectionIds(request, retry: retry);
+      return listCollectionIds(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listCollectionIds');
   }
@@ -1099,15 +1596,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<BatchWriteResponse> batchWrite(
     BatchWriteRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_batchWrite case final batchWrite?) {
-      return batchWrite(request, retry: retry);
+      return batchWrite(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('batchWrite');
   }
@@ -1120,15 +1627,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Document> createDocument(
     CreateDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createDocument case final createDocument?) {
-      return createDocument(request, retry: retry);
+      return createDocument(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createDocument');
   }
@@ -1141,15 +1658,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListOperationsResponse> listOperations(
     ListOperationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request, retry: retry);
+      return listOperations(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listOperations');
   }
@@ -1162,15 +1689,24 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request, {RetryRunner? retry}) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request, retry: retry);
+      return getOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getOperation');
   }
@@ -1183,15 +1719,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<void> deleteOperation(
     DeleteOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteOperation case final deleteOperation?) {
-      return deleteOperation(request, retry: retry);
+      return deleteOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteOperation');
   }
@@ -1204,15 +1750,25 @@ base class FakeFirestore implements Firestore {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<void> cancelOperation(
     CancelOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_cancelOperation case final cancelOperation?) {
-      return cancelOperation(request, retry: retry);
+      return cancelOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('cancelOperation');
   }

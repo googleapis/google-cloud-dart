@@ -18,6 +18,7 @@
 ///
 /// Manages lightweight user-provided functions executed in response to events.
 ///
+/// @docImport 'dart:async';
 /// @docImport 'package:google_cloud_rpc/exceptions.dart';
 library;
 
@@ -109,9 +110,19 @@ final class FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Function$> getFunction(
     GetFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}',
@@ -119,7 +130,11 @@ final class FunctionService {
         if (request.revision case final $1 when $1.isNotDefault) 'revision': $1,
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Function$.fromJson(response);
   }
 
@@ -131,9 +146,19 @@ final class FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListFunctionsResponse> listFunctions(
     ListFunctionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/functions',
@@ -146,7 +171,11 @@ final class FunctionService {
         if (request.orderBy case final $1 when $1.isNotDefault) 'orderBy': $1,
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListFunctionsResponse.fromJson(response);
   }
 
@@ -161,6 +190,15 @@ final class FunctionService {
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
   ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -169,6 +207,7 @@ final class FunctionService {
   Future<Operation<Function$, OperationMetadata>> createFunction(
     CreateFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/functions',
@@ -181,6 +220,7 @@ final class FunctionService {
       url,
       body: request.function,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Operation.fromJson(
       response,
@@ -197,6 +237,15 @@ final class FunctionService {
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
   ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -205,6 +254,7 @@ final class FunctionService {
   Future<Operation<Function$, OperationMetadata>> updateFunction(
     UpdateFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.function!.name}',
@@ -216,6 +266,7 @@ final class FunctionService {
       url,
       body: request.function,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Operation.fromJson(
       response,
@@ -234,6 +285,15 @@ final class FunctionService {
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
   ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -242,9 +302,14 @@ final class FunctionService {
   Future<Operation<WktEmpty, OperationMetadata>> deleteFunction(
     DeleteFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.delete(url, retry: retry ?? noRetry);
+    final response = await _client.delete(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(WktEmpty.fromJson, OperationMetadata.fromJson),
@@ -281,9 +346,19 @@ final class FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<GenerateUploadUrlResponse> generateUploadUrl(
     GenerateUploadUrlRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/functions:generateUploadUrl',
@@ -292,6 +367,7 @@ final class FunctionService {
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return GenerateUploadUrlResponse.fromJson(response);
   }
@@ -308,9 +384,19 @@ final class FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<GenerateDownloadUrlResponse> generateDownloadUrl(
     GenerateDownloadUrlRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}:generateDownloadUrl',
@@ -319,6 +405,7 @@ final class FunctionService {
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return GenerateDownloadUrlResponse.fromJson(response);
   }
@@ -331,9 +418,19 @@ final class FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListRuntimesResponse> listRuntimes(
     ListRuntimesRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/runtimes',
@@ -341,7 +438,11 @@ final class FunctionService {
         if (request.filter case final $1 when $1.isNotDefault) 'filter': $1,
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListRuntimesResponse.fromJson(response);
   }
 
@@ -353,9 +454,19 @@ final class FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListLocationsResponse> listLocations(
     ListLocationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/locations',
@@ -367,7 +478,11 @@ final class FunctionService {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListLocationsResponse.fromJson(response);
   }
 
@@ -383,15 +498,26 @@ final class FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Policy> setIamPolicy(
     SetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.resource}:setIamPolicy');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Policy.fromJson(response);
   }
@@ -405,9 +531,19 @@ final class FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Policy> getIamPolicy(
     GetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.resource}:getIamPolicy',
@@ -417,7 +553,11 @@ final class FunctionService {
           'options.requestedPolicyVersion': '${$1}',
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Policy.fromJson(response);
   }
 
@@ -435,9 +575,19 @@ final class FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<TestIamPermissionsResponse> testIamPermissions(
     TestIamPermissionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.resource}:testIamPermissions',
@@ -446,6 +596,7 @@ final class FunctionService {
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return TestIamPermissionsResponse.fromJson(response);
   }
@@ -458,9 +609,19 @@ final class FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListOperationsResponse> listOperations(
     ListOperationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/operations',
@@ -474,7 +635,11 @@ final class FunctionService {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -487,14 +652,27 @@ final class FunctionService {
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
   ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request, {RetryRunner? retry}) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -509,72 +687,85 @@ base class FakeFunctionService implements FunctionService {
   final Future<Function$> Function(
     GetFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _getFunction;
   final Future<ListFunctionsResponse> Function(
     ListFunctionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listFunctions;
   final Future<Operation<Function$, OperationMetadata>> Function(
     CreateFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _createFunction;
   final Future<Operation<Function$, OperationMetadata>> Function(
     UpdateFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _updateFunction;
   final Future<Operation<WktEmpty, OperationMetadata>> Function(
     DeleteFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _deleteFunction;
   final Future<GenerateUploadUrlResponse> Function(
     GenerateUploadUrlRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _generateUploadUrl;
   final Future<GenerateDownloadUrlResponse> Function(
     GenerateDownloadUrlRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _generateDownloadUrl;
   final Future<ListRuntimesResponse> Function(
     ListRuntimesRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listRuntimes;
   final Future<ListLocationsResponse> Function(
     ListLocationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listLocations;
   final Future<Policy> Function(
     SetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _setIamPolicy;
   final Future<Policy> Function(
     GetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _getIamPolicy;
   final Future<TestIamPermissionsResponse> Function(
     TestIamPermissionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _testIamPermissions;
   final Future<ListOperationsResponse> Function(
     ListOperationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request, {RetryRunner? retry})?
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
   _getOperation;
 
   @override
@@ -588,66 +779,85 @@ base class FakeFunctionService implements FunctionService {
     Future<Function$> Function(
       GetFunctionRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     getFunction,
     Future<ListFunctionsResponse> Function(
       ListFunctionsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listFunctions,
     Future<Operation<Function$, OperationMetadata>> Function(
       CreateFunctionRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     createFunction,
     Future<Operation<Function$, OperationMetadata>> Function(
       UpdateFunctionRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     updateFunction,
     Future<Operation<WktEmpty, OperationMetadata>> Function(
       DeleteFunctionRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     deleteFunction,
     Future<GenerateUploadUrlResponse> Function(
       GenerateUploadUrlRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     generateUploadUrl,
     Future<GenerateDownloadUrlResponse> Function(
       GenerateDownloadUrlRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     generateDownloadUrl,
     Future<ListRuntimesResponse> Function(
       ListRuntimesRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listRuntimes,
     Future<ListLocationsResponse> Function(
       ListLocationsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listLocations,
-    Future<Policy> Function(SetIamPolicyRequest request, {RetryRunner? retry})?
+    Future<Policy> Function(
+      SetIamPolicyRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     setIamPolicy,
-    Future<Policy> Function(GetIamPolicyRequest request, {RetryRunner? retry})?
+    Future<Policy> Function(
+      GetIamPolicyRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     getIamPolicy,
     Future<TestIamPermissionsResponse> Function(
       TestIamPermissionsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     testIamPermissions,
     Future<ListOperationsResponse> Function(
       ListOperationsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request, {RetryRunner? retry})?
+    >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
     getOperation,
   }) : _getFunction = getFunction,
        _listFunctions = listFunctions,
@@ -672,15 +882,25 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Function$> getFunction(
     GetFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getFunction case final getFunction?) {
-      return getFunction(request, retry: retry);
+      return getFunction(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getFunction');
   }
@@ -693,15 +913,25 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListFunctionsResponse> listFunctions(
     ListFunctionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listFunctions case final listFunctions?) {
-      return listFunctions(request, retry: retry);
+      return listFunctions(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listFunctions');
   }
@@ -717,6 +947,15 @@ base class FakeFunctionService implements FunctionService {
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
   ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -726,11 +965,12 @@ base class FakeFunctionService implements FunctionService {
   Future<Operation<Function$, OperationMetadata>> createFunction(
     CreateFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createFunction case final createFunction?) {
-      return createFunction(request, retry: retry);
+      return createFunction(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createFunction');
   }
@@ -744,6 +984,15 @@ base class FakeFunctionService implements FunctionService {
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
   ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -753,11 +1002,12 @@ base class FakeFunctionService implements FunctionService {
   Future<Operation<Function$, OperationMetadata>> updateFunction(
     UpdateFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateFunction case final updateFunction?) {
-      return updateFunction(request, retry: retry);
+      return updateFunction(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateFunction');
   }
@@ -773,6 +1023,15 @@ base class FakeFunctionService implements FunctionService {
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
   ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -782,11 +1041,12 @@ base class FakeFunctionService implements FunctionService {
   Future<Operation<WktEmpty, OperationMetadata>> deleteFunction(
     DeleteFunctionRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteFunction case final deleteFunction?) {
-      return deleteFunction(request, retry: retry);
+      return deleteFunction(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteFunction');
   }
@@ -821,15 +1081,25 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<GenerateUploadUrlResponse> generateUploadUrl(
     GenerateUploadUrlRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_generateUploadUrl case final generateUploadUrl?) {
-      return generateUploadUrl(request, retry: retry);
+      return generateUploadUrl(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('generateUploadUrl');
   }
@@ -846,15 +1116,25 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<GenerateDownloadUrlResponse> generateDownloadUrl(
     GenerateDownloadUrlRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_generateDownloadUrl case final generateDownloadUrl?) {
-      return generateDownloadUrl(request, retry: retry);
+      return generateDownloadUrl(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('generateDownloadUrl');
   }
@@ -867,15 +1147,25 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListRuntimesResponse> listRuntimes(
     ListRuntimesRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listRuntimes case final listRuntimes?) {
-      return listRuntimes(request, retry: retry);
+      return listRuntimes(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listRuntimes');
   }
@@ -888,15 +1178,25 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListLocationsResponse> listLocations(
     ListLocationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLocations case final listLocations?) {
-      return listLocations(request, retry: retry);
+      return listLocations(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listLocations');
   }
@@ -913,15 +1213,25 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Policy> setIamPolicy(
     SetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_setIamPolicy case final setIamPolicy?) {
-      return setIamPolicy(request, retry: retry);
+      return setIamPolicy(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('setIamPolicy');
   }
@@ -935,15 +1245,25 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Policy> getIamPolicy(
     GetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getIamPolicy case final getIamPolicy?) {
-      return getIamPolicy(request, retry: retry);
+      return getIamPolicy(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getIamPolicy');
   }
@@ -962,15 +1282,25 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<TestIamPermissionsResponse> testIamPermissions(
     TestIamPermissionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_testIamPermissions case final testIamPermissions?) {
-      return testIamPermissions(request, retry: retry);
+      return testIamPermissions(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('testIamPermissions');
   }
@@ -983,15 +1313,25 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListOperationsResponse> listOperations(
     ListOperationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request, retry: retry);
+      return listOperations(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listOperations');
   }
@@ -1004,15 +1344,24 @@ base class FakeFunctionService implements FunctionService {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request, {RetryRunner? retry}) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request, retry: retry);
+      return getOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getOperation');
   }
