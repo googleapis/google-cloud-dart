@@ -125,15 +125,14 @@ String _packageClass(String pkg, Map<String, String> workspacePackagePaths) {
     final packageName = packageMap['name'] as String;
     final packageVersion = packageMap['version'] as String;
 
-    // Only consider workspace packages in our google_cloud ecosystem that are
-    // publishable.
-    if (packageName.startsWith('google_cloud') &&
-        packageVersion != '0.0.0' &&
-        workspacePackagePaths.containsKey(packageName)) {
-      publishablePackages.add(packageName);
-      final directDeps = (packageMap['directDependencies'] as List)
-          .cast<String>();
-      dependencies[packageName] = directDeps.toSet();
+    // Only consider packages in our google_cloud ecosystem that are publishable
+    if (packageName.startsWith('google_cloud')) {
+      if (packageVersion != '0.0.0') {
+        publishablePackages.add(packageName);
+        final directDeps = (packageMap['directDependencies'] as List)
+            .cast<String>();
+        dependencies[packageName] = directDeps.toSet();
+      }
     }
   }
 
