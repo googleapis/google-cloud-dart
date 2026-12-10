@@ -29,7 +29,7 @@ import 'package:google_cloud_location/location.dart';
 import 'package:google_cloud_location/testing.dart';
 
 final fake = FakeLocations(
-  getLocation: (request, {retry}) async {
+  getLocation: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return Location();
   },
@@ -52,6 +52,7 @@ final class MyFakeLocations extends FakeLocations {
   Future<Location> getLocation(
     GetLocationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     // Assert request contents here if needed.
     return Location();
@@ -75,7 +76,7 @@ Future<void> functionUnderTest(Locations service) async {
 void main() {
   test('test', () async {
     final fake = FakeLocations(
-      getLocation: (request, {retry}) async {
+      getLocation: (request, {retry, timeout}) async {
           // Assert request contents here.
           return Location();
       },

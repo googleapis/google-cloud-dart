@@ -22,11 +22,11 @@ void main() {
   void testCase(int seconds, int nanos, String encoding) {
     test('test case $encoding', () {
       // test DurationExtension.encode()
-      final duration = Duration(seconds: seconds, nanos: nanos);
+      final duration = WktDuration(seconds: seconds, nanos: nanos);
       expect(duration.toJson(), encoding);
 
       // test DurationExtension.decode()
-      final copy = Duration.fromJson(encoding);
+      final copy = WktDuration.fromJson(encoding);
       expect(copy.seconds, seconds);
       expect(copy.nanos, nanos);
     });
@@ -58,10 +58,10 @@ void main() {
   testCase(-1, -500_000, '-1.000500s');
   testCase(-1, -500, '-1.000000500s');
 
-  // Verify durations can roundtrip from String -> Duration -> String.
+  // Verify durations can roundtrip from String -> WktDuration -> String.
   void roundTrip(String name, String encoding) {
     test('round trip $name ($encoding)', () {
-      final duration = Duration.fromJson(encoding);
+      final duration = WktDuration.fromJson(encoding);
       expect(duration.toJson(), encoding);
     });
   }
@@ -84,36 +84,36 @@ void main() {
 
   // bad format tests
   test('bad number', () {
-    expect(() => Duration.fromJson('20u10s'), throwsFormatException);
+    expect(() => WktDuration.fromJson('20u10s'), throwsFormatException);
   });
 
   test('bad format', () {
-    expect(() => Duration.fromJson('2.00001'), throwsFormatException);
+    expect(() => WktDuration.fromJson('2.00001'), throwsFormatException);
   });
 
   test('bad format - too many periods', () {
-    expect(() => Duration.fromJson('1.2.3.4s'), throwsFormatException);
+    expect(() => WktDuration.fromJson('1.2.3.4s'), throwsFormatException);
   });
 
   test('too many positive nanoseconds', () {
     expect(
-      () => Duration(seconds: 0, nanos: 1_000_000_000),
+      () => WktDuration(seconds: 0, nanos: 1_000_000_000),
       throwsArgumentError,
     );
   });
 
   test('too many negative nanoseconds', () {
     expect(
-      () => Duration(seconds: 0, nanos: -1_000_000_000),
+      () => WktDuration(seconds: 0, nanos: -1_000_000_000),
       throwsArgumentError,
     );
   });
 
   test('mismatched sign case 1', () {
-    expect(() => Duration(seconds: 1, nanos: -1), throwsArgumentError);
+    expect(() => WktDuration(seconds: 1, nanos: -1), throwsArgumentError);
   });
 
   test('mismatched sign case 2', () {
-    expect(() => Duration(seconds: -1, nanos: 1), throwsArgumentError);
+    expect(() => WktDuration(seconds: -1, nanos: 1), throwsArgumentError);
   });
 }

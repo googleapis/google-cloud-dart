@@ -8,7 +8,7 @@ repository: https://github.com/googleapis/google-cloud-dart/tree/main/pkgs/googl
 resolution: workspace
 
 environment:
-  sdk: ^3.9.0
+  sdk: ^3.13.3
 
 dependencies:
   google_cloud_logging_type: ^0.5.2

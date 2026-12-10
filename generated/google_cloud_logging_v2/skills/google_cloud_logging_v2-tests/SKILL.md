@@ -33,7 +33,7 @@ import 'package:google_cloud_logging_v2/logging.dart';
 import 'package:google_cloud_logging_v2/testing.dart';
 
 final fake = FakeConfigServiceV2(
-  createView: (request, {retry}) async {
+  createView: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return LogView();
   },
@@ -56,6 +56,7 @@ final class MyFakeConfigServiceV2 extends FakeConfigServiceV2 {
   Future<LogView> createView(
     CreateViewRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     // Assert request contents here if needed.
     return LogView();
@@ -79,7 +80,7 @@ Future<void> functionUnderTest(ConfigServiceV2 service) async {
 void main() {
   test('test', () async {
     final fake = FakeConfigServiceV2(
-      createView: (request, {retry}) async {
+      createView: (request, {retry, timeout}) async {
           // Assert request contents here.
           return LogView();
       },

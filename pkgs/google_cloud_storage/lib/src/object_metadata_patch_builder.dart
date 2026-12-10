@@ -82,7 +82,7 @@ final class ObjectMetadataPatchBuilder {
   /// about how to use the custom time, see [custom time metadata][].
   ///
   /// [custom time metadata]: https://docs.cloud.google.com/storage/docs/metadata#custom-time
-  set customTime(Timestamp value) {
+  set customTime(WktTimestamp value) {
     _json['customTime'] = timestampToJson(value);
   }
 

@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/// Test that we can encode and decode common [Any] related types, like [Status]
-/// and [ErrorInfo].
+/// Test that we can encode and decode common [WktAny] related types, like
+/// [Status] and [ErrorInfo].
 library;
 
 import 'dart:convert';
@@ -34,7 +34,7 @@ void main() {
   }
 }''';
     final json = jsonDecode(data);
-    final any = Any.fromJson(json as Map<String, dynamic>);
+    final any = WktAny.fromJson(json as Map<String, dynamic>);
 
     expect(any.typeName, 'google.rpc.ErrorInfo');
     expect(any.isType(ErrorInfo.fullyQualifiedName), true);
@@ -57,7 +57,7 @@ service:cloudfunctions.googleapis.com''');
       code: 404,
       message: 'not found',
       details: [
-        Any.from(
+        WktAny.from(
           ErrorInfo(reason: 'CREDENTIALS_MISSING', domain: 'googleapis.com'),
         ),
       ],

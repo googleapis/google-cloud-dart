@@ -14,6 +14,7 @@
 
 import 'dart:async';
 import 'dart:convert';
+
 import 'package:google_cloud_logging/google_cloud_logging.dart';
 import 'package:google_cloud_logging/interop.dart';
 import 'package:google_cloud_logging/src/structured_logging.dart';

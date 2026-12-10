@@ -18,6 +18,7 @@
 ///
 /// Manages the execution of large numbers of distributed requests.
 ///
+/// @docImport 'dart:async';
 /// @docImport 'package:google_cloud_rpc/exceptions.dart';
 library;
 
@@ -103,9 +104,19 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListQueuesResponse> listQueues(
     ListQueuesRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/queues',
@@ -117,7 +128,11 @@ final class CloudTasks {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListQueuesResponse.fromJson(response);
   }
 
@@ -129,9 +144,26 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
-  Future<Queue> getQueue(GetQueueRequest request, {RetryRunner? retry}) async {
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Queue> getQueue(
+    GetQueueRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Queue.fromJson(response);
   }
 
@@ -154,15 +186,26 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Queue> createQueue(
     CreateQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.parent}/queues');
     final response = await _client.post(
       url,
       body: request.queue,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Queue.fromJson(response);
   }
@@ -189,9 +232,19 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Queue> updateQueue(
     UpdateQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.queue!.name}',
@@ -203,6 +256,7 @@ final class CloudTasks {
       url,
       body: request.queue,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Queue.fromJson(response);
   }
@@ -227,12 +281,22 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<void> deleteQueue(
     DeleteQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    await _client.delete(url, retry: retry ?? noRetry);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Purges a queue by deleting all of its tasks.
@@ -248,15 +312,26 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Queue> purgeQueue(
     PurgeQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:purge');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Queue.fromJson(response);
   }
@@ -276,15 +351,26 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Queue> pauseQueue(
     PauseQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:pause');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Queue.fromJson(response);
   }
@@ -310,15 +396,26 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Queue> resumeQueue(
     ResumeQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:resume');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Queue.fromJson(response);
   }
@@ -339,15 +436,26 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Policy> getIamPolicy(
     GetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.resource}:getIamPolicy');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Policy.fromJson(response);
   }
@@ -370,15 +478,26 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Policy> setIamPolicy(
     SetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.resource}:setIamPolicy');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Policy.fromJson(response);
   }
@@ -398,9 +517,19 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<TestIamPermissionsResponse> testIamPermissions(
     TestIamPermissionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.resource}:testIamPermissions',
@@ -409,6 +538,7 @@ final class CloudTasks {
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return TestIamPermissionsResponse.fromJson(response);
   }
@@ -429,9 +559,19 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListTasksResponse> listTasks(
     ListTasksRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/tasks',
@@ -444,7 +584,11 @@ final class CloudTasks {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListTasksResponse.fromJson(response);
   }
 
@@ -456,7 +600,20 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
-  Future<Task> getTask(GetTaskRequest request, {RetryRunner? retry}) async {
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Task> getTask(
+    GetTaskRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}',
       queryParameters: {
@@ -464,7 +621,11 @@ final class CloudTasks {
           'responseView': $1.value,
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Task.fromJson(response);
   }
 
@@ -480,15 +641,26 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Task> createTask(
     CreateTaskRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.parent}/tasks');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Task.fromJson(response);
   }
@@ -505,12 +677,22 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<void> deleteTask(
     DeleteTaskRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    await _client.delete(url, retry: retry ?? noRetry);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Forces a task to run now.
@@ -546,12 +728,26 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
-  Future<Task> runTask(RunTaskRequest request, {RetryRunner? retry}) async {
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Task> runTask(
+    RunTaskRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:run');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Task.fromJson(response);
   }
@@ -564,9 +760,19 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListLocationsResponse> listLocations(
     ListLocationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/locations',
@@ -578,7 +784,11 @@ final class CloudTasks {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListLocationsResponse.fromJson(response);
   }
 
@@ -590,12 +800,26 @@ final class CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Location> getLocation(
     GetLocationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Location.fromJson(response);
   }
 
@@ -610,67 +834,109 @@ base class FakeCloudTasks implements CloudTasks {
   final Future<ListQueuesResponse> Function(
     ListQueuesRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listQueues;
-  final Future<Queue> Function(GetQueueRequest request, {RetryRunner? retry})?
+  final Future<Queue> Function(
+    GetQueueRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _getQueue;
   final Future<Queue> Function(
     CreateQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _createQueue;
   final Future<Queue> Function(
     UpdateQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _updateQueue;
-  final Future<void> Function(DeleteQueueRequest request, {RetryRunner? retry})?
+  final Future<void> Function(
+    DeleteQueueRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _deleteQueue;
-  final Future<Queue> Function(PurgeQueueRequest request, {RetryRunner? retry})?
+  final Future<Queue> Function(
+    PurgeQueueRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _purgeQueue;
-  final Future<Queue> Function(PauseQueueRequest request, {RetryRunner? retry})?
+  final Future<Queue> Function(
+    PauseQueueRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _pauseQueue;
   final Future<Queue> Function(
     ResumeQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _resumeQueue;
   final Future<Policy> Function(
     GetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _getIamPolicy;
   final Future<Policy> Function(
     SetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _setIamPolicy;
   final Future<TestIamPermissionsResponse> Function(
     TestIamPermissionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _testIamPermissions;
   final Future<ListTasksResponse> Function(
     ListTasksRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listTasks;
-  final Future<Task> Function(GetTaskRequest request, {RetryRunner? retry})?
+  final Future<Task> Function(
+    GetTaskRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _getTask;
-  final Future<Task> Function(CreateTaskRequest request, {RetryRunner? retry})?
+  final Future<Task> Function(
+    CreateTaskRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _createTask;
-  final Future<void> Function(DeleteTaskRequest request, {RetryRunner? retry})?
+  final Future<void> Function(
+    DeleteTaskRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _deleteTask;
-  final Future<Task> Function(RunTaskRequest request, {RetryRunner? retry})?
+  final Future<Task> Function(
+    RunTaskRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _runTask;
   final Future<ListLocationsResponse> Function(
     ListLocationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listLocations;
   final Future<Location> Function(
     GetLocationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _getLocation;
 
@@ -685,50 +951,110 @@ base class FakeCloudTasks implements CloudTasks {
     Future<ListQueuesResponse> Function(
       ListQueuesRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listQueues,
-    Future<Queue> Function(GetQueueRequest request, {RetryRunner? retry})?
+    Future<Queue> Function(
+      GetQueueRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     getQueue,
-    Future<Queue> Function(CreateQueueRequest request, {RetryRunner? retry})?
+    Future<Queue> Function(
+      CreateQueueRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     createQueue,
-    Future<Queue> Function(UpdateQueueRequest request, {RetryRunner? retry})?
+    Future<Queue> Function(
+      UpdateQueueRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     updateQueue,
-    Future<void> Function(DeleteQueueRequest request, {RetryRunner? retry})?
+    Future<void> Function(
+      DeleteQueueRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     deleteQueue,
-    Future<Queue> Function(PurgeQueueRequest request, {RetryRunner? retry})?
+    Future<Queue> Function(
+      PurgeQueueRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     purgeQueue,
-    Future<Queue> Function(PauseQueueRequest request, {RetryRunner? retry})?
+    Future<Queue> Function(
+      PauseQueueRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     pauseQueue,
-    Future<Queue> Function(ResumeQueueRequest request, {RetryRunner? retry})?
+    Future<Queue> Function(
+      ResumeQueueRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     resumeQueue,
-    Future<Policy> Function(GetIamPolicyRequest request, {RetryRunner? retry})?
+    Future<Policy> Function(
+      GetIamPolicyRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     getIamPolicy,
-    Future<Policy> Function(SetIamPolicyRequest request, {RetryRunner? retry})?
+    Future<Policy> Function(
+      SetIamPolicyRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     setIamPolicy,
     Future<TestIamPermissionsResponse> Function(
       TestIamPermissionsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     testIamPermissions,
     Future<ListTasksResponse> Function(
       ListTasksRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listTasks,
-    Future<Task> Function(GetTaskRequest request, {RetryRunner? retry})?
+    Future<Task> Function(
+      GetTaskRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     getTask,
-    Future<Task> Function(CreateTaskRequest request, {RetryRunner? retry})?
+    Future<Task> Function(
+      CreateTaskRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     createTask,
-    Future<void> Function(DeleteTaskRequest request, {RetryRunner? retry})?
+    Future<void> Function(
+      DeleteTaskRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     deleteTask,
-    Future<Task> Function(RunTaskRequest request, {RetryRunner? retry})?
+    Future<Task> Function(
+      RunTaskRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     runTask,
     Future<ListLocationsResponse> Function(
       ListLocationsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listLocations,
-    Future<Location> Function(GetLocationRequest request, {RetryRunner? retry})?
+    Future<Location> Function(
+      GetLocationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     getLocation,
   }) : _listQueues = listQueues,
        _getQueue = getQueue,
@@ -759,15 +1085,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListQueuesResponse> listQueues(
     ListQueuesRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listQueues case final listQueues?) {
-      return listQueues(request, retry: retry);
+      return listQueues(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listQueues');
   }
@@ -780,12 +1116,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Queue> getQueue(GetQueueRequest request, {RetryRunner? retry}) async {
+  Future<Queue> getQueue(
+    GetQueueRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getQueue case final getQueue?) {
-      return getQueue(request, retry: retry);
+      return getQueue(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getQueue');
   }
@@ -809,15 +1158,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Queue> createQueue(
     CreateQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createQueue case final createQueue?) {
-      return createQueue(request, retry: retry);
+      return createQueue(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createQueue');
   }
@@ -844,15 +1203,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Queue> updateQueue(
     UpdateQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateQueue case final updateQueue?) {
-      return updateQueue(request, retry: retry);
+      return updateQueue(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateQueue');
   }
@@ -877,15 +1246,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<void> deleteQueue(
     DeleteQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteQueue case final deleteQueue?) {
-      return deleteQueue(request, retry: retry);
+      return deleteQueue(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteQueue');
   }
@@ -903,15 +1282,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Queue> purgeQueue(
     PurgeQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_purgeQueue case final purgeQueue?) {
-      return purgeQueue(request, retry: retry);
+      return purgeQueue(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('purgeQueue');
   }
@@ -931,15 +1320,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Queue> pauseQueue(
     PauseQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_pauseQueue case final pauseQueue?) {
-      return pauseQueue(request, retry: retry);
+      return pauseQueue(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('pauseQueue');
   }
@@ -965,15 +1364,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Queue> resumeQueue(
     ResumeQueueRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_resumeQueue case final resumeQueue?) {
-      return resumeQueue(request, retry: retry);
+      return resumeQueue(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('resumeQueue');
   }
@@ -994,15 +1403,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Policy> getIamPolicy(
     GetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getIamPolicy case final getIamPolicy?) {
-      return getIamPolicy(request, retry: retry);
+      return getIamPolicy(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getIamPolicy');
   }
@@ -1025,15 +1444,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Policy> setIamPolicy(
     SetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_setIamPolicy case final setIamPolicy?) {
-      return setIamPolicy(request, retry: retry);
+      return setIamPolicy(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('setIamPolicy');
   }
@@ -1053,15 +1482,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<TestIamPermissionsResponse> testIamPermissions(
     TestIamPermissionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_testIamPermissions case final testIamPermissions?) {
-      return testIamPermissions(request, retry: retry);
+      return testIamPermissions(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('testIamPermissions');
   }
@@ -1082,15 +1521,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListTasksResponse> listTasks(
     ListTasksRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listTasks case final listTasks?) {
-      return listTasks(request, retry: retry);
+      return listTasks(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listTasks');
   }
@@ -1103,12 +1552,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Task> getTask(GetTaskRequest request, {RetryRunner? retry}) async {
+  Future<Task> getTask(
+    GetTaskRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getTask case final getTask?) {
-      return getTask(request, retry: retry);
+      return getTask(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getTask');
   }
@@ -1125,15 +1587,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Task> createTask(
     CreateTaskRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createTask case final createTask?) {
-      return createTask(request, retry: retry);
+      return createTask(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createTask');
   }
@@ -1150,15 +1622,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<void> deleteTask(
     DeleteTaskRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteTask case final deleteTask?) {
-      return deleteTask(request, retry: retry);
+      return deleteTask(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteTask');
   }
@@ -1196,12 +1678,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Task> runTask(RunTaskRequest request, {RetryRunner? retry}) async {
+  Future<Task> runTask(
+    RunTaskRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_runTask case final runTask?) {
-      return runTask(request, retry: retry);
+      return runTask(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('runTask');
   }
@@ -1214,15 +1709,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListLocationsResponse> listLocations(
     ListLocationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLocations case final listLocations?) {
-      return listLocations(request, retry: retry);
+      return listLocations(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listLocations');
   }
@@ -1235,15 +1740,25 @@ base class FakeCloudTasks implements CloudTasks {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Location> getLocation(
     GetLocationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getLocation case final getLocation?) {
-      return getLocation(request, retry: retry);
+      return getLocation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getLocation');
   }
@@ -1493,7 +2008,7 @@ final class UpdateQueueRequest extends ProtoMessage {
   /// A mask used to specify which fields of the queue are being updated.
   ///
   /// If empty, then all fields will be updated.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateQueueRequest({required this.queue, this.updateMask})
     : super(fullyQualifiedName);
@@ -1507,7 +2022,7 @@ final class UpdateQueueRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -2140,7 +2655,7 @@ final class Queue extends ProtoMessage {
   ///
   /// Purge time will be truncated to the nearest microsecond. Purge
   /// time will be unset if the queue has never been purged.
-  final Timestamp? purgeTime;
+  final WktTimestamp? purgeTime;
 
   /// Configuration options for writing logs to
   /// [Stackdriver Logging](https://cloud.google.com/logging/docs/). If this
@@ -2182,7 +2697,7 @@ final class Queue extends ProtoMessage {
       },
       purgeTime: switch (json['purgeTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       stackdriverLoggingConfig: switch (json['stackdriverLoggingConfig']) {
         null => null,
@@ -2417,7 +2932,7 @@ final class RetryConfig extends ProtoMessage {
   /// This field has the same meaning as
   /// [task_age_limit in
   /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-  final Duration? maxRetryDuration;
+  final WktDuration? maxRetryDuration;
 
   /// A task will be `scheduled` for
   /// retry between `min_backoff`
@@ -2435,7 +2950,7 @@ final class RetryConfig extends ProtoMessage {
   /// This field has the same meaning as
   /// [min_backoff_seconds in
   /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-  final Duration? minBackoff;
+  final WktDuration? minBackoff;
 
   /// A task will be `scheduled` for
   /// retry between `min_backoff`
@@ -2453,7 +2968,7 @@ final class RetryConfig extends ProtoMessage {
   /// This field has the same meaning as
   /// [max_backoff_seconds in
   /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-  final Duration? maxBackoff;
+  final WktDuration? maxBackoff;
 
   /// The time between retries will double `max_doublings` times.
   ///
@@ -2501,15 +3016,15 @@ final class RetryConfig extends ProtoMessage {
       },
       maxRetryDuration: switch (json['maxRetryDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       minBackoff: switch (json['minBackoff']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       maxBackoff: switch (json['maxBackoff']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       maxDoublings: switch (json['maxDoublings']) {
         null => 0,
@@ -3241,12 +3756,12 @@ final class Task extends ProtoMessage {
   /// The time when the task is scheduled to be attempted or retried.
   ///
   /// `schedule_time` will be truncated to the nearest microsecond.
-  final Timestamp? scheduleTime;
+  final WktTimestamp? scheduleTime;
 
   /// Output only. The time that the task was created.
   ///
   /// `create_time` will be truncated to the nearest second.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// The deadline for requests sent to the worker. If the worker does not
   /// respond by this deadline then the request is cancelled and the attempt
@@ -3281,7 +3796,7 @@ final class Task extends ProtoMessage {
   ///
   /// `dispatch_deadline` will be truncated to the nearest millisecond. The
   /// deadline is an approximate deadline.
-  final Duration? dispatchDeadline;
+  final WktDuration? dispatchDeadline;
 
   /// Output only. The number of attempts dispatched.
   ///
@@ -3337,15 +3852,15 @@ final class Task extends ProtoMessage {
       },
       scheduleTime: switch (json['scheduleTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       dispatchDeadline: switch (json['dispatchDeadline']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       dispatchCount: switch (json['dispatchCount']) {
         null => 0,
@@ -3446,17 +3961,17 @@ final class Attempt extends ProtoMessage {
   /// Output only. The time that this attempt was scheduled.
   ///
   /// `schedule_time` will be truncated to the nearest microsecond.
-  final Timestamp? scheduleTime;
+  final WktTimestamp? scheduleTime;
 
   /// Output only. The time that this attempt was dispatched.
   ///
   /// `dispatch_time` will be truncated to the nearest microsecond.
-  final Timestamp? dispatchTime;
+  final WktTimestamp? dispatchTime;
 
   /// Output only. The time that this attempt response was received.
   ///
   /// `response_time` will be truncated to the nearest microsecond.
-  final Timestamp? responseTime;
+  final WktTimestamp? responseTime;
 
   /// Output only. The response from the worker for this attempt.
   ///
@@ -3476,15 +3991,15 @@ final class Attempt extends ProtoMessage {
     return Attempt(
       scheduleTime: switch (json['scheduleTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       dispatchTime: switch (json['dispatchTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       responseTime: switch (json['responseTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       responseStatus: switch (json['responseStatus']) {
         null => null,

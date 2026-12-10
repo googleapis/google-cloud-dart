@@ -164,7 +164,7 @@ void main() {
     test('copyWith', () {
       final original = ObjectRetention(
         mode: 'Locked',
-        retainUntilTime: Timestamp(seconds: 1000, nanos: 0),
+        retainUntilTime: WktTimestamp(seconds: 1000, nanos: 0),
       );
       final copy = original.copyWith(mode: 'Unlocked');
 
@@ -181,7 +181,7 @@ void main() {
     test('copyWithout', () {
       final original = ObjectRetention(
         mode: 'Locked',
-        retainUntilTime: Timestamp(seconds: 1000, nanos: 0),
+        retainUntilTime: WktTimestamp(seconds: 1000, nanos: 0),
       );
       final copy = original.copyWithout(mode: true);
 

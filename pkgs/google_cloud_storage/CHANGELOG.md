@@ -1,5 +1,7 @@
 ## 0.7.0-wip
 
+* **Breaking:** Update protobuf timestamp types from `Timestamp` to
+  `WktTimestamp` (matching `package:google_cloud_protobuf`).
 * **Breaking:** `ExponentialRetry` no longer has a built-in list of errors to
   retry. Pass a `retryIf` predicate, or use the new `ExponentialRetry.onCodes`
   constructor to retry errors with the given status codes.
@@ -30,6 +32,7 @@
 * Add `RetryRunner.isRetryable` and `RetryRunner.delays`.
 * Send `gcloud-dart/<version>` in the default `User-Agent` header on Dart VM
   requests for API usage attribution.
+* Require Dart 3.13.3.
 
 ## 0.6.5
 
