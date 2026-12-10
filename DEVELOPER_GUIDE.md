@@ -59,13 +59,6 @@ graph TD
     google_cloud_shelf["shelf"]:::handwritten
   end
 
-  subgraph Legend
-    direction LR
-    legend_generated["Generated (generated/)"]:::generated
-    legend_handwritten["Hand-written (pkgs/)"]:::handwritten
-    legend_generated ~~~ legend_handwritten
-  end
-
   google_cloud_ai_generativelanguage_v1beta --> google_cloud_longrunning
   google_cloud_ai_generativelanguage_v1beta --> google_cloud_protobuf
   google_cloud_ai_generativelanguage_v1beta --> google_cloud_rpc

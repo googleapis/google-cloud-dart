@@ -207,14 +207,6 @@ String _packageClass(String pkg, Map<String, String> workspacePackagePaths) {
     buffer.writeln('  end\n');
   }
 
-  buffer
-    ..writeln('  subgraph Legend')
-    ..writeln('    direction LR')
-    ..writeln('    legend_generated["Generated (generated/)"]:::generated')
-    ..writeln('    legend_handwritten["Hand-written (pkgs/)"]:::handwritten')
-    ..writeln('    legend_generated ~~~ legend_handwritten')
-    ..writeln('  end\n');
-
   // Sort and output Link Declarations
   final sortedPackages = publishablePackages.toList()..sort();
   final sortedConnections = <String>[];
