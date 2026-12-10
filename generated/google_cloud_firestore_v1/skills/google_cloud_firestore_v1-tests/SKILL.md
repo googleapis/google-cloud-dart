@@ -29,7 +29,7 @@ import 'package:google_cloud_firestore_v1/firestore.dart';
 import 'package:google_cloud_firestore_v1/testing.dart';
 
 final fake = FakeFirestore(
-  getDocument: (request, {retry}) async {
+  getDocument: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return Document();
   },
@@ -52,6 +52,7 @@ final class MyFakeFirestore extends FakeFirestore {
   Future<Document> getDocument(
     GetDocumentRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     // Assert request contents here if needed.
     return Document();
@@ -75,7 +76,7 @@ Future<void> functionUnderTest(Firestore service) async {
 void main() {
   test('test', () async {
     final fake = FakeFirestore(
-      getDocument: (request, {retry}) async {
+      getDocument: (request, {retry, timeout}) async {
           // Assert request contents here.
           return Document();
       },

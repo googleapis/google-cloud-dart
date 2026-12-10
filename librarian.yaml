@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: dart
-version: v0.55.1-0.20261209163207-14896532e271
+version: v0.55.1-0.20261210002909-bec732f069c7
 sources:
   conformance:
     commit: 216b587a1240d9a70f2d6876939a55f7ecf187a4
@@ -483,6 +483,7 @@ libraries:
       - test/fakes_test.dart
       - test/retry_test.dart
       - test/showcase_server.dart
+      - test/timeout_test.dart
     roots:
       - showcase
       - googleapis

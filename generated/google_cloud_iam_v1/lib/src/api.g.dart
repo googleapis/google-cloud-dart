@@ -18,6 +18,7 @@
 ///
 /// Manages access control for Google Cloud Platform resources.
 ///
+/// @docImport 'dart:async';
 /// @docImport 'package:google_cloud_rpc/exceptions.dart';
 library;
 
@@ -125,15 +126,26 @@ final class IAMPolicy {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Policy> setIamPolicy(
     SetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v1/${request.resource}:setIamPolicy');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Policy.fromJson(response);
   }
@@ -148,15 +160,26 @@ final class IAMPolicy {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Policy> getIamPolicy(
     GetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v1/${request.resource}:getIamPolicy');
     final response = await _client.post(
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return Policy.fromJson(response);
   }
@@ -175,9 +198,19 @@ final class IAMPolicy {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<TestIamPermissionsResponse> testIamPermissions(
     TestIamPermissionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.resource}:testIamPermissions',
@@ -186,6 +219,7 @@ final class IAMPolicy {
       url,
       body: request,
       retry: retry ?? noRetry,
+      timeout: timeout,
     );
     return TestIamPermissionsResponse.fromJson(response);
   }
@@ -201,16 +235,19 @@ base class FakeIAMPolicy implements IAMPolicy {
   final Future<Policy> Function(
     SetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _setIamPolicy;
   final Future<Policy> Function(
     GetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _getIamPolicy;
   final Future<TestIamPermissionsResponse> Function(
     TestIamPermissionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _testIamPermissions;
 
@@ -222,13 +259,22 @@ base class FakeIAMPolicy implements IAMPolicy {
   bool isClosed = false;
 
   FakeIAMPolicy({
-    Future<Policy> Function(SetIamPolicyRequest request, {RetryRunner? retry})?
+    Future<Policy> Function(
+      SetIamPolicyRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     setIamPolicy,
-    Future<Policy> Function(GetIamPolicyRequest request, {RetryRunner? retry})?
+    Future<Policy> Function(
+      GetIamPolicyRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     getIamPolicy,
     Future<TestIamPermissionsResponse> Function(
       TestIamPermissionsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     testIamPermissions,
   }) : _setIamPolicy = setIamPolicy,
@@ -246,15 +292,25 @@ base class FakeIAMPolicy implements IAMPolicy {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Policy> setIamPolicy(
     SetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_setIamPolicy case final setIamPolicy?) {
-      return setIamPolicy(request, retry: retry);
+      return setIamPolicy(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('setIamPolicy');
   }
@@ -269,15 +325,25 @@ base class FakeIAMPolicy implements IAMPolicy {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Policy> getIamPolicy(
     GetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getIamPolicy case final getIamPolicy?) {
-      return getIamPolicy(request, retry: retry);
+      return getIamPolicy(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getIamPolicy');
   }
@@ -296,15 +362,25 @@ base class FakeIAMPolicy implements IAMPolicy {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<TestIamPermissionsResponse> testIamPermissions(
     TestIamPermissionsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_testIamPermissions case final testIamPermissions?) {
-      return testIamPermissions(request, retry: retry);
+      return testIamPermissions(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('testIamPermissions');
   }

@@ -27,6 +27,7 @@
 ///
 /// [Long-running operations]: https://google.aip.dev/151
 ///
+/// @docImport 'dart:async';
 /// @docImport 'package:google_cloud_rpc/exceptions.dart';
 library;
 
@@ -118,9 +119,19 @@ final class Operations {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListOperationsResponse> listOperations(
     ListOperationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}',
@@ -134,7 +145,11 @@ final class Operations {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -148,12 +163,26 @@ final class Operations {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<Operation> getOperation(
     GetOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url, retry: retry ?? noRetry);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(response);
   }
 
@@ -168,12 +197,22 @@ final class Operations {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<void> deleteOperation(
     DeleteOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    await _client.delete(url, retry: retry ?? noRetry);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Starts asynchronous cancellation on a long-running operation.  The server
@@ -194,12 +233,27 @@ final class Operations {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<void> cancelOperation(
     CancelOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:cancel');
-    await _client.post(url, body: request, retry: retry ?? noRetry);
+    await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
   }
 
   /// Closes the client and cleans up any resources associated with it.
@@ -213,21 +267,25 @@ base class FakeOperations implements Operations {
   final Future<ListOperationsResponse> Function(
     ListOperationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _listOperations;
   final Future<Operation> Function(
     GetOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _getOperation;
   final Future<void> Function(
     DeleteOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _deleteOperation;
   final Future<void> Function(
     CancelOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   })?
   _cancelOperation;
 
@@ -242,16 +300,26 @@ base class FakeOperations implements Operations {
     Future<ListOperationsResponse> Function(
       ListOperationsRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     listOperations,
     Future<Operation> Function(
       GetOperationRequest request, {
       RetryRunner? retry,
+      Duration? timeout,
     })?
     getOperation,
-    Future<void> Function(DeleteOperationRequest request, {RetryRunner? retry})?
+    Future<void> Function(
+      DeleteOperationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     deleteOperation,
-    Future<void> Function(CancelOperationRequest request, {RetryRunner? retry})?
+    Future<void> Function(
+      CancelOperationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     cancelOperation,
   }) : _listOperations = listOperations,
        _getOperation = getOperation,
@@ -267,15 +335,25 @@ base class FakeOperations implements Operations {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListOperationsResponse> listOperations(
     ListOperationsRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request, retry: retry);
+      return listOperations(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listOperations');
   }
@@ -290,15 +368,25 @@ base class FakeOperations implements Operations {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Operation> getOperation(
     GetOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request, retry: retry);
+      return getOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getOperation');
   }
@@ -314,15 +402,25 @@ base class FakeOperations implements Operations {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<void> deleteOperation(
     DeleteOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteOperation case final deleteOperation?) {
-      return deleteOperation(request, retry: retry);
+      return deleteOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteOperation');
   }
@@ -345,15 +443,25 @@ base class FakeOperations implements Operations {
   ///
   /// Failed requests are retried using [retry] if provided, and not retried
   /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<void> cancelOperation(
     CancelOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_cancelOperation case final cancelOperation?) {
-      return cancelOperation(request, retry: retry);
+      return cancelOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('cancelOperation');
   }

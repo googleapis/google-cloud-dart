@@ -29,7 +29,7 @@ import 'package:google_cloud_longrunning/longrunning.dart';
 import 'package:google_cloud_longrunning/testing.dart';
 
 final fake = FakeOperations(
-  deleteOperation: (request, {retry}) async {
+  deleteOperation: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
   },
 );
@@ -51,6 +51,7 @@ final class MyFakeOperations extends FakeOperations {
   Future<void> deleteOperation(
     DeleteOperationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     // Assert request contents here if needed.
   }
@@ -73,7 +74,7 @@ Future<void> functionUnderTest(Operations service) async {
 void main() {
   test('test', () async {
     final fake = FakeOperations(
-      deleteOperation: (request, {retry}) async {
+      deleteOperation: (request, {retry, timeout}) async {
           // Assert request contents here.
       },
     );
