@@ -117,6 +117,9 @@ graph TD
   google_cloud_tasks_v2 --> google_cloud_protobuf
   google_cloud_tasks_v2 --> google_cloud_rpc
   google_cloud_type --> google_cloud_protobuf
+
+  linkStyle default stroke:#3b82f6
+  linkStyle 42,49,50 stroke:#f97316
 ```
 <!-- DEPS_DIAGRAM_END -->
 

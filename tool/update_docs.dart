@@ -209,17 +209,33 @@ String _packageClass(String pkg, Map<String, String> workspacePackagePaths) {
   // Sort and output Link Declarations
   final sortedPackages = publishablePackages.toList()..sort();
   final sortedConnections = <String>[];
+  final handwrittenLinkIndices = <int>[];
   for (final pkg in sortedPackages) {
     final targets = connections[pkg] ?? {};
     final sortedTargets = targets.toList()..sort();
     for (final target in sortedTargets) {
+      if (_packageClass(target, workspacePackagePaths) == 'handwritten') {
+        handwrittenLinkIndices.add(sortedConnections.length);
+      }
       sortedConnections.add('  $pkg --> $target');
     }
   }
   buffer
     ..write(sortedConnections.join('\n'))
-    ..writeln()
-    ..writeln('```');
+    ..writeln();
+
+  if (sortedConnections.isNotEmpty) {
+    buffer
+      ..writeln()
+      ..writeln('  linkStyle default stroke:#3b82f6');
+    if (handwrittenLinkIndices.isNotEmpty) {
+      buffer.writeln(
+        '  linkStyle ${handwrittenLinkIndices.join(',')} stroke:#f97316',
+      );
+    }
+  }
+
+  buffer.writeln('```');
 
   return (content: buffer.toString(), publishablePackages: publishablePackages);
 }
