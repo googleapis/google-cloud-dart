@@ -29,7 +29,7 @@ import 'package:google_cloud_location/location.dart';
 import 'package:google_cloud_location/testing.dart';
 
 final fake = FakeLocations(
-  getLocation: (request) async {
+  getLocation: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return Location();
   },
@@ -43,14 +43,17 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_location/location.dart';
 import 'package:google_cloud_location/testing.dart';
 
 final class MyFakeLocations extends FakeLocations {
   @override
   Future<Location> getLocation(
-    GetLocationRequest request,
-  ) async {
+    GetLocationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     // Assert request contents here if needed.
     return Location();
   }
@@ -73,7 +76,7 @@ Future<void> functionUnderTest(Locations service) async {
 void main() {
   test('test', () async {
     final fake = FakeLocations(
-      getLocation: (request) async {
+      getLocation: (request, {retry, timeout}) async {
           // Assert request contents here.
           return Location();
       },

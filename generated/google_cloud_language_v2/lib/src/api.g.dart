@@ -20,6 +20,7 @@
 /// analysis, entity recognition, entity sentiment analysis, and other text
 /// annotations, to developers.
 ///
+/// @docImport 'dart:async';
 /// @docImport 'package:google_cloud_rpc/exceptions.dart';
 library;
 
@@ -33,6 +34,7 @@ library;
 
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:http/http.dart' as http;
 
@@ -99,11 +101,30 @@ final class LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<AnalyzeSentimentResponse> analyzeSentiment(
-    AnalyzeSentimentRequest request,
-  ) async {
+    AnalyzeSentimentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/documents:analyzeSentiment');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return AnalyzeSentimentResponse.fromJson(response);
   }
 
@@ -114,11 +135,30 @@ final class LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<AnalyzeEntitiesResponse> analyzeEntities(
-    AnalyzeEntitiesRequest request,
-  ) async {
+    AnalyzeEntitiesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/documents:analyzeEntities');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return AnalyzeEntitiesResponse.fromJson(response);
   }
 
@@ -127,9 +167,30 @@ final class LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ClassifyTextResponse> classifyText(ClassifyTextRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<ClassifyTextResponse> classifyText(
+    ClassifyTextRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/documents:classifyText');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ClassifyTextResponse.fromJson(response);
   }
 
@@ -138,9 +199,30 @@ final class LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ModerateTextResponse> moderateText(ModerateTextRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<ModerateTextResponse> moderateText(
+    ModerateTextRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/documents:moderateText');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ModerateTextResponse.fromJson(response);
   }
 
@@ -149,9 +231,30 @@ final class LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<AnnotateTextResponse> annotateText(AnnotateTextRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<AnnotateTextResponse> annotateText(
+    AnnotateTextRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/documents:annotateText');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return AnnotateTextResponse.fromJson(response);
   }
 
@@ -164,18 +267,34 @@ final class LanguageService {
 /// Testing fake for [LanguageService].
 base class FakeLanguageService implements LanguageService {
   final Future<AnalyzeSentimentResponse> Function(
-    AnalyzeSentimentRequest request,
-  )?
+    AnalyzeSentimentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _analyzeSentiment;
   final Future<AnalyzeEntitiesResponse> Function(
-    AnalyzeEntitiesRequest request,
-  )?
+    AnalyzeEntitiesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _analyzeEntities;
-  final Future<ClassifyTextResponse> Function(ClassifyTextRequest request)?
+  final Future<ClassifyTextResponse> Function(
+    ClassifyTextRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _classifyText;
-  final Future<ModerateTextResponse> Function(ModerateTextRequest request)?
+  final Future<ModerateTextResponse> Function(
+    ModerateTextRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _moderateText;
-  final Future<AnnotateTextResponse> Function(AnnotateTextRequest request)?
+  final Future<AnnotateTextResponse> Function(
+    AnnotateTextRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _annotateText;
 
   @override
@@ -186,15 +305,35 @@ base class FakeLanguageService implements LanguageService {
   bool isClosed = false;
 
   FakeLanguageService({
-    Future<AnalyzeSentimentResponse> Function(AnalyzeSentimentRequest request)?
+    Future<AnalyzeSentimentResponse> Function(
+      AnalyzeSentimentRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     analyzeSentiment,
-    Future<AnalyzeEntitiesResponse> Function(AnalyzeEntitiesRequest request)?
+    Future<AnalyzeEntitiesResponse> Function(
+      AnalyzeEntitiesRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     analyzeEntities,
-    Future<ClassifyTextResponse> Function(ClassifyTextRequest request)?
+    Future<ClassifyTextResponse> Function(
+      ClassifyTextRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     classifyText,
-    Future<ModerateTextResponse> Function(ModerateTextRequest request)?
+    Future<ModerateTextResponse> Function(
+      ModerateTextRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     moderateText,
-    Future<AnnotateTextResponse> Function(AnnotateTextRequest request)?
+    Future<AnnotateTextResponse> Function(
+      AnnotateTextRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     annotateText,
   }) : _analyzeSentiment = analyzeSentiment,
        _analyzeEntities = analyzeEntities,
@@ -207,14 +346,28 @@ base class FakeLanguageService implements LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<AnalyzeSentimentResponse> analyzeSentiment(
-    AnalyzeSentimentRequest request,
-  ) async {
+    AnalyzeSentimentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_analyzeSentiment case final analyzeSentiment?) {
-      return analyzeSentiment(request);
+      return analyzeSentiment(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('analyzeSentiment');
   }
@@ -226,14 +379,28 @@ base class FakeLanguageService implements LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<AnalyzeEntitiesResponse> analyzeEntities(
-    AnalyzeEntitiesRequest request,
-  ) async {
+    AnalyzeEntitiesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_analyzeEntities case final analyzeEntities?) {
-      return analyzeEntities(request);
+      return analyzeEntities(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('analyzeEntities');
   }
@@ -243,12 +410,28 @@ base class FakeLanguageService implements LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<ClassifyTextResponse> classifyText(ClassifyTextRequest request) async {
+  Future<ClassifyTextResponse> classifyText(
+    ClassifyTextRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_classifyText case final classifyText?) {
-      return classifyText(request);
+      return classifyText(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('classifyText');
   }
@@ -258,12 +441,28 @@ base class FakeLanguageService implements LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<ModerateTextResponse> moderateText(ModerateTextRequest request) async {
+  Future<ModerateTextResponse> moderateText(
+    ModerateTextRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_moderateText case final moderateText?) {
-      return moderateText(request);
+      return moderateText(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('moderateText');
   }
@@ -273,12 +472,28 @@ base class FakeLanguageService implements LanguageService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<AnnotateTextResponse> annotateText(AnnotateTextRequest request) async {
+  Future<AnnotateTextResponse> annotateText(
+    AnnotateTextRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_annotateText case final annotateText?) {
-      return annotateText(request);
+      return annotateText(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('annotateText');
   }

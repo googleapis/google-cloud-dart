@@ -23,8 +23,8 @@ void main() {
       final original = BucketAutoclass(
         enabled: true,
         terminalStorageClass: 'NEARLINE',
-        terminalStorageClassUpdateTime: Timestamp(seconds: 1000, nanos: 0),
-        toggleTime: Timestamp(seconds: 2000, nanos: 0),
+        terminalStorageClassUpdateTime: WktTimestamp(seconds: 1000, nanos: 0),
+        toggleTime: WktTimestamp(seconds: 2000, nanos: 0),
       );
       final copy = original.copyWith(
         enabled: false,

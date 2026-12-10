@@ -29,7 +29,7 @@ import 'package:google_cloud_secretmanager_v1/secretmanager.dart';
 import 'package:google_cloud_secretmanager_v1/testing.dart';
 
 final fake = FakeSecretManagerService(
-  enableManagedRotation: (request) async {
+  enableManagedRotation: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return SecretVersion();
   },
@@ -43,14 +43,17 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_secretmanager_v1/secretmanager.dart';
 import 'package:google_cloud_secretmanager_v1/testing.dart';
 
 final class MyFakeSecretManagerService extends FakeSecretManagerService {
   @override
   Future<SecretVersion> enableManagedRotation(
-    EnableManagedRotationRequest request,
-  ) async {
+    EnableManagedRotationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     // Assert request contents here if needed.
     return SecretVersion();
   }
@@ -73,7 +76,7 @@ Future<void> functionUnderTest(SecretManagerService service) async {
 void main() {
   test('test', () async {
     final fake = FakeSecretManagerService(
-      enableManagedRotation: (request) async {
+      enableManagedRotation: (request, {retry, timeout}) async {
           // Assert request contents here.
           return SecretVersion();
       },

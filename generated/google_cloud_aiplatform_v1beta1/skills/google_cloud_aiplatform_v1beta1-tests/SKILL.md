@@ -107,7 +107,7 @@ import 'package:google_cloud_aiplatform_v1beta1/aiplatform.dart';
 import 'package:google_cloud_aiplatform_v1beta1/testing.dart';
 
 final fake = FakeFeatureOnlineStoreService(
-  generateFetchAccessToken: (request) async {
+  generateFetchAccessToken: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return GenerateFetchAccessTokenResponse();
   },
@@ -121,14 +121,17 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_aiplatform_v1beta1/aiplatform.dart';
 import 'package:google_cloud_aiplatform_v1beta1/testing.dart';
 
 final class MyFakeFeatureOnlineStoreService extends FakeFeatureOnlineStoreService {
   @override
   Future<GenerateFetchAccessTokenResponse> generateFetchAccessToken(
-    GenerateFetchAccessTokenRequest request,
-  ) async {
+    GenerateFetchAccessTokenRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     // Assert request contents here if needed.
     return GenerateFetchAccessTokenResponse();
   }
@@ -151,7 +154,7 @@ Future<void> functionUnderTest(FeatureOnlineStoreService service) async {
 void main() {
   test('test', () async {
     final fake = FakeFeatureOnlineStoreService(
-      generateFetchAccessToken: (request) async {
+      generateFetchAccessToken: (request, {retry, timeout}) async {
           // Assert request contents here.
           return GenerateFetchAccessTokenResponse();
       },

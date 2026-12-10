@@ -45,7 +45,7 @@ import 'package:google_cloud_ai_generativelanguage_v1beta/generativelanguage.dar
 import 'package:google_cloud_ai_generativelanguage_v1beta/testing.dart';
 
 final fake = FakeFileService(
-  createFile: (request) async {
+  createFile: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return CreateFileResponse();
   },
@@ -59,14 +59,17 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_ai_generativelanguage_v1beta/generativelanguage.dart';
 import 'package:google_cloud_ai_generativelanguage_v1beta/testing.dart';
 
 final class MyFakeFileService extends FakeFileService {
   @override
   Future<CreateFileResponse> createFile(
-    CreateFileRequest request,
-  ) async {
+    CreateFileRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     // Assert request contents here if needed.
     return CreateFileResponse();
   }
@@ -89,7 +92,7 @@ Future<void> functionUnderTest(FileService service) async {
 void main() {
   test('test', () async {
     final fake = FakeFileService(
-      createFile: (request) async {
+      createFile: (request, {retry, timeout}) async {
           // Assert request contents here.
           return CreateFileResponse();
       },

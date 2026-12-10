@@ -164,9 +164,9 @@ class FakeSubscriberClient extends Fake implements generated.SubscriberClient {
   }) {
     final completer = Completer<generated.Subscription>();
     if (createSubscriptionBehavior case final createSubscription?) {
-      createSubscription(
-        request,
-      ).then(completer.complete).catchError(completer.completeError);
+      createSubscription(request)
+          .then(completer.complete)
+          .catchError(completer.completeError);
     } else {
       completer.complete(request);
     }
@@ -202,9 +202,9 @@ class FakeSubscriberClient extends Fake implements generated.SubscriberClient {
   }) {
     final completer = Completer<generated.PullResponse>();
     if (pullBehavior case final pull?) {
-      pull(
-        request,
-      ).then(completer.complete).catchError(completer.completeError);
+      pull(request)
+          .then(completer.complete)
+          .catchError(completer.completeError);
     } else {
       completer.complete(generated.PullResponse());
     }
@@ -230,9 +230,9 @@ class FakePublisherClient extends Fake implements generated.PublisherClient {
   }) {
     final completer = Completer<generated.Topic>();
     if (createTopicBehavior case final createTopic?) {
-      createTopic(
-        request,
-      ).then(completer.complete).catchError(completer.completeError);
+      createTopic(request)
+          .then(completer.complete)
+          .catchError(completer.completeError);
     } else {
       completer.complete(request);
     }
@@ -262,9 +262,9 @@ class FakePublisherClient extends Fake implements generated.PublisherClient {
   }) {
     final completer = Completer<generated.PublishResponse>();
     if (publishBehavior case final publish?) {
-      publish(
-        request,
-      ).then(completer.complete).catchError(completer.completeError);
+      publish(request)
+          .then(completer.complete)
+          .catchError(completer.completeError);
     } else {
       completer.complete(generated.PublishResponse()..messageIds.add('msg-1'));
     }

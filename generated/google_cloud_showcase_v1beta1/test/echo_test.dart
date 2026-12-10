@@ -22,7 +22,7 @@
 @Timeout(Duration(minutes: 5))
 library;
 
-import 'package:google_cloud_protobuf/protobuf.dart' as protobuf;
+import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_showcase_v1beta1/showcase.dart';
 import 'package:http/http.dart' as http;
@@ -32,8 +32,8 @@ import 'package:test_utils/matchers.dart';
 
 import 'showcase_server.dart';
 
-Matcher anyTypeName(dynamic matcher) => const TypeMatcher<protobuf.Any>()
-    .having((a) => a.typeName, 'typeName', matcher);
+Matcher anyTypeName(dynamic matcher) =>
+    const TypeMatcher<WktAny>().having((a) => a.typeName, 'typeName', matcher);
 
 void main() async {
   late Echo echoService;
@@ -123,7 +123,7 @@ void main() async {
               .having((e) => e.status?.details, 'status.details', [
                 anyTypeName('google.rpc.ErrorInfo'),
                 anyTypeName('google.rpc.LocalizedMessage'),
-                wrapMatcher((protobuf.Any x) {
+                wrapMatcher((WktAny x) {
                   final poetryError = x.unpackFrom(PoetryError.fromJson);
                   return poetryError.poem == text;
                 }),

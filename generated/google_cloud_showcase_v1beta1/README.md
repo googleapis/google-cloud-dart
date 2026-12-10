@@ -22,6 +22,9 @@ The Google Cloud client library for the Client Libraries Showcase API.
 
 The Google Cloud client library for the Client Libraries Showcase API.
 
+Showcase represents both a model API and an integration testing surface for
+client library generator consumption.
+
 ## Agent Skills
 
 This package supports [Agent Skills](https://agentskills.io/home).
@@ -34,6 +37,3 @@ dart pub add google_cloud_showcase_v1beta1
 dart pub get
 dart run skills@ get
 ```
-
-Showcase represents both a model API and an integration testing surface for
-client library generator consumption.

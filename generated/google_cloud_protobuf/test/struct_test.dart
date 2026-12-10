@@ -30,9 +30,9 @@ void main() {
 }
 ''';
 
-    final struct = Struct.fromJson(jsonDecode(data) as Object);
+    final struct = WktStruct.fromJson(jsonDecode(data) as Object);
     expect(struct.fields, hasLength(3));
-    expect(struct.fields['billing_details'], isA<Value>());
+    expect(struct.fields['billing_details'], isA<WktValue>());
     final billingDetails = struct.fields['billing_details']!;
     expect(billingDetails.structValue, isNotNull);
 
@@ -54,7 +54,7 @@ void main() {
 ]
 ''';
 
-    final list = ListValue.fromJson(jsonDecode(data) as Object);
+    final list = WktListValue.fromJson(jsonDecode(data) as Object);
     expect(list.values, hasLength(2));
     expect(list.values[0].structValue, isNotNull);
     expect(list.values[1].structValue, isNotNull);
@@ -71,26 +71,26 @@ void main() {
     test('a map that contains itself', () {
       final map = <String, dynamic>{};
       map['self'] = map;
-      expect(() => Value.fromJson(map), throwsFormatException);
-      expect(() => Struct.fromJson(map), throwsFormatException);
+      expect(() => WktValue.fromJson(map), throwsFormatException);
+      expect(() => WktStruct.fromJson(map), throwsFormatException);
     });
 
     test('a list that contains itself', () {
       final list = <dynamic>[];
       list.add(list);
-      expect(() => Value.fromJson(list), throwsFormatException);
-      expect(() => ListValue.fromJson(list), throwsFormatException);
+      expect(() => WktValue.fromJson(list), throwsFormatException);
+      expect(() => WktListValue.fromJson(list), throwsFormatException);
     });
 
     test('a cycle through a map and a list', () {
       final map = <String, dynamic>{};
       map['list'] = [map];
-      expect(() => Value.fromJson(map), throwsFormatException);
+      expect(() => WktValue.fromJson(map), throwsFormatException);
     });
 
     test('a map used twice without a cycle', () {
       final shared = {'a': 1};
-      final value = Value.fromJson({
+      final value = WktValue.fromJson({
         'x': shared,
         'y': [shared, shared],
       });
@@ -106,42 +106,42 @@ void main() {
     test('a later decode works after a cycle was rejected', () {
       final map = <String, dynamic>{};
       map['self'] = map;
-      expect(() => Value.fromJson(map), throwsFormatException);
+      expect(() => WktValue.fromJson(map), throwsFormatException);
       map['self'] = 'no longer a cycle';
-      expect(Value.fromJson(map).toJson(), {'self': 'no longer a cycle'});
+      expect(WktValue.fromJson(map).toJson(), {'self': 'no longer a cycle'});
     });
   });
 
   test('NullValue', () {
-    expect(Value.fromJson(null).nullValue, isNotNull);
-    expect(Value.fromJson('foo').nullValue, isNull);
+    expect(WktValue.fromJson(null).nullValue, isNotNull);
+    expect(WktValue.fromJson('foo').nullValue, isNull);
 
-    expect(Value(nullValue: NullValue.nullValue).toJson(), isNull);
+    expect(WktValue(nullValue: WktNullValue.nullValue).toJson(), isNull);
   });
 
   group('Value', () {
     test('numberValue', () {
-      expect(Value.fromJson(3).numberValue, 3);
-      expect(Value.fromJson(3.14).numberValue, 3.14);
+      expect(WktValue.fromJson(3).numberValue, 3);
+      expect(WktValue.fromJson(3.14).numberValue, 3.14);
 
-      expect(Value(numberValue: 3).toJson(), 3);
-      expect(Value(numberValue: 3.14).toJson(), 3.14);
+      expect(WktValue(numberValue: 3).toJson(), 3);
+      expect(WktValue(numberValue: 3.14).toJson(), 3.14);
     });
 
     test('stringValue', () {
-      expect(Value.fromJson('foo bar').stringValue, 'foo bar');
-      expect(Value(stringValue: 'foo bar').toJson(), 'foo bar');
+      expect(WktValue.fromJson('foo bar').stringValue, 'foo bar');
+      expect(WktValue(stringValue: 'foo bar').toJson(), 'foo bar');
     });
 
     test('boolValue', () {
-      expect(Value.fromJson(true).boolValue, true);
-      expect(Value(boolValue: true).toJson(), true);
+      expect(WktValue.fromJson(true).boolValue, true);
+      expect(WktValue(boolValue: true).toJson(), true);
     });
 
     test('structValue', () {
       const data = '{"foo": "one", "bar": 3.14, "baz": null}';
 
-      final struct = Value.fromJson(jsonDecode(data)).structValue;
+      final struct = WktValue.fromJson(jsonDecode(data)).structValue;
       expect(struct, isNotNull);
       expect(struct!.fields, hasLength(3));
 
@@ -152,7 +152,7 @@ void main() {
     test('listValue', () {
       const data = '["foo", 3, false, true, 3.14, null]';
 
-      final list = Value.fromJson(jsonDecode(data)).listValue;
+      final list = WktValue.fromJson(jsonDecode(data)).listValue;
       expect(list, isNotNull);
       expect(list!.values, hasLength(6));
 

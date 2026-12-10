@@ -29,7 +29,7 @@ import 'package:google_cloud_longrunning/longrunning.dart';
 import 'package:google_cloud_longrunning/testing.dart';
 
 final fake = FakeOperations(
-  deleteOperation: (request) async {
+  deleteOperation: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
   },
 );
@@ -42,14 +42,17 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_longrunning/longrunning.dart';
 import 'package:google_cloud_longrunning/testing.dart';
 
 final class MyFakeOperations extends FakeOperations {
   @override
   Future<void> deleteOperation(
-    DeleteOperationRequest request,
-  ) async {
+    DeleteOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     // Assert request contents here if needed.
   }
 }
@@ -71,7 +74,7 @@ Future<void> functionUnderTest(Operations service) async {
 void main() {
   test('test', () async {
     final fake = FakeOperations(
-      deleteOperation: (request) async {
+      deleteOperation: (request, {retry, timeout}) async {
           // Assert request contents here.
       },
     );

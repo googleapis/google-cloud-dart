@@ -29,7 +29,7 @@ import 'package:google_cloud_functions_v2/cloudfunctions.dart';
 import 'package:google_cloud_functions_v2/testing.dart';
 
 final fake = FakeFunctionService(
-  getFunction: (request) async {
+  getFunction: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return Function$();
   },
@@ -43,14 +43,17 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_functions_v2/cloudfunctions.dart';
 import 'package:google_cloud_functions_v2/testing.dart';
 
 final class MyFakeFunctionService extends FakeFunctionService {
   @override
   Future<Function$> getFunction(
-    GetFunctionRequest request,
-  ) async {
+    GetFunctionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     // Assert request contents here if needed.
     return Function$();
   }
@@ -73,7 +76,7 @@ Future<void> functionUnderTest(FunctionService service) async {
 void main() {
   test('test', () async {
     final fake = FakeFunctionService(
-      getFunction: (request) async {
+      getFunction: (request, {retry, timeout}) async {
           // Assert request contents here.
           return Function$();
       },

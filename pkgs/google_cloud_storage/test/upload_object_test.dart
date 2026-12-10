@@ -14,7 +14,7 @@
 
 import 'dart:convert';
 
-import 'package:google_cloud_protobuf/protobuf.dart' as protobuf;
+import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_storage/google_cloud_storage.dart';
 import 'package:google_cloud_storage/src/version.dart';
 import 'package:http/http.dart' as http;

@@ -29,7 +29,7 @@ import 'package:google_cloud_tasks_v2/cloudtasks.dart';
 import 'package:google_cloud_tasks_v2/testing.dart';
 
 final fake = FakeCloudTasks(
-  getTask: (request) async {
+  getTask: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return Task();
   },
@@ -43,14 +43,17 @@ override its methods. Methods that are not overridden will throw an
 `UnsupportedError`.
 
 ```dart
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_tasks_v2/cloudtasks.dart';
 import 'package:google_cloud_tasks_v2/testing.dart';
 
 final class MyFakeCloudTasks extends FakeCloudTasks {
   @override
   Future<Task> getTask(
-    GetTaskRequest request,
-  ) async {
+    GetTaskRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     // Assert request contents here if needed.
     return Task();
   }
@@ -73,7 +76,7 @@ Future<void> functionUnderTest(CloudTasks service) async {
 void main() {
   test('test', () async {
     final fake = FakeCloudTasks(
-      getTask: (request) async {
+      getTask: (request, {retry, timeout}) async {
           // Assert request contents here.
           return Task();
       },

@@ -54,7 +54,7 @@ abstract class ProtoEnum implements JsonEncodable {
 
 /// `Any` contains an arbitrary serialized message along with a URL that
 /// describes the type of the serialized message.
-class Any extends ProtoMessage {
+class WktAny extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Any';
 
   // This list needs to be kept in sync with generator/internal/dart/dart.go.
@@ -79,14 +79,15 @@ class Any extends ProtoMessage {
   /// The raw JSON encoding of the underlying value.
   final Map<String, dynamic> json;
 
-  Any({required this.json}) : super(fullyQualifiedName);
+  WktAny({required this.json}) : super(fullyQualifiedName);
 
-  /// Create an [Any] from an existing [message].
-  Any.from(ProtoMessage message) : json = {}, super(fullyQualifiedName) {
+  /// Create a [WktAny] from an existing [message].
+  WktAny.from(ProtoMessage message) : json = {}, super(fullyQualifiedName) {
     packInto(message);
   }
 
-  factory Any.fromJson(Object? json) => Any(json: json as Map<String, dynamic>);
+  factory WktAny.fromJson(Object? json) =>
+      WktAny(json: json as Map<String, dynamic>);
 
   /// '@type' will be something like
   /// `type.googleapis.com/google.protobuf.Duration`, or
@@ -169,11 +170,11 @@ class Any extends ProtoMessage {
 /// variants. Absence of any variant indicates an error.
 ///
 /// The JSON representation for `Value` is JSON value.
-class Value extends ProtoMessage {
+class WktValue extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Value';
 
   /// Represents a null value.
-  final NullValue? nullValue;
+  final WktNullValue? nullValue;
 
   /// Represents a double value.
   final double? numberValue;
@@ -185,12 +186,12 @@ class Value extends ProtoMessage {
   final bool? boolValue;
 
   /// Represents a structured value.
-  final Struct? structValue;
+  final WktStruct? structValue;
 
   /// Represents a repeated `Value`.
-  final ListValue? listValue;
+  final WktListValue? listValue;
 
-  Value({
+  WktValue({
     this.nullValue,
     this.numberValue,
     this.stringValue,
@@ -199,26 +200,26 @@ class Value extends ProtoMessage {
     this.listValue,
   }) : super(fullyQualifiedName);
 
-  factory Value.fromJson(Object? json) => _fromJson(json);
+  factory WktValue.fromJson(Object? json) => _fromJson(json);
 
   /// Decodes [json], where [seen] holds the maps and lists that contain it and
   /// are being decoded.
-  static Value _fromJson(Object? json, [Set<Object>? seen]) {
+  static WktValue _fromJson(Object? json, [Set<Object>? seen]) {
     switch (json) {
       case null:
-        return Value(nullValue: NullValue.nullValue);
+        return WktValue(nullValue: WktNullValue.nullValue);
       case double d:
-        return Value(numberValue: d);
+        return WktValue(numberValue: d);
       case int i:
-        return Value(numberValue: i.toDouble());
+        return WktValue(numberValue: i.toDouble());
       case String s:
-        return Value(stringValue: s);
+        return WktValue(stringValue: s);
       case bool b:
-        return Value(boolValue: b);
+        return WktValue(boolValue: b);
       case List<dynamic> l:
-        return Value(listValue: _ListValueHelper.decode(l, seen));
+        return WktValue(listValue: _WktListValueHelper.decode(l, seen));
       case Map<dynamic, dynamic> m:
-        return Value(structValue: _StructHelper.decode(m, seen));
+        return WktValue(structValue: _WktStructHelper.decode(m, seen));
       default:
         throw FormatException('Invalid Value: $json');
     }
@@ -244,9 +245,9 @@ class Value extends ProtoMessage {
   }
 }
 
-/// Called from the Duration constructor to validate the construction
+/// Called from the [WktDuration] constructor to validate the construction
 /// parameters.
-extension DurationExtension on Duration {
+extension DurationExtension on WktDuration {
   void _validate() {
     // For durations of one second or more, a non-zero value for the `nanos`
     // field must be of the same sign as the `seconds` field.
@@ -261,7 +262,7 @@ extension DurationExtension on Duration {
   }
 }
 
-class _DurationHelper {
+class _WktDurationHelper {
   /// Encode into a decimal representation of the seconds and nanos, suffixed
   /// with 's'.
   ///
@@ -269,7 +270,7 @@ class _DurationHelper {
   /// nanosecond would be '3.000000070s'.
   /// See
   /// [Duration.java](https://github.com/protocolbuffers/protobuf/blob/44025909eb7064a008decaa60c305bddc8757b3a/java/util/src/main/java/com/google/protobuf/util/Durations.java#L200)
-  static String encode(Duration duration) {
+  static String encode(WktDuration duration) {
     var seconds = duration.seconds;
     var nanos = duration.nanos;
 
@@ -303,7 +304,7 @@ class _DurationHelper {
   ///
   /// This is a decimal value suffixed with 's'. 3 seconds with 0 nanoseconds
   /// would be '3s'; 3 seconds with 70 nanosecond would be '3.00000007s'.
-  static Duration decode(Object? format) {
+  static WktDuration decode(Object? format) {
     if (!(format as String).endsWith('s')) {
       throw const FormatException("duration value should end in 's'");
     }
@@ -319,26 +320,26 @@ class _DurationHelper {
 
     final seconds = int.parse(parts[0]);
     if (parts.length == 1) {
-      return Duration(seconds: seconds, nanos: 0);
+      return WktDuration(seconds: seconds, nanos: 0);
     }
 
     final nanos = int.parse(parts[1].padRight(9, '0'));
-    return Duration(seconds: seconds, nanos: negative ? -nanos : nanos);
+    return WktDuration(seconds: seconds, nanos: negative ? -nanos : nanos);
   }
 }
 
-class _FieldMaskHelper {
+class _WktFieldMaskHelper {
   /// Encode the field mask as a single comma-separated string.
   ///
   /// See https://protobuf.dev/reference/php/api-docs/Google/Protobuf/FieldMask.html
   /// See https://github.com/protocolbuffers/protobuf/blob/d4ea3dd49c093435443c129497a3e1f0d5b8cd3e/java/util/src/main/java/com/google/protobuf/util/FieldMaskUtil.java#L137
-  static String encode(FieldMask fieldMask) => fieldMask.paths
+  static String encode(WktFieldMask fieldMask) => fieldMask.paths
       .where((path) => path.isNotEmpty)
       .map(_lowerUnderscoreToLowerCamel)
       .join(',');
 
   /// Decode the field mask from a single comma-separated string.
-  static FieldMask decode(Object? format) {
+  static WktFieldMask decode(Object? format) {
     if (format is! String) {
       throw FormatException(
         'Expected string for FieldMask, got ${format.runtimeType}',
@@ -348,7 +349,7 @@ class _FieldMaskHelper {
       for (final path in format.split(','))
         if (path.isNotEmpty) _lowerCamelToLowerUnderscore(path),
     ];
-    return FieldMask(paths: paths);
+    return WktFieldMask(paths: paths);
   }
 
   static String _lowerUnderscoreToLowerCamel(String str) {
@@ -383,8 +384,9 @@ class _FieldMaskHelper {
   }
 }
 
-/// Called from the Timestamp constructor to validate construction parameters.
-extension TimestampExtension on Timestamp {
+/// Called from the [WktTimestamp] constructor to validate construction
+/// parameters.
+extension TimestampExtension on WktTimestamp {
   /// The minimum value for [seconds]; corresponds to `'0001-01-01T00:00:00Z'`.
   static const int minSeconds = -62135596800;
 
@@ -394,7 +396,7 @@ extension TimestampExtension on Timestamp {
   /// This timestamp as a [DateTime].
   ///
   /// The [DateTime] will be in UTC and the nanoseconds precision of the
-  /// [Timestamp] will be reduced to microsecond precision.
+  /// [WktTimestamp] will be reduced to microsecond precision.
   DateTime toDateTime() => DateTime.fromMicrosecondsSinceEpoch(
     seconds * 1_000_000 + (nanos / 1000).round(),
     isUtc: true,
@@ -411,19 +413,19 @@ extension TimestampExtension on Timestamp {
 }
 
 extension DateTimeToTimestampExtension on DateTime {
-  /// This UTC `DateTime` as a [Timestamp].
-  Timestamp toTimestamp() {
+  /// This UTC `DateTime` as a [WktTimestamp].
+  WktTimestamp toTimestamp() {
     if (!isUtc) {
       throw StateError('DateTime must be in UTC');
     }
-    return Timestamp(
+    return WktTimestamp(
       seconds: microsecondsSinceEpoch ~/ 1_000_000,
       nanos: microsecondsSinceEpoch % 1_000_000 * 1000,
     );
   }
 }
 
-class _TimestampHelper {
+class _WktTimestampHelper {
   static final RegExp _rfc3339 = RegExp(
     //
     r'^(\d{4})-' // year
@@ -437,7 +439,7 @@ class _TimestampHelper {
   );
 
   /// Encode the timestamp in RFC3339/UTC format.
-  static String encode(Timestamp timestamp) {
+  static String encode(WktTimestamp timestamp) {
     final nanos = timestamp.nanos;
 
     // 0:0 is 1970-01-01T00:00:00Z.
@@ -468,7 +470,7 @@ class _TimestampHelper {
   }
 
   /// Decode the timestamp from a RFC3339/UTC format string.
-  static Timestamp decode(Object? value) {
+  static WktTimestamp decode(Object? value) {
     // DateTime will throw a FormatException on parse issues.
     final dateTime = DateTime.parse(value as String);
     final seconds = dateTime.millisecondsSinceEpoch ~/ 1_000;
@@ -482,71 +484,74 @@ class _TimestampHelper {
     }
 
     // If seconds is negative adjust for a positive nanos value.
-    return Timestamp(
+    return WktTimestamp(
       seconds: seconds < 0 && nanos > 0 ? seconds - 1 : seconds,
       nanos: nanos,
     );
   }
 }
 
-class _DoubleValueHelper {
-  static Object encode(DoubleValue value) => encodeDouble(value.value)!;
+class _WktDoubleValueHelper {
+  static Object encode(WktDoubleValue value) => encodeDouble(value.value)!;
 
-  static DoubleValue decode(Object? value) =>
-      DoubleValue(value: decodeDouble(value));
+  static WktDoubleValue decode(Object? value) =>
+      WktDoubleValue(value: decodeDouble(value));
 }
 
-class _FloatValueHelper {
-  static Object encode(FloatValue value) => encodeDouble(value.value)!;
+class _WktFloatValueHelper {
+  static Object encode(WktFloatValue value) => encodeDouble(value.value)!;
 
-  static FloatValue decode(Object? value) =>
-      FloatValue(value: decodeDouble(value));
+  static WktFloatValue decode(Object? value) =>
+      WktFloatValue(value: decodeDouble(value));
 }
 
-class _Int64ValueHelper {
-  static String encode(Int64Value value) => value.value.toString();
+class _WktInt64ValueHelper {
+  static String encode(WktInt64Value value) => value.value.toString();
 
-  static Int64Value decode(Object? value) =>
-      Int64Value(value: decodeInt64(value));
+  static WktInt64Value decode(Object? value) =>
+      WktInt64Value(value: decodeInt64(value));
 }
 
-class _Uint64ValueHelper {
-  static String encode(Uint64Value value) => value.value.toString();
+class _WktUint64ValueHelper {
+  static String encode(WktUint64Value value) => value.value.toString();
 
-  static Uint64Value decode(Object? value) =>
-      Uint64Value(value: decodeUint64(value));
+  static WktUint64Value decode(Object? value) =>
+      WktUint64Value(value: decodeUint64(value));
 }
 
-class _Int32ValueHelper {
-  static int encode(Int32Value value) => value.value;
+class _WktInt32ValueHelper {
+  static int encode(WktInt32Value value) => value.value;
 
-  static Int32Value decode(Object? value) => Int32Value(value: value as int);
+  static WktInt32Value decode(Object? value) =>
+      WktInt32Value(value: value as int);
 }
 
-class _Uint32ValueHelper {
-  static int encode(Uint32Value value) => value.value;
+class _WktUint32ValueHelper {
+  static int encode(WktUint32Value value) => value.value;
 
-  static Uint32Value decode(Object? value) => Uint32Value(value: value as int);
+  static WktUint32Value decode(Object? value) =>
+      WktUint32Value(value: value as int);
 }
 
-class _BoolValueHelper {
-  static bool encode(BoolValue value) => value.value;
+class _WktBoolValueHelper {
+  static bool encode(WktBoolValue value) => value.value;
 
-  static BoolValue decode(Object? value) => BoolValue(value: value as bool);
+  static WktBoolValue decode(Object? value) =>
+      WktBoolValue(value: value as bool);
 }
 
-class _StringValueHelper {
-  static String encode(StringValue value) => value.value;
+class _WktStringValueHelper {
+  static String encode(WktStringValue value) => value.value;
 
-  static StringValue decode(Object? value) =>
-      StringValue(value: value as String);
+  static WktStringValue decode(Object? value) =>
+      WktStringValue(value: value as String);
 }
 
-class _BytesValueHelper {
-  static String encode(BytesValue value) => encodeBytes(value.value)!;
+class _WktBytesValueHelper {
+  static String encode(WktBytesValue value) => encodeBytes(value.value)!;
 
-  static BytesValue decode(Object? value) =>
-      BytesValue(value: decodeBytes(value as String));
+  static WktBytesValue decode(Object? value) =>
+      WktBytesValue(value: decodeBytes(value as String));
 }
 
 /// Adds [container], a map or list that is about to be decoded, to [seen], the
@@ -563,43 +568,43 @@ Set<Object> _addContainer(Object container, Set<Object>? seen) {
   return containers;
 }
 
-class _StructHelper {
-  static Map<String, Object?> encode(Struct value) =>
+class _WktStructHelper {
+  static Map<String, Object?> encode(WktStruct value) =>
       value.fields.map((key, value) => MapEntry(key, value.toJson()));
 
-  static Struct decode(Object? value, [Set<Object>? seen]) {
+  static WktStruct decode(Object? value, [Set<Object>? seen]) {
     final map = value as Map<String, dynamic>;
     final containers = _addContainer(map, seen);
     final fields = map.map(
-      (key, value) => MapEntry(key, Value._fromJson(value, containers)),
+      (key, value) => MapEntry(key, WktValue._fromJson(value, containers)),
     );
     // A map that is used more than once without a cycle still decodes.
     containers.remove(map);
-    return Struct(fields: fields);
+    return WktStruct(fields: fields);
   }
 }
 
-class _ListValueHelper {
-  static List<Object?> encode(ListValue value) =>
+class _WktListValueHelper {
+  static List<Object?> encode(WktListValue value) =>
       value.values.map((v) => v.toJson()).toList();
 
-  static ListValue decode(Object? value, [Set<Object>? seen]) {
+  static WktListValue decode(Object? value, [Set<Object>? seen]) {
     final list = value as List;
     final containers = _addContainer(list, seen);
-    final values = list.map((v) => Value._fromJson(v, containers)).toList();
+    final values = list.map((v) => WktValue._fromJson(v, containers)).toList();
     // A list that is used more than once without a cycle still decodes.
     containers.remove(list);
-    return ListValue(values: values);
+    return WktListValue(values: values);
   }
 }
 
 /// See https://protobuf.dev/programming-guides/json/#null-values
-class _NullValueHelper {
-  static Object? encode(NullValue value) => null;
+class _WktNullValueHelper {
+  static Object? encode(WktNullValue value) => null;
 
-  static NullValue decode(Object? value) {
+  static WktNullValue decode(Object? value) {
     if (value == 'NULL_VALUE' || value == null) {
-      return NullValue.nullValue;
+      return WktNullValue.nullValue;
     }
     throw FormatException('Invalid NullValue: $value');
   }

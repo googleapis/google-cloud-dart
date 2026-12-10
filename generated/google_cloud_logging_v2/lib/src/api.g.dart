@@ -18,6 +18,7 @@
 ///
 /// Writes log entries and manages your Cloud Logging configuration.
 ///
+/// @docImport 'dart:async';
 /// @docImport 'package:google_cloud_rpc/exceptions.dart';
 library;
 
@@ -34,6 +35,7 @@ import 'package:google_cloud_logging_type/logging_type.dart' as logging_type;
 import 'package:google_cloud_longrunning/longrunning.dart';
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:http/http.dart' as http;
@@ -103,9 +105,25 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteLog(DeleteLogRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> deleteLog(
+    DeleteLogRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.logName}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Writes log entries to Logging. This API method is the
@@ -119,11 +137,30 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<WriteLogEntriesResponse> writeLogEntries(
-    WriteLogEntriesRequest request,
-  ) async {
+    WriteLogEntriesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/entries:write');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return WriteLogEntriesResponse.fromJson(response);
   }
 
@@ -135,11 +172,30 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListLogEntriesResponse> listLogEntries(
-    ListLogEntriesRequest request,
-  ) async {
+    ListLogEntriesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/entries:list');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListLogEntriesResponse.fromJson(response);
   }
 
@@ -148,10 +204,24 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListMonitoredResourceDescriptorsResponse>
   listMonitoredResourceDescriptors(
-    ListMonitoredResourceDescriptorsRequest request,
-  ) async {
+    ListMonitoredResourceDescriptorsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/monitoredResourceDescriptors',
       queryParameters: {
@@ -161,7 +231,11 @@ final class LoggingServiceV2 {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListMonitoredResourceDescriptorsResponse.fromJson(response);
   }
 
@@ -171,7 +245,23 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListLogsResponse> listLogs(ListLogsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<ListLogsResponse> listLogs(
+    ListLogsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/logs',
       queryParameters: {
@@ -183,7 +273,11 @@ final class LoggingServiceV2 {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListLogsResponse.fromJson(response);
   }
 
@@ -192,9 +286,23 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/operations',
       queryParameters: {
@@ -207,7 +315,11 @@ final class LoggingServiceV2 {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -217,14 +329,30 @@ final class LoggingServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -233,9 +361,30 @@ final class LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:cancel');
-    await _client.post(url, body: request);
+    await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
   }
 
   /// Closes the client and cleans up any resources associated with it.
@@ -246,26 +395,53 @@ final class LoggingServiceV2 {
 
 /// Testing fake for [LoggingServiceV2].
 base class FakeLoggingServiceV2 implements LoggingServiceV2 {
-  final Future<void> Function(DeleteLogRequest request)? _deleteLog;
+  final Future<void> Function(
+    DeleteLogRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _deleteLog;
   final Future<WriteLogEntriesResponse> Function(
-    WriteLogEntriesRequest request,
-  )?
+    WriteLogEntriesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _writeLogEntries;
-  final Future<ListLogEntriesResponse> Function(ListLogEntriesRequest request)?
+  final Future<ListLogEntriesResponse> Function(
+    ListLogEntriesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listLogEntries;
   final Future<ListMonitoredResourceDescriptorsResponse> Function(
-    ListMonitoredResourceDescriptorsRequest request,
-  )?
+    ListMonitoredResourceDescriptorsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listMonitoredResourceDescriptors;
-  final Future<ListLogsResponse> Function(ListLogsRequest request)? _listLogs;
-  final Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+  final Future<ListLogsResponse> Function(
+    ListLogsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _listLogs;
+  final Future<ListOperationsResponse> Function(
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request)?
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
   _getOperation;
-  final Future<void> Function(CancelOperationRequest request)? _cancelOperation;
+  final Future<void> Function(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _cancelOperation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -275,24 +451,53 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   bool isClosed = false;
 
   FakeLoggingServiceV2({
-    Future<void> Function(DeleteLogRequest request)? deleteLog,
-    Future<WriteLogEntriesResponse> Function(WriteLogEntriesRequest request)?
+    Future<void> Function(
+      DeleteLogRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    deleteLog,
+    Future<WriteLogEntriesResponse> Function(
+      WriteLogEntriesRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     writeLogEntries,
-    Future<ListLogEntriesResponse> Function(ListLogEntriesRequest request)?
+    Future<ListLogEntriesResponse> Function(
+      ListLogEntriesRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listLogEntries,
     Future<ListMonitoredResourceDescriptorsResponse> Function(
-      ListMonitoredResourceDescriptorsRequest request,
-    )?
+      ListMonitoredResourceDescriptorsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listMonitoredResourceDescriptors,
-    Future<ListLogsResponse> Function(ListLogsRequest request)? listLogs,
-    Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+    Future<ListLogsResponse> Function(
+      ListLogsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    listLogs,
+    Future<ListOperationsResponse> Function(
+      ListOperationsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request)?
+    >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
     getOperation,
-    Future<void> Function(CancelOperationRequest request)? cancelOperation,
+    Future<void> Function(
+      CancelOperationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    cancelOperation,
   }) : _deleteLog = deleteLog,
        _writeLogEntries = writeLogEntries,
        _listLogEntries = listLogEntries,
@@ -310,12 +515,28 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> deleteLog(DeleteLogRequest request) async {
+  Future<void> deleteLog(
+    DeleteLogRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteLog case final deleteLog?) {
-      return deleteLog(request);
+      return deleteLog(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteLog');
   }
@@ -331,14 +552,28 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<WriteLogEntriesResponse> writeLogEntries(
-    WriteLogEntriesRequest request,
-  ) async {
+    WriteLogEntriesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_writeLogEntries case final writeLogEntries?) {
-      return writeLogEntries(request);
+      return writeLogEntries(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('writeLogEntries');
   }
@@ -351,14 +586,28 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListLogEntriesResponse> listLogEntries(
-    ListLogEntriesRequest request,
-  ) async {
+    ListLogEntriesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLogEntries case final listLogEntries?) {
-      return listLogEntries(request);
+      return listLogEntries(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listLogEntries');
   }
@@ -368,16 +617,34 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListMonitoredResourceDescriptorsResponse>
   listMonitoredResourceDescriptors(
-    ListMonitoredResourceDescriptorsRequest request,
-  ) async {
+    ListMonitoredResourceDescriptorsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listMonitoredResourceDescriptors
         case final listMonitoredResourceDescriptors?) {
-      return listMonitoredResourceDescriptors(request);
+      return listMonitoredResourceDescriptors(
+        request,
+        retry: retry,
+        timeout: timeout,
+      );
     }
     throw UnsupportedError('listMonitoredResourceDescriptors');
   }
@@ -388,12 +655,28 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<ListLogsResponse> listLogs(ListLogsRequest request) async {
+  Future<ListLogsResponse> listLogs(
+    ListLogsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLogs case final listLogs?) {
-      return listLogs(request);
+      return listLogs(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listLogs');
   }
@@ -403,14 +686,28 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request);
+      return listOperations(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listOperations');
   }
@@ -420,15 +717,27 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request);
+      return getOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getOperation');
   }
@@ -438,12 +747,28 @@ base class FakeLoggingServiceV2 implements LoggingServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_cancelOperation case final cancelOperation?) {
-      return cancelOperation(request);
+      return cancelOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('cancelOperation');
   }
@@ -512,7 +837,23 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListBucketsResponse> listBuckets(ListBucketsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<ListBucketsResponse> listBuckets(
+    ListBucketsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/buckets',
       queryParameters: {
@@ -522,7 +863,11 @@ final class ConfigServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListBucketsResponse.fromJson(response);
   }
 
@@ -531,9 +876,29 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogBucket> getBucket(GetBucketRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogBucket> getBucket(
+    GetBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogBucket.fromJson(response);
   }
 
@@ -545,21 +910,40 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<LogBucket, BucketMetadata>> createBucketAsync(
-    CreateBucketRequest request,
-  ) async {
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/buckets:createAsync',
       queryParameters: {
         if (request.bucketId case final $1 when $1.isNotDefault) 'bucketId': $1,
       },
     );
-    final response = await _client.post(url, body: request.bucket);
+    final response = await _client.post(
+      url,
+      body: request.bucket,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(LogBucket.fromJson, BucketMetadata.fromJson),
@@ -577,21 +961,40 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<LogBucket, BucketMetadata>> updateBucketAsync(
-    UpdateBucketRequest request,
-  ) async {
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}:updateAsync',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.post(url, body: request.bucket);
+    final response = await _client.post(
+      url,
+      body: request.bucket,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(LogBucket.fromJson, BucketMetadata.fromJson),
@@ -604,14 +1007,35 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogBucket> createBucket(CreateBucketRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogBucket> createBucket(
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/buckets',
       queryParameters: {
         if (request.bucketId case final $1 when $1.isNotDefault) 'bucketId': $1,
       },
     );
-    final response = await _client.post(url, body: request.bucket);
+    final response = await _client.post(
+      url,
+      body: request.bucket,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogBucket.fromJson(response);
   }
 
@@ -625,14 +1049,35 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogBucket> updateBucket(UpdateBucketRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogBucket> updateBucket(
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.bucket);
+    final response = await _client.patch(
+      url,
+      body: request.bucket,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogBucket.fromJson(response);
   }
 
@@ -645,9 +1090,25 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteBucket(DeleteBucketRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> deleteBucket(
+    DeleteBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Undeletes a log bucket. A bucket that has been deleted can be undeleted
@@ -656,9 +1117,30 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> undeleteBucket(UndeleteBucketRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> undeleteBucket(
+    UndeleteBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:undelete');
-    await _client.post(url, body: request);
+    await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
   }
 
   /// Lists views on a log bucket.
@@ -666,7 +1148,23 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListViewsResponse> listViews(ListViewsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<ListViewsResponse> listViews(
+    ListViewsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/views',
       queryParameters: {
@@ -676,7 +1174,11 @@ final class ConfigServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListViewsResponse.fromJson(response);
   }
 
@@ -685,9 +1187,29 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogView> getView(GetViewRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogView> getView(
+    GetViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogView.fromJson(response);
   }
 
@@ -697,14 +1219,35 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogView> createView(CreateViewRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogView> createView(
+    CreateViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/views',
       queryParameters: {
         if (request.viewId case final $1 when $1.isNotDefault) 'viewId': $1,
       },
     );
-    final response = await _client.post(url, body: request.view);
+    final response = await _client.post(
+      url,
+      body: request.view,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogView.fromJson(response);
   }
 
@@ -717,14 +1260,35 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogView> updateView(UpdateViewRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogView> updateView(
+    UpdateViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.view);
+    final response = await _client.patch(
+      url,
+      body: request.view,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogView.fromJson(response);
   }
 
@@ -736,9 +1300,25 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteView(DeleteViewRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> deleteView(
+    DeleteViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Lists sinks.
@@ -746,7 +1326,23 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListSinksResponse> listSinks(ListSinksRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<ListSinksResponse> listSinks(
+    ListSinksRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/sinks',
       queryParameters: {
@@ -756,7 +1352,11 @@ final class ConfigServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListSinksResponse.fromJson(response);
   }
 
@@ -765,9 +1365,29 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogSink> getSink(GetSinkRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogSink> getSink(
+    GetSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.sinkName}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogSink.fromJson(response);
   }
 
@@ -779,7 +1399,23 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogSink> createSink(CreateSinkRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogSink> createSink(
+    CreateSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/sinks',
       queryParameters: {
@@ -787,7 +1423,12 @@ final class ConfigServiceV2 {
           'uniqueWriterIdentity': '${$1}',
       },
     );
-    final response = await _client.post(url, body: request.sink);
+    final response = await _client.post(
+      url,
+      body: request.sink,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogSink.fromJson(response);
   }
 
@@ -800,7 +1441,23 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogSink> updateSink(UpdateSinkRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogSink> updateSink(
+    UpdateSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.sinkName}',
       queryParameters: {
@@ -809,7 +1466,12 @@ final class ConfigServiceV2 {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.put(url, body: request.sink);
+    final response = await _client.put(
+      url,
+      body: request.sink,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogSink.fromJson(response);
   }
 
@@ -819,9 +1481,25 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteSink(DeleteSinkRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> deleteSink(
+    DeleteSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.sinkName}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Asynchronously creates a linked dataset in BigQuery which makes it possible
@@ -832,21 +1510,40 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<Link, LinkMetadata>> createLink(
-    CreateLinkRequest request,
-  ) async {
+    CreateLinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/links',
       queryParameters: {
         if (request.linkId case final $1 when $1.isNotDefault) 'linkId': $1,
       },
     );
-    final response = await _client.post(url, body: request.link);
+    final response = await _client.post(
+      url,
+      body: request.link,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(Link.fromJson, LinkMetadata.fromJson),
@@ -860,19 +1557,37 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
-  Future<Operation<Empty, LinkMetadata>> deleteLink(
-    DeleteLinkRequest request,
-  ) async {
+  Future<Operation<WktEmpty, LinkMetadata>> deleteLink(
+    DeleteLinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.delete(url);
+    final response = await _client.delete(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(
       response,
-      OperationHelper(Empty.fromJson, LinkMetadata.fromJson),
+      OperationHelper(WktEmpty.fromJson, LinkMetadata.fromJson),
     );
   }
 
@@ -881,7 +1596,23 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListLinksResponse> listLinks(ListLinksRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<ListLinksResponse> listLinks(
+    ListLinksRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/links',
       queryParameters: {
@@ -891,7 +1622,11 @@ final class ConfigServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListLinksResponse.fromJson(response);
   }
 
@@ -900,9 +1635,29 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Link> getLink(GetLinkRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Link> getLink(
+    GetLinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Link.fromJson(response);
   }
 
@@ -911,9 +1666,23 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListExclusionsResponse> listExclusions(
-    ListExclusionsRequest request,
-  ) async {
+    ListExclusionsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/exclusions',
       queryParameters: {
@@ -923,7 +1692,11 @@ final class ConfigServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListExclusionsResponse.fromJson(response);
   }
 
@@ -932,9 +1705,29 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogExclusion> getExclusion(GetExclusionRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogExclusion> getExclusion(
+    GetExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogExclusion.fromJson(response);
   }
 
@@ -945,9 +1738,30 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogExclusion> createExclusion(CreateExclusionRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogExclusion> createExclusion(
+    CreateExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.parent}/exclusions');
-    final response = await _client.post(url, body: request.exclusion);
+    final response = await _client.post(
+      url,
+      body: request.exclusion,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogExclusion.fromJson(response);
   }
 
@@ -957,14 +1771,35 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogExclusion> updateExclusion(UpdateExclusionRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogExclusion> updateExclusion(
+    UpdateExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.exclusion);
+    final response = await _client.patch(
+      url,
+      body: request.exclusion,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogExclusion.fromJson(response);
   }
 
@@ -973,9 +1808,25 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteExclusion(DeleteExclusionRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> deleteExclusion(
+    DeleteExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Gets the Logging CMEK settings for the given resource.
@@ -992,9 +1843,29 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<CmekSettings> getCmekSettings(GetCmekSettingsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<CmekSettings> getCmekSettings(
+    GetCmekSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}/cmekSettings');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return CmekSettings.fromJson(response);
   }
 
@@ -1017,16 +1888,35 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<CmekSettings> updateCmekSettings(
-    UpdateCmekSettingsRequest request,
-  ) async {
+    UpdateCmekSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/cmekSettings',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.cmekSettings);
+    final response = await _client.patch(
+      url,
+      body: request.cmekSettings,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return CmekSettings.fromJson(response);
   }
 
@@ -1044,9 +1934,29 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Settings> getSettings(GetSettingsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Settings> getSettings(
+    GetSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}/settings');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Settings.fromJson(response);
   }
 
@@ -1070,14 +1980,35 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Settings> updateSettings(UpdateSettingsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Settings> updateSettings(
+    UpdateSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/settings',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.settings);
+    final response = await _client.patch(
+      url,
+      body: request.settings,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Settings.fromJson(response);
   }
 
@@ -1087,15 +2018,36 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   Future<Operation<CopyLogEntriesResponse, CopyLogEntriesMetadata>>
-  copyLogEntries(CopyLogEntriesRequest request) async {
+  copyLogEntries(
+    CopyLogEntriesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/entries:copy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(
       response,
       OperationHelper(
@@ -1110,9 +2062,23 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/operations',
       queryParameters: {
@@ -1125,7 +2091,11 @@ final class ConfigServiceV2 {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -1135,14 +2105,30 @@ final class ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -1151,9 +2137,30 @@ final class ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:cancel');
-    await _client.post(url, body: request);
+    await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
   }
 
   /// Closes the client and cleans up any resources associated with it.
@@ -1164,71 +2171,216 @@ final class ConfigServiceV2 {
 
 /// Testing fake for [ConfigServiceV2].
 base class FakeConfigServiceV2 implements ConfigServiceV2 {
-  final Future<ListBucketsResponse> Function(ListBucketsRequest request)?
+  final Future<ListBucketsResponse> Function(
+    ListBucketsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listBuckets;
-  final Future<LogBucket> Function(GetBucketRequest request)? _getBucket;
+  final Future<LogBucket> Function(
+    GetBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _getBucket;
   final Future<Operation<LogBucket, BucketMetadata>> Function(
-    CreateBucketRequest request,
-  )?
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _createBucketAsync;
   final Future<Operation<LogBucket, BucketMetadata>> Function(
-    UpdateBucketRequest request,
-  )?
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _updateBucketAsync;
-  final Future<LogBucket> Function(CreateBucketRequest request)? _createBucket;
-  final Future<LogBucket> Function(UpdateBucketRequest request)? _updateBucket;
-  final Future<void> Function(DeleteBucketRequest request)? _deleteBucket;
-  final Future<void> Function(UndeleteBucketRequest request)? _undeleteBucket;
-  final Future<ListViewsResponse> Function(ListViewsRequest request)?
+  final Future<LogBucket> Function(
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _createBucket;
+  final Future<LogBucket> Function(
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _updateBucket;
+  final Future<void> Function(
+    DeleteBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _deleteBucket;
+  final Future<void> Function(
+    UndeleteBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _undeleteBucket;
+  final Future<ListViewsResponse> Function(
+    ListViewsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listViews;
-  final Future<LogView> Function(GetViewRequest request)? _getView;
-  final Future<LogView> Function(CreateViewRequest request)? _createView;
-  final Future<LogView> Function(UpdateViewRequest request)? _updateView;
-  final Future<void> Function(DeleteViewRequest request)? _deleteView;
-  final Future<ListSinksResponse> Function(ListSinksRequest request)?
+  final Future<LogView> Function(
+    GetViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _getView;
+  final Future<LogView> Function(
+    CreateViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _createView;
+  final Future<LogView> Function(
+    UpdateViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _updateView;
+  final Future<void> Function(
+    DeleteViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _deleteView;
+  final Future<ListSinksResponse> Function(
+    ListSinksRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listSinks;
-  final Future<LogSink> Function(GetSinkRequest request)? _getSink;
-  final Future<LogSink> Function(CreateSinkRequest request)? _createSink;
-  final Future<LogSink> Function(UpdateSinkRequest request)? _updateSink;
-  final Future<void> Function(DeleteSinkRequest request)? _deleteSink;
+  final Future<LogSink> Function(
+    GetSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _getSink;
+  final Future<LogSink> Function(
+    CreateSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _createSink;
+  final Future<LogSink> Function(
+    UpdateSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _updateSink;
+  final Future<void> Function(
+    DeleteSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _deleteSink;
   final Future<Operation<Link, LinkMetadata>> Function(
-    CreateLinkRequest request,
-  )?
+    CreateLinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _createLink;
-  final Future<Operation<Empty, LinkMetadata>> Function(
-    DeleteLinkRequest request,
-  )?
+  final Future<Operation<WktEmpty, LinkMetadata>> Function(
+    DeleteLinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _deleteLink;
-  final Future<ListLinksResponse> Function(ListLinksRequest request)?
+  final Future<ListLinksResponse> Function(
+    ListLinksRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listLinks;
-  final Future<Link> Function(GetLinkRequest request)? _getLink;
-  final Future<ListExclusionsResponse> Function(ListExclusionsRequest request)?
+  final Future<Link> Function(
+    GetLinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _getLink;
+  final Future<ListExclusionsResponse> Function(
+    ListExclusionsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listExclusions;
-  final Future<LogExclusion> Function(GetExclusionRequest request)?
+  final Future<LogExclusion> Function(
+    GetExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _getExclusion;
-  final Future<LogExclusion> Function(CreateExclusionRequest request)?
+  final Future<LogExclusion> Function(
+    CreateExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _createExclusion;
-  final Future<LogExclusion> Function(UpdateExclusionRequest request)?
+  final Future<LogExclusion> Function(
+    UpdateExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _updateExclusion;
-  final Future<void> Function(DeleteExclusionRequest request)? _deleteExclusion;
-  final Future<CmekSettings> Function(GetCmekSettingsRequest request)?
+  final Future<void> Function(
+    DeleteExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _deleteExclusion;
+  final Future<CmekSettings> Function(
+    GetCmekSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _getCmekSettings;
-  final Future<CmekSettings> Function(UpdateCmekSettingsRequest request)?
+  final Future<CmekSettings> Function(
+    UpdateCmekSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _updateCmekSettings;
-  final Future<Settings> Function(GetSettingsRequest request)? _getSettings;
-  final Future<Settings> Function(UpdateSettingsRequest request)?
+  final Future<Settings> Function(
+    GetSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _getSettings;
+  final Future<Settings> Function(
+    UpdateSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _updateSettings;
   final Future<Operation<CopyLogEntriesResponse, CopyLogEntriesMetadata>>
-  Function(CopyLogEntriesRequest request)?
+  Function(
+    CopyLogEntriesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _copyLogEntries;
-  final Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+  final Future<ListOperationsResponse> Function(
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request)?
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
   _getOperation;
-  final Future<void> Function(CancelOperationRequest request)? _cancelOperation;
+  final Future<void> Function(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _cancelOperation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -1238,63 +2390,215 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   bool isClosed = false;
 
   FakeConfigServiceV2({
-    Future<ListBucketsResponse> Function(ListBucketsRequest request)?
+    Future<ListBucketsResponse> Function(
+      ListBucketsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listBuckets,
-    Future<LogBucket> Function(GetBucketRequest request)? getBucket,
+    Future<LogBucket> Function(
+      GetBucketRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getBucket,
     Future<Operation<LogBucket, BucketMetadata>> Function(
-      CreateBucketRequest request,
-    )?
+      CreateBucketRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     createBucketAsync,
     Future<Operation<LogBucket, BucketMetadata>> Function(
-      UpdateBucketRequest request,
-    )?
+      UpdateBucketRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     updateBucketAsync,
-    Future<LogBucket> Function(CreateBucketRequest request)? createBucket,
-    Future<LogBucket> Function(UpdateBucketRequest request)? updateBucket,
-    Future<void> Function(DeleteBucketRequest request)? deleteBucket,
-    Future<void> Function(UndeleteBucketRequest request)? undeleteBucket,
-    Future<ListViewsResponse> Function(ListViewsRequest request)? listViews,
-    Future<LogView> Function(GetViewRequest request)? getView,
-    Future<LogView> Function(CreateViewRequest request)? createView,
-    Future<LogView> Function(UpdateViewRequest request)? updateView,
-    Future<void> Function(DeleteViewRequest request)? deleteView,
-    Future<ListSinksResponse> Function(ListSinksRequest request)? listSinks,
-    Future<LogSink> Function(GetSinkRequest request)? getSink,
-    Future<LogSink> Function(CreateSinkRequest request)? createSink,
-    Future<LogSink> Function(UpdateSinkRequest request)? updateSink,
-    Future<void> Function(DeleteSinkRequest request)? deleteSink,
-    Future<Operation<Link, LinkMetadata>> Function(CreateLinkRequest request)?
+    Future<LogBucket> Function(
+      CreateBucketRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    createBucket,
+    Future<LogBucket> Function(
+      UpdateBucketRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    updateBucket,
+    Future<void> Function(
+      DeleteBucketRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    deleteBucket,
+    Future<void> Function(
+      UndeleteBucketRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    undeleteBucket,
+    Future<ListViewsResponse> Function(
+      ListViewsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    listViews,
+    Future<LogView> Function(
+      GetViewRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getView,
+    Future<LogView> Function(
+      CreateViewRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    createView,
+    Future<LogView> Function(
+      UpdateViewRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    updateView,
+    Future<void> Function(
+      DeleteViewRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    deleteView,
+    Future<ListSinksResponse> Function(
+      ListSinksRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    listSinks,
+    Future<LogSink> Function(
+      GetSinkRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getSink,
+    Future<LogSink> Function(
+      CreateSinkRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    createSink,
+    Future<LogSink> Function(
+      UpdateSinkRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    updateSink,
+    Future<void> Function(
+      DeleteSinkRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    deleteSink,
+    Future<Operation<Link, LinkMetadata>> Function(
+      CreateLinkRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     createLink,
-    Future<Operation<Empty, LinkMetadata>> Function(DeleteLinkRequest request)?
+    Future<Operation<WktEmpty, LinkMetadata>> Function(
+      DeleteLinkRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     deleteLink,
-    Future<ListLinksResponse> Function(ListLinksRequest request)? listLinks,
-    Future<Link> Function(GetLinkRequest request)? getLink,
-    Future<ListExclusionsResponse> Function(ListExclusionsRequest request)?
+    Future<ListLinksResponse> Function(
+      ListLinksRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    listLinks,
+    Future<Link> Function(
+      GetLinkRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getLink,
+    Future<ListExclusionsResponse> Function(
+      ListExclusionsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listExclusions,
-    Future<LogExclusion> Function(GetExclusionRequest request)? getExclusion,
-    Future<LogExclusion> Function(CreateExclusionRequest request)?
+    Future<LogExclusion> Function(
+      GetExclusionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getExclusion,
+    Future<LogExclusion> Function(
+      CreateExclusionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     createExclusion,
-    Future<LogExclusion> Function(UpdateExclusionRequest request)?
+    Future<LogExclusion> Function(
+      UpdateExclusionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     updateExclusion,
-    Future<void> Function(DeleteExclusionRequest request)? deleteExclusion,
-    Future<CmekSettings> Function(GetCmekSettingsRequest request)?
+    Future<void> Function(
+      DeleteExclusionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    deleteExclusion,
+    Future<CmekSettings> Function(
+      GetCmekSettingsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     getCmekSettings,
-    Future<CmekSettings> Function(UpdateCmekSettingsRequest request)?
+    Future<CmekSettings> Function(
+      UpdateCmekSettingsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     updateCmekSettings,
-    Future<Settings> Function(GetSettingsRequest request)? getSettings,
-    Future<Settings> Function(UpdateSettingsRequest request)? updateSettings,
+    Future<Settings> Function(
+      GetSettingsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getSettings,
+    Future<Settings> Function(
+      UpdateSettingsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    updateSettings,
     Future<Operation<CopyLogEntriesResponse, CopyLogEntriesMetadata>> Function(
-      CopyLogEntriesRequest request,
-    )?
+      CopyLogEntriesRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     copyLogEntries,
-    Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+    Future<ListOperationsResponse> Function(
+      ListOperationsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request)?
+    >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
     getOperation,
-    Future<void> Function(CancelOperationRequest request)? cancelOperation,
+    Future<void> Function(
+      CancelOperationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    cancelOperation,
   }) : _listBuckets = listBuckets,
        _getBucket = getBucket,
        _createBucketAsync = createBucketAsync,
@@ -1336,12 +2640,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<ListBucketsResponse> listBuckets(ListBucketsRequest request) async {
+  Future<ListBucketsResponse> listBuckets(
+    ListBucketsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listBuckets case final listBuckets?) {
-      return listBuckets(request);
+      return listBuckets(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listBuckets');
   }
@@ -1351,12 +2671,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogBucket> getBucket(GetBucketRequest request) async {
+  Future<LogBucket> getBucket(
+    GetBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getBucket case final getBucket?) {
-      return getBucket(request);
+      return getBucket(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getBucket');
   }
@@ -1369,6 +2705,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -1376,12 +2724,14 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<LogBucket, BucketMetadata>> createBucketAsync(
-    CreateBucketRequest request,
-  ) async {
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createBucketAsync case final createBucketAsync?) {
-      return createBucketAsync(request);
+      return createBucketAsync(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createBucketAsync');
   }
@@ -1397,6 +2747,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -1404,12 +2766,14 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<LogBucket, BucketMetadata>> updateBucketAsync(
-    UpdateBucketRequest request,
-  ) async {
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateBucketAsync case final updateBucketAsync?) {
-      return updateBucketAsync(request);
+      return updateBucketAsync(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateBucketAsync');
   }
@@ -1420,12 +2784,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogBucket> createBucket(CreateBucketRequest request) async {
+  Future<LogBucket> createBucket(
+    CreateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createBucket case final createBucket?) {
-      return createBucket(request);
+      return createBucket(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createBucket');
   }
@@ -1440,12 +2820,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogBucket> updateBucket(UpdateBucketRequest request) async {
+  Future<LogBucket> updateBucket(
+    UpdateBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateBucket case final updateBucket?) {
-      return updateBucket(request);
+      return updateBucket(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateBucket');
   }
@@ -1459,12 +2855,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> deleteBucket(DeleteBucketRequest request) async {
+  Future<void> deleteBucket(
+    DeleteBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteBucket case final deleteBucket?) {
-      return deleteBucket(request);
+      return deleteBucket(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteBucket');
   }
@@ -1475,12 +2887,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> undeleteBucket(UndeleteBucketRequest request) async {
+  Future<void> undeleteBucket(
+    UndeleteBucketRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_undeleteBucket case final undeleteBucket?) {
-      return undeleteBucket(request);
+      return undeleteBucket(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('undeleteBucket');
   }
@@ -1490,12 +2918,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<ListViewsResponse> listViews(ListViewsRequest request) async {
+  Future<ListViewsResponse> listViews(
+    ListViewsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listViews case final listViews?) {
-      return listViews(request);
+      return listViews(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listViews');
   }
@@ -1505,12 +2949,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogView> getView(GetViewRequest request) async {
+  Future<LogView> getView(
+    GetViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getView case final getView?) {
-      return getView(request);
+      return getView(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getView');
   }
@@ -1521,12 +2981,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogView> createView(CreateViewRequest request) async {
+  Future<LogView> createView(
+    CreateViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createView case final createView?) {
-      return createView(request);
+      return createView(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createView');
   }
@@ -1540,12 +3016,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogView> updateView(UpdateViewRequest request) async {
+  Future<LogView> updateView(
+    UpdateViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateView case final updateView?) {
-      return updateView(request);
+      return updateView(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateView');
   }
@@ -1558,12 +3050,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> deleteView(DeleteViewRequest request) async {
+  Future<void> deleteView(
+    DeleteViewRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteView case final deleteView?) {
-      return deleteView(request);
+      return deleteView(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteView');
   }
@@ -1573,12 +3081,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<ListSinksResponse> listSinks(ListSinksRequest request) async {
+  Future<ListSinksResponse> listSinks(
+    ListSinksRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listSinks case final listSinks?) {
-      return listSinks(request);
+      return listSinks(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listSinks');
   }
@@ -1588,12 +3112,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogSink> getSink(GetSinkRequest request) async {
+  Future<LogSink> getSink(
+    GetSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getSink case final getSink?) {
-      return getSink(request);
+      return getSink(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getSink');
   }
@@ -1606,12 +3146,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogSink> createSink(CreateSinkRequest request) async {
+  Future<LogSink> createSink(
+    CreateSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createSink case final createSink?) {
-      return createSink(request);
+      return createSink(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createSink');
   }
@@ -1625,12 +3181,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogSink> updateSink(UpdateSinkRequest request) async {
+  Future<LogSink> updateSink(
+    UpdateSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateSink case final updateSink?) {
-      return updateSink(request);
+      return updateSink(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateSink');
   }
@@ -1641,12 +3213,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> deleteSink(DeleteSinkRequest request) async {
+  Future<void> deleteSink(
+    DeleteSinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteSink case final deleteSink?) {
-      return deleteSink(request);
+      return deleteSink(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteSink');
   }
@@ -1659,6 +3247,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -1666,12 +3266,14 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<Link, LinkMetadata>> createLink(
-    CreateLinkRequest request,
-  ) async {
+    CreateLinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createLink case final createLink?) {
-      return createLink(request);
+      return createLink(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createLink');
   }
@@ -1683,19 +3285,33 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
   /// When complete, [Operation.done] will be `true`. If successful,
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
-  Future<Operation<Empty, LinkMetadata>> deleteLink(
-    DeleteLinkRequest request,
-  ) async {
+  Future<Operation<WktEmpty, LinkMetadata>> deleteLink(
+    DeleteLinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteLink case final deleteLink?) {
-      return deleteLink(request);
+      return deleteLink(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteLink');
   }
@@ -1705,12 +3321,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<ListLinksResponse> listLinks(ListLinksRequest request) async {
+  Future<ListLinksResponse> listLinks(
+    ListLinksRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLinks case final listLinks?) {
-      return listLinks(request);
+      return listLinks(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listLinks');
   }
@@ -1720,12 +3352,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Link> getLink(GetLinkRequest request) async {
+  Future<Link> getLink(
+    GetLinkRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getLink case final getLink?) {
-      return getLink(request);
+      return getLink(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getLink');
   }
@@ -1735,14 +3383,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListExclusionsResponse> listExclusions(
-    ListExclusionsRequest request,
-  ) async {
+    ListExclusionsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listExclusions case final listExclusions?) {
-      return listExclusions(request);
+      return listExclusions(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listExclusions');
   }
@@ -1752,12 +3414,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogExclusion> getExclusion(GetExclusionRequest request) async {
+  Future<LogExclusion> getExclusion(
+    GetExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getExclusion case final getExclusion?) {
-      return getExclusion(request);
+      return getExclusion(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getExclusion');
   }
@@ -1769,12 +3447,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogExclusion> createExclusion(CreateExclusionRequest request) async {
+  Future<LogExclusion> createExclusion(
+    CreateExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createExclusion case final createExclusion?) {
-      return createExclusion(request);
+      return createExclusion(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createExclusion');
   }
@@ -1785,12 +3479,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogExclusion> updateExclusion(UpdateExclusionRequest request) async {
+  Future<LogExclusion> updateExclusion(
+    UpdateExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateExclusion case final updateExclusion?) {
-      return updateExclusion(request);
+      return updateExclusion(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateExclusion');
   }
@@ -1800,12 +3510,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> deleteExclusion(DeleteExclusionRequest request) async {
+  Future<void> deleteExclusion(
+    DeleteExclusionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteExclusion case final deleteExclusion?) {
-      return deleteExclusion(request);
+      return deleteExclusion(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteExclusion');
   }
@@ -1824,12 +3550,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<CmekSettings> getCmekSettings(GetCmekSettingsRequest request) async {
+  Future<CmekSettings> getCmekSettings(
+    GetCmekSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getCmekSettings case final getCmekSettings?) {
-      return getCmekSettings(request);
+      return getCmekSettings(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getCmekSettings');
   }
@@ -1853,14 +3595,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<CmekSettings> updateCmekSettings(
-    UpdateCmekSettingsRequest request,
-  ) async {
+    UpdateCmekSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateCmekSettings case final updateCmekSettings?) {
-      return updateCmekSettings(request);
+      return updateCmekSettings(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateCmekSettings');
   }
@@ -1879,12 +3635,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Settings> getSettings(GetSettingsRequest request) async {
+  Future<Settings> getSettings(
+    GetSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getSettings case final getSettings?) {
-      return getSettings(request);
+      return getSettings(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getSettings');
   }
@@ -1909,12 +3681,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Settings> updateSettings(UpdateSettingsRequest request) async {
+  Future<Settings> updateSettings(
+    UpdateSettingsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateSettings case final updateSettings?) {
-      return updateSettings(request);
+      return updateSettings(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateSettings');
   }
@@ -1925,6 +3713,18 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// Returns an [Operation] representing the status of the long-running
   /// operation.
   ///
@@ -1932,11 +3732,15 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// [Operation.responseAsMessage] will contain the operation's result.
   @override
   Future<Operation<CopyLogEntriesResponse, CopyLogEntriesMetadata>>
-  copyLogEntries(CopyLogEntriesRequest request) async {
+  copyLogEntries(
+    CopyLogEntriesRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_copyLogEntries case final copyLogEntries?) {
-      return copyLogEntries(request);
+      return copyLogEntries(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('copyLogEntries');
   }
@@ -1946,14 +3750,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request);
+      return listOperations(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listOperations');
   }
@@ -1963,15 +3781,27 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request);
+      return getOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getOperation');
   }
@@ -1981,12 +3811,28 @@ base class FakeConfigServiceV2 implements ConfigServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_cancelOperation case final cancelOperation?) {
-      return cancelOperation(request);
+      return cancelOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('cancelOperation');
   }
@@ -2055,9 +3901,23 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListLogMetricsResponse> listLogMetrics(
-    ListLogMetricsRequest request,
-  ) async {
+    ListLogMetricsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.parent}/metrics',
       queryParameters: {
@@ -2067,7 +3927,11 @@ final class MetricsServiceV2 {
           'pageSize': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListLogMetricsResponse.fromJson(response);
   }
 
@@ -2076,9 +3940,29 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogMetric> getLogMetric(GetLogMetricRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogMetric> getLogMetric(
+    GetLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.metricName}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogMetric.fromJson(response);
   }
 
@@ -2087,9 +3971,30 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogMetric> createLogMetric(CreateLogMetricRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogMetric> createLogMetric(
+    CreateLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.parent}/metrics');
-    final response = await _client.post(url, body: request.metric);
+    final response = await _client.post(
+      url,
+      body: request.metric,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogMetric.fromJson(response);
   }
 
@@ -2098,9 +4003,30 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<LogMetric> updateLogMetric(UpdateLogMetricRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<LogMetric> updateLogMetric(
+    UpdateLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.metricName}');
-    final response = await _client.put(url, body: request.metric);
+    final response = await _client.put(
+      url,
+      body: request.metric,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return LogMetric.fromJson(response);
   }
 
@@ -2109,9 +4035,25 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteLogMetric(DeleteLogMetricRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> deleteLogMetric(
+    DeleteLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.metricName}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Provides the `Operations` service functionality in this service.
@@ -2119,9 +4061,23 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v2/${request.name}/operations',
       queryParameters: {
@@ -2134,7 +4090,11 @@ final class MetricsServiceV2 {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -2144,14 +4104,30 @@ final class MetricsServiceV2 {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     final url = _endPoint.replace(path: '/v2/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -2160,9 +4136,30 @@ final class MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v2/${request.name}:cancel');
-    await _client.post(url, body: request);
+    await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
   }
 
   /// Closes the client and cleans up any resources associated with it.
@@ -2173,22 +4170,53 @@ final class MetricsServiceV2 {
 
 /// Testing fake for [MetricsServiceV2].
 base class FakeMetricsServiceV2 implements MetricsServiceV2 {
-  final Future<ListLogMetricsResponse> Function(ListLogMetricsRequest request)?
+  final Future<ListLogMetricsResponse> Function(
+    ListLogMetricsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listLogMetrics;
-  final Future<LogMetric> Function(GetLogMetricRequest request)? _getLogMetric;
-  final Future<LogMetric> Function(CreateLogMetricRequest request)?
+  final Future<LogMetric> Function(
+    GetLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _getLogMetric;
+  final Future<LogMetric> Function(
+    CreateLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _createLogMetric;
-  final Future<LogMetric> Function(UpdateLogMetricRequest request)?
+  final Future<LogMetric> Function(
+    UpdateLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _updateLogMetric;
-  final Future<void> Function(DeleteLogMetricRequest request)? _deleteLogMetric;
-  final Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+  final Future<void> Function(
+    DeleteLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _deleteLogMetric;
+  final Future<ListOperationsResponse> Function(
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request)?
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
   _getOperation;
-  final Future<void> Function(CancelOperationRequest request)? _cancelOperation;
+  final Future<void> Function(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _cancelOperation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -2198,20 +4226,53 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   bool isClosed = false;
 
   FakeMetricsServiceV2({
-    Future<ListLogMetricsResponse> Function(ListLogMetricsRequest request)?
+    Future<ListLogMetricsResponse> Function(
+      ListLogMetricsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listLogMetrics,
-    Future<LogMetric> Function(GetLogMetricRequest request)? getLogMetric,
-    Future<LogMetric> Function(CreateLogMetricRequest request)? createLogMetric,
-    Future<LogMetric> Function(UpdateLogMetricRequest request)? updateLogMetric,
-    Future<void> Function(DeleteLogMetricRequest request)? deleteLogMetric,
-    Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+    Future<LogMetric> Function(
+      GetLogMetricRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getLogMetric,
+    Future<LogMetric> Function(
+      CreateLogMetricRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    createLogMetric,
+    Future<LogMetric> Function(
+      UpdateLogMetricRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    updateLogMetric,
+    Future<void> Function(
+      DeleteLogMetricRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    deleteLogMetric,
+    Future<ListOperationsResponse> Function(
+      ListOperationsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request)?
+    >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
     getOperation,
-    Future<void> Function(CancelOperationRequest request)? cancelOperation,
+    Future<void> Function(
+      CancelOperationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    cancelOperation,
   }) : _listLogMetrics = listLogMetrics,
        _getLogMetric = getLogMetric,
        _createLogMetric = createLogMetric,
@@ -2226,14 +4287,28 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListLogMetricsResponse> listLogMetrics(
-    ListLogMetricsRequest request,
-  ) async {
+    ListLogMetricsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLogMetrics case final listLogMetrics?) {
-      return listLogMetrics(request);
+      return listLogMetrics(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listLogMetrics');
   }
@@ -2243,12 +4318,28 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogMetric> getLogMetric(GetLogMetricRequest request) async {
+  Future<LogMetric> getLogMetric(
+    GetLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getLogMetric case final getLogMetric?) {
-      return getLogMetric(request);
+      return getLogMetric(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getLogMetric');
   }
@@ -2258,12 +4349,28 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogMetric> createLogMetric(CreateLogMetricRequest request) async {
+  Future<LogMetric> createLogMetric(
+    CreateLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createLogMetric case final createLogMetric?) {
-      return createLogMetric(request);
+      return createLogMetric(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createLogMetric');
   }
@@ -2273,12 +4380,28 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<LogMetric> updateLogMetric(UpdateLogMetricRequest request) async {
+  Future<LogMetric> updateLogMetric(
+    UpdateLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateLogMetric case final updateLogMetric?) {
-      return updateLogMetric(request);
+      return updateLogMetric(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateLogMetric');
   }
@@ -2288,12 +4411,28 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> deleteLogMetric(DeleteLogMetricRequest request) async {
+  Future<void> deleteLogMetric(
+    DeleteLogMetricRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteLogMetric case final deleteLogMetric?) {
-      return deleteLogMetric(request);
+      return deleteLogMetric(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteLogMetric');
   }
@@ -2303,14 +4442,28 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request);
+      return listOperations(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listOperations');
   }
@@ -2320,15 +4473,27 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request);
+      return getOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getOperation');
   }
@@ -2338,12 +4503,28 @@ base class FakeMetricsServiceV2 implements MetricsServiceV2 {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_cancelOperation case final cancelOperation?) {
-      return cancelOperation(request);
+      return cancelOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('cancelOperation');
   }
@@ -2398,14 +4579,14 @@ final class LogEntry extends ProtoMessage {
   ///
   ///   "type.googleapis.com/google.cloud.audit.AuditLog"
   ///   "type.googleapis.com/google.appengine.logging.v1.RequestLog"
-  final Any? protoPayload;
+  final WktAny? protoPayload;
 
   /// The log entry payload, represented as a Unicode string (UTF-8).
   final String? textPayload;
 
   /// The log entry payload, represented as a structure that is
   /// expressed as a JSON object.
-  final Struct? jsonPayload;
+  final WktStruct? jsonPayload;
 
   /// Optional. The time the event described by the log entry occurred. This time
   /// is used to compute the log entry's age and to enforce the logs retention
@@ -2419,10 +4600,10 @@ final class LogEntry extends ProtoMessage {
   /// period](https://cloud.google.com/logging/quotas#logs_retention_periods) in
   /// the past, and that don't exceed 24 hours in the future. Log entries outside
   /// those time boundaries aren't ingested by Logging.
-  final Timestamp? timestamp;
+  final WktTimestamp? timestamp;
 
   /// Output only. The time the log entry was received by Logging.
-  final Timestamp? receiveTimestamp;
+  final WktTimestamp? receiveTimestamp;
 
   /// Optional. The severity of the log entry. The default value is
   /// `LogSeverity.DEFAULT`.
@@ -2558,7 +4739,7 @@ final class LogEntry extends ProtoMessage {
       },
       protoPayload: switch (json['protoPayload']) {
         null => null,
-        Object $1 => Any.fromJson($1),
+        Object $1 => WktAny.fromJson($1),
       },
       textPayload: switch (json['textPayload']) {
         null => null,
@@ -2566,15 +4747,15 @@ final class LogEntry extends ProtoMessage {
       },
       jsonPayload: switch (json['jsonPayload']) {
         null => null,
-        Object $1 => Struct.fromJson($1),
+        Object $1 => WktStruct.fromJson($1),
       },
       timestamp: switch (json['timestamp']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       receiveTimestamp: switch (json['receiveTimestamp']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       severity: switch (json['severity']) {
         null => logging_type.LogSeverity.$default,
@@ -3516,7 +5697,7 @@ final class TailLogEntriesRequest extends ProtoMessage {
   /// being returned to prevent out of order results due to late arriving log
   /// entries. Valid values are between 0-60000 milliseconds. Defaults to 2000
   /// milliseconds.
-  final Duration? bufferWindow;
+  final WktDuration? bufferWindow;
 
   TailLogEntriesRequest({
     required this.resourceNames,
@@ -3538,7 +5719,7 @@ final class TailLogEntriesRequest extends ProtoMessage {
       },
       bufferWindow: switch (json['bufferWindow']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
     );
   }
@@ -3711,7 +5892,7 @@ final class IndexConfig extends ProtoMessage {
   ///
   /// This is used to return the timestamp, and will be ignored if supplied
   /// during update.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   IndexConfig({required this.fieldPath, required this.type, this.createTime})
     : super(fullyQualifiedName);
@@ -3729,7 +5910,7 @@ final class IndexConfig extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -3772,10 +5953,10 @@ final class LogBucket extends ProtoMessage {
 
   /// Output only. The creation timestamp of the bucket. This is not set for any
   /// of the default buckets.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The last update timestamp of the bucket.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Logs will be retained by default for this amount of time, after which they
   /// will automatically be deleted. The minimum retention period is 1 day. If
@@ -3843,11 +6024,11 @@ final class LogBucket extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       retentionDays: switch (json['retentionDays']) {
         null => 0,
@@ -3927,10 +6108,10 @@ final class LogView extends ProtoMessage {
   final String description;
 
   /// Output only. The creation timestamp of the view.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The last update timestamp of the view.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Filter that restricts which log entries in a bucket are visible in this
   /// view.
@@ -3969,11 +6150,11 @@ final class LogView extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       filter: switch (json['filter']) {
         null => '',
@@ -4105,12 +6286,12 @@ final class LogSink extends ProtoMessage {
   /// Output only. The creation timestamp of the sink.
   ///
   /// This field may not be present for older sinks.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The last update timestamp of the sink.
   ///
   /// This field may not be present for older sinks.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   LogSink({
     required this.name,
@@ -4173,11 +6354,11 @@ final class LogSink extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -4302,7 +6483,7 @@ final class Link extends ProtoMessage {
   final String description;
 
   /// Output only. The creation timestamp of the link.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The resource lifecycle state.
   final LifecycleState lifecycleState;
@@ -4334,7 +6515,7 @@ final class Link extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       lifecycleState: switch (json['lifecycleState']) {
         null => LifecycleState.$default,
@@ -4632,7 +6813,7 @@ final class UpdateBucketRequest extends ProtoMessage {
   /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.FieldMask
   ///
   /// For example: `updateMask=retention_days`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateBucketRequest({
     required this.name,
@@ -4653,7 +6834,7 @@ final class UpdateBucketRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -4980,7 +7161,7 @@ final class UpdateViewRequest extends ProtoMessage {
   /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.FieldMask
   ///
   /// For example: `updateMask=filter`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateViewRequest({required this.name, required this.view, this.updateMask})
     : super(fullyQualifiedName);
@@ -4998,7 +7179,7 @@ final class UpdateViewRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -5364,7 +7545,7 @@ final class UpdateSinkRequest extends ProtoMessage {
   /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#google.protobuf.FieldMask
   ///
   /// For example: `updateMask=filter`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateSinkRequest({
     required this.sinkName,
@@ -5390,7 +7571,7 @@ final class UpdateSinkRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -5726,12 +7907,12 @@ final class LogExclusion extends ProtoMessage {
   /// Output only. The creation timestamp of the exclusion.
   ///
   /// This field may not be present for older exclusions.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The last update timestamp of the exclusion.
   ///
   /// This field may not be present for older exclusions.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   LogExclusion({
     required this.name,
@@ -5763,11 +7944,11 @@ final class LogExclusion extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -6022,7 +8203,7 @@ final class UpdateExclusionRequest extends ProtoMessage {
   ///
   /// For example, to change the filter and description of an exclusion,
   /// specify an `update_mask` of `"filter,description"`.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateExclusionRequest({
     required this.name,
@@ -6043,7 +8224,7 @@ final class UpdateExclusionRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -6190,7 +8371,7 @@ final class UpdateCmekSettingsRequest extends ProtoMessage {
   /// See `FieldMask` for more information.
   ///
   /// For example: `"updateMask=kmsKeyName"`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateCmekSettingsRequest({
     required this.name,
@@ -6211,7 +8392,7 @@ final class UpdateCmekSettingsRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -6444,7 +8625,7 @@ final class UpdateSettingsRequest extends ProtoMessage {
   /// See `FieldMask` for more information.
   ///
   /// For example: `"updateMask=kmsKeyName"`
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateSettingsRequest({
     required this.name,
@@ -6465,7 +8646,7 @@ final class UpdateSettingsRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
@@ -6671,10 +8852,10 @@ final class CopyLogEntriesMetadata extends ProtoMessage {
       'google.logging.v2.CopyLogEntriesMetadata';
 
   /// The create time of an operation.
-  final Timestamp? startTime;
+  final WktTimestamp? startTime;
 
   /// The end time of an operation.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   /// State of an operation.
   final OperationState state;
@@ -6712,11 +8893,11 @@ final class CopyLogEntriesMetadata extends ProtoMessage {
     return CopyLogEntriesMetadata(
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => OperationState.$default,
@@ -6794,9 +8975,8 @@ final class CopyLogEntriesResponse extends ProtoMessage {
 
   @override
   String toString() {
-    final $contents = [
-      'logEntriesCopiedCount=$logEntriesCopiedCount',
-    ].join(',');
+    final $contents = ['logEntriesCopiedCount=$logEntriesCopiedCount']
+        .join(',');
     return 'CopyLogEntriesResponse(${$contents})';
   }
 }
@@ -6806,10 +8986,10 @@ final class BucketMetadata extends ProtoMessage {
   static const String fullyQualifiedName = 'google.logging.v2.BucketMetadata';
 
   /// The create time of an operation.
-  final Timestamp? startTime;
+  final WktTimestamp? startTime;
 
   /// The end time of an operation.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   /// State of an operation.
   final OperationState state;
@@ -6833,11 +9013,11 @@ final class BucketMetadata extends ProtoMessage {
     return BucketMetadata(
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => OperationState.$default,
@@ -6875,10 +9055,10 @@ final class LinkMetadata extends ProtoMessage {
   static const String fullyQualifiedName = 'google.logging.v2.LinkMetadata';
 
   /// The start time of an operation.
-  final Timestamp? startTime;
+  final WktTimestamp? startTime;
 
   /// The end time of an operation.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   /// State of an operation.
   final OperationState state;
@@ -6902,11 +9082,11 @@ final class LinkMetadata extends ProtoMessage {
     return LinkMetadata(
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => OperationState.$default,
@@ -7095,12 +9275,12 @@ final class LogMetric extends ProtoMessage {
   /// Output only. The creation timestamp of the metric.
   ///
   /// This field may not be present for older metrics.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The last update timestamp of the metric.
   ///
   /// This field may not be present for older metrics.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// Deprecated. The API version that created or updated this metric.
   /// The v2 format is used by default and cannot be changed.
@@ -7166,11 +9346,11 @@ final class LogMetric extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       version: switch (json['version']) {
         null => LogMetric_ApiVersion.$default,
