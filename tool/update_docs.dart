@@ -209,13 +209,17 @@ String _packageClass(String pkg, Map<String, String> workspacePackagePaths) {
   // Sort and output Link Declarations
   final sortedPackages = publishablePackages.toList()..sort();
   final sortedConnections = <String>[];
+  final generatedLinkIndices = <int>[];
   final handwrittenLinkIndices = <int>[];
   for (final pkg in sortedPackages) {
     final targets = connections[pkg] ?? {};
     final sortedTargets = targets.toList()..sort();
     for (final target in sortedTargets) {
+      final linkIndex = sortedConnections.length;
       if (_packageClass(target, workspacePackagePaths) == 'handwritten') {
-        handwrittenLinkIndices.add(sortedConnections.length);
+        handwrittenLinkIndices.add(linkIndex);
+      } else {
+        generatedLinkIndices.add(linkIndex);
       }
       sortedConnections.add('  $pkg --> $target');
     }
@@ -225,9 +229,12 @@ String _packageClass(String pkg, Map<String, String> workspacePackagePaths) {
     ..writeln();
 
   if (sortedConnections.isNotEmpty) {
-    buffer
-      ..writeln()
-      ..writeln('  linkStyle default stroke:#3b82f6');
+    buffer.writeln();
+    if (generatedLinkIndices.isNotEmpty) {
+      buffer.writeln(
+        '  linkStyle ${generatedLinkIndices.join(',')} stroke:#3b82f6',
+      );
+    }
     if (handwrittenLinkIndices.isNotEmpty) {
       buffer.writeln(
         '  linkStyle ${handwrittenLinkIndices.join(',')} stroke:#f97316',

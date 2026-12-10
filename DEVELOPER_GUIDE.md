@@ -118,7 +118,7 @@ graph TD
   google_cloud_tasks_v2 --> google_cloud_rpc
   google_cloud_type --> google_cloud_protobuf
 
-  linkStyle default stroke:#3b82f6
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,43,44,45,46,47,48,51,52,53,54,55,56,57 stroke:#3b82f6
   linkStyle 42,49,50 stroke:#f97316
 ```
 <!-- DEPS_DIAGRAM_END -->
