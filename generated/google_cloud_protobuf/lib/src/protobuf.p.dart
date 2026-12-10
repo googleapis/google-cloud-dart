@@ -563,7 +563,7 @@ class _WktBytesValueHelper {
 Set<Object> _addContainer(Object container, Set<Object>? seen) {
   final containers = seen ?? Set<Object>.identity();
   if (!containers.add(container)) {
-    throw const FormatException('Invalid Value: the JSON contains a cycle');
+    throw const FormatException('Invalid JSON: contains a cycle');
   }
   return containers;
 }

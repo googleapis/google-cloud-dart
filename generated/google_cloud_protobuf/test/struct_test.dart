@@ -103,12 +103,19 @@ void main() {
       });
     });
 
-    test('a later decode works after a cycle was rejected', () {
-      final map = <String, dynamic>{};
-      map['self'] = map;
-      expect(() => WktValue.fromJson(map), throwsFormatException);
-      map['self'] = 'no longer a cycle';
-      expect(WktValue.fromJson(map).toJson(), {'self': 'no longer a cycle'});
+    test('a list used twice without a cycle', () {
+      final shared = [1];
+      final value = WktValue.fromJson({
+        'x': shared,
+        'y': [shared, shared],
+      });
+      expect(value.toJson(), {
+        'x': [1.0],
+        'y': [
+          [1.0],
+          [1.0],
+        ],
+      });
     });
   });
 
