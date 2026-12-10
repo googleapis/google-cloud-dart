@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+- feat(dart)!: prefix protobuf types with 'Wkt' (#434)
+- chore(generated): require Dart 3.13.3 (#429)
+- feat(protobuf): add uuid4 function (#374)
+
 ## 0.5.5
 
 - feat: track library version usage (#330)

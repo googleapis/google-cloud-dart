@@ -33,6 +33,7 @@
 * Send `gcloud-dart/<version>` in the default `User-Agent` header on Dart VM
   requests for API usage attribution.
 * Require Dart 3.13.3.
+* Require `google_cloud_protobuf: ^0.6.0` and `google_cloud_rpc: ^0.7.0`.
 
 ## 0.6.5
 
