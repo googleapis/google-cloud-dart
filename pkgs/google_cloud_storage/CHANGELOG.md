@@ -1,4 +1,4 @@
-## 0.7.0-wip
+## 0.7.0
 
 * **Breaking:** Update protobuf timestamp types from `Timestamp` to
   `WktTimestamp` (matching `package:google_cloud_protobuf`).
