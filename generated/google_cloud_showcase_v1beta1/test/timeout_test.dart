@@ -106,29 +106,29 @@ void main() {
             responses: [
               Sequence_Response(
                 status: Status(code: _unavailable),
-                delay: WktDuration(nanos: 250_000_000),
+                delay: WktDuration(nanos: 800_000_000),
               ),
               Sequence_Response(
                 status: Status(code: _unavailable),
-                delay: WktDuration(nanos: 250_000_000),
+                delay: WktDuration(nanos: 800_000_000),
               ),
               Sequence_Response(
                 status: Status(code: _ok),
-                delay: WktDuration(nanos: 250_000_000),
+                delay: WktDuration(nanos: 800_000_000),
               ),
             ],
           ),
         ),
       );
 
-      // Total delay across the 3 attempts (~750ms) exceeds the 600ms timeout,
-      // but each individual attempt (~250ms) completes within 600ms.
+      // Total delay across the 3 attempts (~2.4s) exceeds the 2s timeout,
+      // but each individual attempt (~800ms) completes within 2s.
       await sequenceService.attemptSequence(
         AttemptSequenceRequest(name: sequence.name),
         retry: const ExponentialRetry.onCodes([
           Code.unavailable,
         ], initialDelay: Duration(milliseconds: 10)),
-        timeout: const Duration(milliseconds: 600),
+        timeout: const Duration(seconds: 2),
       );
 
       final report = await sequenceService.getSequenceReport(
