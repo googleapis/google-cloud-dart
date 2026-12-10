@@ -1,6 +1,8 @@
 ## 0.6.1-wip
 
 - Require Dart 3.13.3.
+- Require `google_cloud_logging_type: ^0.6.0` and
+  `google_cloud_logging_v2: ^0.6.0`.
 
 ## 0.6.0+2
 
