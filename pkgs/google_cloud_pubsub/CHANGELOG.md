@@ -1,4 +1,4 @@
-## 0.1.0-wip
+## 0.1.0
 
 - Initial release of the experimental Google Cloud Pub/Sub client.
 - Topic and subscription creation and deletion (`PubSub`, `Topic`,
