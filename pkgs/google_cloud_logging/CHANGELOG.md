@@ -1,6 +1,11 @@
-## 0.6.1-wip
+## 0.7.0
 
+- **BREAKING:** Re-exported `LogEntry` (from `package:google_cloud_logging_v2`)
+  now uses `Wkt`-prefixed protobuf types (`WktAny`, `WktStruct`,
+  `WktTimestamp`).
 - Require Dart 3.13.3.
+- Require `google_cloud_logging_type: ^0.6.0` and
+  `google_cloud_logging_v2: ^0.6.0`.
 
 ## 0.6.0+2
 

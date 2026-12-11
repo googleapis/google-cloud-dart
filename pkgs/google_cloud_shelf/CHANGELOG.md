@@ -1,6 +1,7 @@
-## 0.6.1-wip
+## 0.6.1
 
 - Require Dart 3.13.3.
+- Support `google_cloud_logging: '>=0.6.0 <0.8.0'`.
 
 ## 0.6.0+2
 
