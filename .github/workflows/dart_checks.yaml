@@ -175,7 +175,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       # Version of librarian is pulled from librarian.yaml,
       # action is pinned to commit SHA to satisfy blanket security policy.
-      - uses: googleapis/librarian@385a7ddec4643cc88bb9b2b607af76185f93a253 # v0.56.0
+      - uses: googleapis/librarian@c2e4d2820a05bad437741d576139bae9ec547c19 # v0.57.0
         with:
           protoc-version: '28.3'
           protoc-checksum: 'e602ec25bdf351965db652e37fbe7897d5c98a84fe54225ed5a394bc1e3217ab68b008c55d58363d1afe0a24300acf02c80da62da9141a12cb8b3b4ddd43b157'
