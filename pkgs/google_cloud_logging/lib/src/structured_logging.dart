@@ -84,10 +84,11 @@ String createStructuredLog(
     ...(traceparent == null
         ? structuredTraceFromZone(projectId, zone)
         : formatTraceparent(projectId, traceparent)),
-    if (stackTrace case final stackTrace?) ...{
-      'stack_trace': _formatStackTrace(stackTrace).toString(),
-      'logging.googleapis.com/sourceLocation': _sourceLocation(stackTrace),
-    },
+    if (stackTrace case final stackTrace?)
+      if (_sourceLocation(stackTrace) case final sourceLocation?) ...{
+        'stack_trace': _formatStackTrace(stackTrace).toString(),
+        'logging.googleapis.com/sourceLocation': sourceLocation,
+      },
   };
 
   return jsonEncode(sanitize(result));
@@ -136,8 +137,11 @@ Object? _toEncodableFallback(Object? nonEncodable) {
 
 /// Creates a [LogEntrySourceLocation] from the given [trace] by finding the
 /// first frame that does not belong to this package.
-LogEntrySourceLocation _sourceLocation(StackTrace trace) {
+///
+/// Returns `null` if [trace] has no frames, as [StackTrace.empty] does.
+LogEntrySourceLocation? _sourceLocation(StackTrace trace) {
   final frame = _debugFrame(trace);
+  if (frame == null) return null;
   return LogEntrySourceLocation(
     file: frame.uri.toString(),
     line: frame.line ?? 0,
@@ -147,16 +151,15 @@ LogEntrySourceLocation _sourceLocation(StackTrace trace) {
 
 /// Finds the first stack frame that is not considered a "folder" frame (i.e.,
 /// not core or from this package).
-Frame _debugFrame(StackTrace stackTrace) {
-  final chain = _formatStackTrace(stackTrace);
-  final stackFrame = chain.traces
-      .expand((t) => t.frames)
-      .firstWhere(
-        (f) => !_frameFolder(f),
-        orElse: () => chain.traces.first.frames.first,
-      );
-
-  return stackFrame;
+///
+/// Falls back to the first frame if every frame is a "folder" frame, and
+/// returns `null` if there are no frames at all.
+Frame? _debugFrame(StackTrace stackTrace) {
+  final frames = _formatStackTrace(stackTrace).traces.expand((t) => t.frames);
+  for (final frame in frames) {
+    if (!_frameFolder(frame)) return frame;
+  }
+  return frames.firstOrNull;
 }
 
 /// Returns true if the frame is from `dart:` libraries or from this package.
