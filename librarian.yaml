@@ -452,6 +452,7 @@ libraries:
       - lib/src/web.dart
       - test/client_test.dart
       - test/exceptions_test.dart
+      - test/path_variable_test.dart
       - test/retry_test.dart
       - test/service_client_lifecycle_test.dart
       - test/status_test.dart
