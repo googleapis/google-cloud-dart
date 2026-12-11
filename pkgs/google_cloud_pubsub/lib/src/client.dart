@@ -117,13 +117,11 @@ final class PubSub {
     this.projectId,
     this._channel, {
     BaseAuthenticator? authenticator,
-    grpc.SubscriberClient? subscriberClient,
-    grpc.PublisherClient? publisherClient,
+    this._subscriberClient,
+    this._publisherClient,
   }) : _callOptions = authenticator == null
            ? _defaultCallOptions
-           : _defaultCallOptions.mergedWith(authenticator.toCallOptions),
-       _subscriberClient = subscriberClient,
-       _publisherClient = publisherClient;
+           : _defaultCallOptions.mergedWith(authenticator.toCallOptions);
 
   @visibleForTesting
   factory PubSub.testing({

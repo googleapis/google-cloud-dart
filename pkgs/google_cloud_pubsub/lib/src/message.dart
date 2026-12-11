@@ -70,11 +70,9 @@ final class ReceivedMessage {
     required this.messageId,
     required this.publishTime,
     this.deliveryAttempt = 0,
-    FutureOr<void> Function(List<String> ackIds)? ackHandler,
-    FutureOr<void> Function(List<String> ackIds, int ackDeadlineSeconds)?
-    modifyDeadlineHandler,
-  }) : _ackHandler = ackHandler,
-       _modifyDeadlineHandler = modifyDeadlineHandler;
+    this._ackHandler,
+    this._modifyDeadlineHandler,
+  });
 
   Uint8List get data => message.data;
 
