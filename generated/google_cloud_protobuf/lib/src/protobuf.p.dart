@@ -200,7 +200,11 @@ class WktValue extends ProtoMessage {
     this.listValue,
   }) : super(fullyQualifiedName);
 
-  factory WktValue.fromJson(Object? json) {
+  factory WktValue.fromJson(Object? json) => _fromJson(json);
+
+  /// Decodes [json], where [seen] holds the maps and lists that contain it and
+  /// are being decoded.
+  static WktValue _fromJson(Object? json, [Set<Object>? seen]) {
     switch (json) {
       case null:
         return WktValue(nullValue: WktNullValue.nullValue);
@@ -213,9 +217,9 @@ class WktValue extends ProtoMessage {
       case bool b:
         return WktValue(boolValue: b);
       case List<dynamic> l:
-        return WktValue(listValue: WktListValue.fromJson(l));
+        return WktValue(listValue: _WktListValueHelper.decode(l, seen));
       case Map<dynamic, dynamic> m:
-        return WktValue(structValue: WktStruct.fromJson(m));
+        return WktValue(structValue: _WktStructHelper.decode(m, seen));
       default:
         throw FormatException('Invalid Value: $json');
     }
@@ -550,14 +554,32 @@ class _WktBytesValueHelper {
       WktBytesValue(value: decodeBytes(value as String));
 }
 
+/// Adds [container], a map or list that is about to be decoded, to [seen], the
+/// maps and lists that contain it and are being decoded.
+///
+/// Returns [seen], or a new set if [seen] is null. Throws a [FormatException]
+/// if [container] is already in [seen]: it then contains itself, which JSON
+/// cannot represent, so decoding it would never end.
+Set<Object> _addContainer(Object container, Set<Object>? seen) {
+  final containers = seen ?? Set<Object>.identity();
+  if (!containers.add(container)) {
+    throw const FormatException('Invalid JSON: contains a cycle');
+  }
+  return containers;
+}
+
 class _WktStructHelper {
   static Map<String, Object?> encode(WktStruct value) =>
       value.fields.map((key, value) => MapEntry(key, value.toJson()));
 
-  static WktStruct decode(Object? value) {
-    final fields = (value as Map<String, dynamic>).map(
-      (key, value) => MapEntry(key, WktValue.fromJson(value)),
+  static WktStruct decode(Object? value, [Set<Object>? seen]) {
+    final map = value as Map<String, dynamic>;
+    final containers = _addContainer(map, seen);
+    final fields = map.map(
+      (key, value) => MapEntry(key, WktValue._fromJson(value, containers)),
     );
+    // A map that is used more than once without a cycle still decodes.
+    containers.remove(map);
     return WktStruct(fields: fields);
   }
 }
@@ -566,8 +588,12 @@ class _WktListValueHelper {
   static List<Object?> encode(WktListValue value) =>
       value.values.map((v) => v.toJson()).toList();
 
-  static WktListValue decode(Object? value) {
-    final values = (value as List).map(WktValue.fromJson).toList();
+  static WktListValue decode(Object? value, [Set<Object>? seen]) {
+    final list = value as List;
+    final containers = _addContainer(list, seen);
+    final values = list.map((v) => WktValue._fromJson(v, containers)).toList();
+    // A list that is used more than once without a cycle still decodes.
+    containers.remove(list);
     return WktListValue(values: values);
   }
 }
