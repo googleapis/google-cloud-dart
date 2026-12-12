@@ -15,6 +15,7 @@
 import 'dart:io';
 
 import 'package:google_cloud_logging_v2/logging.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:googleapis_auth/auth_io.dart' as auth;
 import 'package:test/test.dart';
 
@@ -77,7 +78,16 @@ Future<List<LogEntry>> waitForLogs(
         '[waitForLogs] Waiting for logs matching "$filter"... '
         'elapsed: ${elapsed.inSeconds}s (attempt $attempt)',
       );
-      final listResult = await loggingService.listLogEntries(request);
+      final listResult = await loggingService.listLogEntries(
+        request,
+        // Cloud Logging allows 60 `entries.list` requests per minute per
+        // project, so retry 429s for as long as `timeout` allows.
+        retry: ExponentialRetry.onCodes(
+          const [Code.resourceExhausted, Code.unavailable],
+          maxDelay: const Duration(seconds: 5),
+          maxRetryInterval: timeout - elapsed,
+        ),
+      );
       if (listResult.entries.isNotEmpty) {
         final finalElapsed = stopwatch.elapsed;
         printOnFailure(
