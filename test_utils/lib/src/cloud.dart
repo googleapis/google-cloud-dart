@@ -74,6 +74,8 @@ Future<List<LogEntry>> waitForLogs(
       }
       first = false;
       final elapsed = stopwatch.elapsed;
+      final maxRetryInterval = timeout - elapsed;
+      if (maxRetryInterval <= Duration.zero) break;
       printOnFailure(
         '[waitForLogs] Waiting for logs matching "$filter"... '
         'elapsed: ${elapsed.inSeconds}s (attempt $attempt)',
@@ -85,7 +87,7 @@ Future<List<LogEntry>> waitForLogs(
         retry: ExponentialRetry.onCodes(
           const [Code.resourceExhausted, Code.unavailable],
           maxDelay: const Duration(seconds: 5),
-          maxRetryInterval: timeout - elapsed,
+          maxRetryInterval: maxRetryInterval,
         ),
       );
       if (listResult.entries.isNotEmpty) {
