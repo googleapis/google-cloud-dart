@@ -12,9 +12,10 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+import 'dart:async';
 import 'dart:math';
 
-import 'package:clock/clock.dart';
+import 'package:clock/clock.dart' as clock_lib;
 import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
 
@@ -29,7 +30,7 @@ sealed class RetryRunner {
 
   /// Runs [body], retrying it while it fails with an error that
   /// [isRetryable] accepts and the retry budget allows.
-  Future<T> run<T>(Future<T> Function() body, {Clock clock = const Clock()});
+  Future<T> run<T>(Future<T> Function() body);
 
   /// Whether a failure with [error] should be retried.
   ///
@@ -37,7 +38,7 @@ sealed class RetryRunner {
   bool isRetryable(Exception error);
 
   /// A sequence of wait durations for retries or reconnections.
-  Iterable<Duration> delays({Clock clock = const Clock(), Random? random});
+  Iterable<Duration> delays();
 }
 
 /// Generates a sequence of delays for exponential backoff.
@@ -100,9 +101,10 @@ Iterable<Duration> delaySequence({
   required Duration maxDelay,
   required double delayMultiplier,
   double jitter = 0.0,
-  Clock clock = const Clock(),
+  clock_lib.Clock? clock,
   Random? random,
 }) {
+  clock ??= clock_lib.clock;
   final noRetriesAfter = maxRetryInterval == null
       ? null
       : clock.fromNowBy(maxRetryInterval);
@@ -125,7 +127,7 @@ Iterable<Duration> _delaySequence({
   required Duration maxDelay,
   required double delayMultiplier,
   required double jitter,
-  required Clock clock,
+  required clock_lib.Clock clock,
   required Random? random,
 }) sync* {
   var reachedMax = false;
@@ -174,17 +176,13 @@ final class NoRetry extends RetryRunner {
   const NoRetry();
 
   @override
-  Future<T> run<T>(
-    Future<T> Function() body, {
-    Clock clock = const Clock(),
-  }) async => body();
+  Future<T> run<T>(Future<T> Function() body) async => body();
 
   @override
   bool isRetryable(Exception error) => false;
 
   @override
-  Iterable<Duration> delays({Clock clock = const Clock(), Random? random}) =>
-      const [];
+  Iterable<Duration> delays() => const [];
 
   @override
   String toString() => 'NoRetry()';
@@ -311,7 +309,8 @@ final class ExponentialRetry extends RetryRunner {
   /// and [Code.alreadyExists] (409), can't be told apart.
   ///
   /// A failure to communicate with the service ([http.ClientException]) counts
-  /// as [Code.unavailable], which is how gRPC reports it.
+  /// as [Code.unavailable], and an attempt that timed out ([TimeoutException])
+  /// counts as [Code.deadlineExceeded], which is how gRPC reports them.
   const ExponentialRetry.onCodes(
     List<Code> retryableCodes, {
     this.maxRetries,
@@ -330,24 +329,18 @@ final class ExponentialRetry extends RetryRunner {
   };
 
   @override
-  Iterable<Duration> delays({Clock clock = const Clock(), Random? random}) =>
-      delaySequence(
-        maxRetries: maxRetries,
-        maxRetryInterval: maxRetryInterval,
-        initialDelay: initialDelay,
-        maxDelay: maxDelay,
-        delayMultiplier: delayMultiplier,
-        jitter: 1.0,
-        clock: clock,
-        random: random,
-      );
+  Iterable<Duration> delays() => delaySequence(
+    maxRetries: maxRetries,
+    maxRetryInterval: maxRetryInterval,
+    initialDelay: initialDelay,
+    maxDelay: maxDelay,
+    delayMultiplier: delayMultiplier,
+    jitter: 1.0,
+  );
 
   @override
-  Future<T> run<T>(
-    Future<T> Function() body, {
-    Clock clock = const Clock(),
-  }) async {
-    final iterator = delays(clock: clock).iterator;
+  Future<T> run<T>(Future<T> Function() body) async {
+    final iterator = delays().iterator;
 
     while (true) {
       try {
@@ -404,6 +397,8 @@ const _statusCodes = <String, (int, int)>{
 @visibleForTesting
 bool matchesStatusCode(Object error, Iterable<Code> codes) {
   switch (error) {
+    case TimeoutException():
+      return codes.contains(Code.deadlineExceeded);
     case http.ClientException():
       return codes.contains(Code.unavailable);
     case ServiceException(:final status, :final statusCode):

@@ -19,36 +19,36 @@ import 'package:test/test.dart';
 
 void main() {
   test('pack into and from Duration', () {
-    final duration = Duration(seconds: 10, nanos: 100);
+    final duration = WktDuration(seconds: 10, nanos: 100);
 
-    final any = Any(json: {})..packInto(duration);
+    final any = WktAny(json: {})..packInto(duration);
     expect(any.typeName, 'google.protobuf.Duration');
 
-    final actual = any.unpackFrom(Duration.fromJson);
+    final actual = any.unpackFrom(WktDuration.fromJson);
 
     expect(actual.seconds, 10);
     expect(actual.nanos, 100);
   });
 
   test('json round-tripping', () {
-    final duration = Duration(seconds: 10, nanos: 100);
+    final duration = WktDuration(seconds: 10, nanos: 100);
 
-    final any = Any(json: {})..packInto(duration);
+    final any = WktAny(json: {})..packInto(duration);
 
-    final anyCopy = Any.fromJson(any.toJson());
-    final actual = anyCopy.unpackFrom(Duration.fromJson);
+    final anyCopy = WktAny.fromJson(any.toJson());
+    final actual = anyCopy.unpackFrom(WktDuration.fromJson);
 
     expect(actual.seconds, 10);
     expect(actual.nanos, 100);
   });
 
   test('pack into and from FieldMask', () {
-    final fieldMask = FieldMask(paths: ['foo', 'bar']);
+    final fieldMask = WktFieldMask(paths: ['foo', 'bar']);
 
-    final any = Any(json: {})..packInto(fieldMask);
+    final any = WktAny(json: {})..packInto(fieldMask);
     expect(any.typeName, 'google.protobuf.FieldMask');
 
-    final actual = any.unpackFrom(FieldMask.fromJson);
+    final actual = any.unpackFrom(WktFieldMask.fromJson);
 
     expect(actual.paths, isNotEmpty);
     expect(actual.paths.join('|'), 'foo|bar');
@@ -65,7 +65,7 @@ void main() {
   }
 }''';
     final json = jsonDecode(data);
-    final any = Any.fromJson(json as Map<String, dynamic>);
+    final any = WktAny.fromJson(json as Map<String, dynamic>);
 
     expect(any.typeName, 'google.rpc.ErrorInfo');
   });
@@ -76,7 +76,7 @@ void main() {
   "foo": "bar"
 }''';
     final json = jsonDecode(data);
-    final any = Any.fromJson(json as Map<String, dynamic>);
+    final any = WktAny.fromJson(json as Map<String, dynamic>);
 
     expect(any.typeName, equals('www.cheese.com/google.rpc.ErrorInfo'));
   });

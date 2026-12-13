@@ -29,7 +29,7 @@ import 'package:google_cloud_secretmanager_v1/secretmanager.dart';
 import 'package:google_cloud_secretmanager_v1/testing.dart';
 
 final fake = FakeSecretManagerService(
-  enableManagedRotation: (request, {retry}) async {
+  enableManagedRotation: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return SecretVersion();
   },
@@ -52,6 +52,7 @@ final class MyFakeSecretManagerService extends FakeSecretManagerService {
   Future<SecretVersion> enableManagedRotation(
     EnableManagedRotationRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     // Assert request contents here if needed.
     return SecretVersion();
@@ -75,7 +76,7 @@ Future<void> functionUnderTest(SecretManagerService service) async {
 void main() {
   test('test', () async {
     final fake = FakeSecretManagerService(
-      enableManagedRotation: (request, {retry}) async {
+      enableManagedRotation: (request, {retry, timeout}) async {
           // Assert request contents here.
           return SecretVersion();
       },

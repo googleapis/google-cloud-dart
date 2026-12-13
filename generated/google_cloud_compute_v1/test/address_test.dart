@@ -18,7 +18,7 @@ library;
 
 import 'dart:math';
 
-import 'package:google_cloud_compute_v1/compute.dart' hide Duration, Tags;
+import 'package:google_cloud_compute_v1/compute.dart' hide Tags;
 import 'package:googleapis_auth/auth_io.dart' as auth;
 import 'package:test/test.dart';
 import 'package:test_utils/cloud.dart';

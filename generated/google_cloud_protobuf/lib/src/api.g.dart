@@ -45,7 +45,7 @@ part 'protobuf.p.dart';
 /// strongly discouraged. This message does not reliability preserve all
 /// information necessary to model the schema and preserve semantics. Instead
 /// make use of FileDescriptorSet which preserves the necessary information.
-final class Api extends ProtoMessage {
+final class WktApi extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Api';
 
   /// The fully qualified name of this interface, including package name
@@ -53,10 +53,10 @@ final class Api extends ProtoMessage {
   final String name;
 
   /// The methods of this interface, in unspecified order.
-  final List<Method> methods;
+  final List<WktMethod> methods;
 
   /// Any metadata attached to the interface.
-  final List<Option> options;
+  final List<WktOption> options;
 
   /// A version string for this interface. If specified, must have the form
   /// `major-version.minor-version`, as in `1.10`. If the minor version is
@@ -81,43 +81,43 @@ final class Api extends ProtoMessage {
 
   /// Source context for the protocol buffer service represented by this
   /// message.
-  final SourceContext? sourceContext;
+  final WktSourceContext? sourceContext;
 
   /// Included interfaces. See `Mixin`.
-  final List<Mixin> mixins;
+  final List<WktMixin> mixins;
 
   /// The source syntax of the service.
-  final Syntax syntax;
+  final WktSyntax syntax;
 
   /// The source edition string, only valid when syntax is SYNTAX_EDITIONS.
   final String edition;
 
-  Api({
+  WktApi({
     this.name = '',
     this.methods = const [],
     this.options = const [],
     this.version = '',
     this.sourceContext,
     this.mixins = const [],
-    this.syntax = Syntax.$default,
+    this.syntax = WktSyntax.$default,
     this.edition = '',
   }) : super(fullyQualifiedName);
 
-  factory Api.fromJson(Object? j) {
+  factory WktApi.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
-    return Api(
+    return WktApi(
       name: switch (json['name']) {
         null => '',
         Object $1 => decodeString($1),
       },
       methods: switch (json['methods']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Method.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktMethod.fromJson(i)],
         _ => throw const FormatException('"methods" is not a list'),
       },
       options: switch (json['options']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Option.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktOption.fromJson(i)],
         _ => throw const FormatException('"options" is not a list'),
       },
       version: switch (json['version']) {
@@ -126,16 +126,16 @@ final class Api extends ProtoMessage {
       },
       sourceContext: switch (json['sourceContext']) {
         null => null,
-        Object $1 => SourceContext.fromJson($1),
+        Object $1 => WktSourceContext.fromJson($1),
       },
       mixins: switch (json['mixins']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Mixin.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktMixin.fromJson(i)],
         _ => throw const FormatException('"mixins" is not a list'),
       },
       syntax: switch (json['syntax']) {
-        null => Syntax.$default,
-        Object $1 => Syntax.fromJson($1),
+        null => WktSyntax.$default,
+        Object $1 => WktSyntax.fromJson($1),
       },
       edition: switch (json['edition']) {
         null => '',
@@ -174,7 +174,7 @@ final class Api extends ProtoMessage {
 /// strongly discouraged. This message does not reliability preserve all
 /// information necessary to model the schema and preserve semantics. Instead
 /// make use of FileDescriptorSet which preserves the necessary information.
-final class Method extends ProtoMessage {
+final class WktMethod extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Method';
 
   /// The simple name of this method.
@@ -193,13 +193,13 @@ final class Method extends ProtoMessage {
   final bool responseStreaming;
 
   /// Any metadata attached to the method.
-  final List<Option> options;
+  final List<WktOption> options;
 
   /// The source syntax of this method.
   ///
   /// This field should be ignored, instead the syntax should be inherited from
   /// Api. This is similar to Field and EnumValue.
-  final Syntax syntax;
+  final WktSyntax syntax;
 
   /// The source edition string, only valid when syntax is SYNTAX_EDITIONS.
   ///
@@ -207,20 +207,20 @@ final class Method extends ProtoMessage {
   /// Api. This is similar to Field and EnumValue.
   final String edition;
 
-  Method({
+  WktMethod({
     this.name = '',
     this.requestTypeUrl = '',
     this.requestStreaming = false,
     this.responseTypeUrl = '',
     this.responseStreaming = false,
     this.options = const [],
-    this.syntax = Syntax.$default,
+    this.syntax = WktSyntax.$default,
     this.edition = '',
   }) : super(fullyQualifiedName);
 
-  factory Method.fromJson(Object? j) {
+  factory WktMethod.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
-    return Method(
+    return WktMethod(
       name: switch (json['name']) {
         null => '',
         Object $1 => decodeString($1),
@@ -243,12 +243,12 @@ final class Method extends ProtoMessage {
       },
       options: switch (json['options']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Option.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktOption.fromJson(i)],
         _ => throw const FormatException('"options" is not a list'),
       },
       syntax: switch (json['syntax']) {
-        null => Syntax.$default,
-        Object $1 => Syntax.fromJson($1),
+        null => WktSyntax.$default,
+        Object $1 => WktSyntax.fromJson($1),
       },
       edition: switch (json['edition']) {
         null => '',
@@ -362,7 +362,7 @@ final class Method extends ProtoMessage {
 ///       }
 ///       ...
 ///     }
-final class Mixin extends ProtoMessage {
+final class WktMixin extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Mixin';
 
   /// The fully qualified name of the interface which is included.
@@ -372,11 +372,11 @@ final class Mixin extends ProtoMessage {
   /// are rooted.
   final String root;
 
-  Mixin({this.name = '', this.root = ''}) : super(fullyQualifiedName);
+  WktMixin({this.name = '', this.root = ''}) : super(fullyQualifiedName);
 
-  factory Mixin.fromJson(Object? j) {
+  factory WktMixin.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
-    return Mixin(
+    return WktMixin(
       name: switch (json['name']) {
         null => '',
         Object $1 => decodeString($1),
@@ -459,7 +459,7 @@ final class Mixin extends ProtoMessage {
 /// encoded in JSON format as "3s", while 3 seconds and 1 nanosecond should
 /// be expressed in JSON format as "3.000000001s", and 3 seconds and 1
 /// microsecond should be expressed in JSON format as "3.000001s".
-final class Duration extends ProtoMessage {
+final class WktDuration extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Duration';
 
   /// Signed seconds of the span of time. Must be from -315,576,000,000
@@ -475,14 +475,14 @@ final class Duration extends ProtoMessage {
   /// to +999,999,999 inclusive.
   final int nanos;
 
-  Duration({this.seconds = 0, this.nanos = 0}) : super(fullyQualifiedName) {
+  WktDuration({this.seconds = 0, this.nanos = 0}) : super(fullyQualifiedName) {
     _validate();
   }
 
-  factory Duration.fromJson(Object? json) => _DurationHelper.decode(json);
+  factory WktDuration.fromJson(Object? json) => _WktDurationHelper.decode(json);
 
   @override
-  Object toJson() => _DurationHelper.encode(this);
+  Object toJson() => _WktDurationHelper.encode(this);
 
   @override
   String toString() {
@@ -498,12 +498,12 @@ final class Duration extends ProtoMessage {
 ///     service Foo {
 ///       rpc Bar(google.protobuf.Empty) returns (google.protobuf.Empty);
 ///     }
-final class Empty extends ProtoMessage {
+final class WktEmpty extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Empty';
 
-  Empty() : super(fullyQualifiedName);
+  WktEmpty() : super(fullyQualifiedName);
 
-  factory Empty.fromJson(Object? _) => Empty();
+  factory WktEmpty.fromJson(Object? _) => WktEmpty();
 
   @override
   Object toJson() => {};
@@ -709,18 +709,19 @@ final class Empty extends ProtoMessage {
 /// The implementation of any API method which has a FieldMask type field in the
 /// request should verify the included field paths, and return an
 /// `INVALID_ARGUMENT` error if any path is unmappable.
-final class FieldMask extends ProtoMessage {
+final class WktFieldMask extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.FieldMask';
 
   /// The set of field mask paths.
   final List<String> paths;
 
-  FieldMask({this.paths = const []}) : super(fullyQualifiedName);
+  WktFieldMask({this.paths = const []}) : super(fullyQualifiedName);
 
-  factory FieldMask.fromJson(Object? json) => _FieldMaskHelper.decode(json);
+  factory WktFieldMask.fromJson(Object? json) =>
+      _WktFieldMaskHelper.decode(json);
 
   @override
-  Object toJson() => _FieldMaskHelper.encode(this);
+  Object toJson() => _WktFieldMaskHelper.encode(this);
 
   @override
   String toString() => 'FieldMask()';
@@ -728,18 +729,18 @@ final class FieldMask extends ProtoMessage {
 
 /// `SourceContext` represents information about the source of a
 /// protobuf element, like the file in which it is defined.
-final class SourceContext extends ProtoMessage {
+final class WktSourceContext extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.SourceContext';
 
   /// The path-qualified name of the .proto file that contained the associated
   /// protobuf element.  For example: `"google/protobuf/source_context.proto"`.
   final String fileName;
 
-  SourceContext({this.fileName = ''}) : super(fullyQualifiedName);
+  WktSourceContext({this.fileName = ''}) : super(fullyQualifiedName);
 
-  factory SourceContext.fromJson(Object? j) {
+  factory WktSourceContext.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
-    return SourceContext(
+    return WktSourceContext(
       fileName: switch (json['fileName']) {
         null => '',
         Object $1 => decodeString($1),
@@ -770,36 +771,37 @@ final class SourceContext extends ProtoMessage {
 ///
 /// If you do not intend to parse arbitrary JSON into your message, a custom
 /// typed message should be preferred instead of using this type.
-final class Struct extends ProtoMessage {
+final class WktStruct extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Struct';
 
   /// Unordered map of dynamically typed values.
-  final Map<String, Value> fields;
+  final Map<String, WktValue> fields;
 
-  Struct({this.fields = const {}}) : super(fullyQualifiedName);
+  WktStruct({this.fields = const {}}) : super(fullyQualifiedName);
 
-  factory Struct.fromJson(Object? json) => _StructHelper.decode(json);
+  factory WktStruct.fromJson(Object? json) => _WktStructHelper.decode(json);
 
   @override
-  Object toJson() => _StructHelper.encode(this);
+  Object toJson() => _WktStructHelper.encode(this);
 
   @override
   String toString() => 'Struct()';
 }
 
 /// Represents a JSON array.
-final class ListValue extends ProtoMessage {
+final class WktListValue extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.ListValue';
 
   /// Repeated field of dynamically typed values.
-  final List<Value> values;
+  final List<WktValue> values;
 
-  ListValue({this.values = const []}) : super(fullyQualifiedName);
+  WktListValue({this.values = const []}) : super(fullyQualifiedName);
 
-  factory ListValue.fromJson(Object? json) => _ListValueHelper.decode(json);
+  factory WktListValue.fromJson(Object? json) =>
+      _WktListValueHelper.decode(json);
 
   @override
-  Object toJson() => _ListValueHelper.encode(this);
+  Object toJson() => _WktListValueHelper.encode(this);
 
   @override
   String toString() => 'ListValue()';
@@ -894,7 +896,7 @@ final class ListValue extends ProtoMessage {
 /// the Joda Time's [`ISODateTimeFormat.dateTime()`](
 /// http://joda-time.sourceforge.net/apidocs/org/joda/time/format/ISODateTimeFormat.html#dateTime()
 /// ) to obtain a formatter capable of generating timestamps in this format.
-final class Timestamp extends ProtoMessage {
+final class WktTimestamp extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Timestamp';
 
   /// Represents seconds of UTC time since Unix epoch 1970-01-01T00:00:00Z. Must
@@ -909,14 +911,15 @@ final class Timestamp extends ProtoMessage {
   /// inclusive.
   final int nanos;
 
-  Timestamp({this.seconds = 0, this.nanos = 0}) : super(fullyQualifiedName) {
+  WktTimestamp({this.seconds = 0, this.nanos = 0}) : super(fullyQualifiedName) {
     _validate();
   }
 
-  factory Timestamp.fromJson(Object? json) => _TimestampHelper.decode(json);
+  factory WktTimestamp.fromJson(Object? json) =>
+      _WktTimestampHelper.decode(json);
 
   @override
-  Object toJson() => _TimestampHelper.encode(this);
+  Object toJson() => _WktTimestampHelper.encode(this);
 
   @override
   String toString() {
@@ -931,50 +934,50 @@ final class Timestamp extends ProtoMessage {
 /// discouraged. This message does not reliability preserve all information
 /// necessary to model the schema and preserve semantics. Instead make use of
 /// FileDescriptorSet which preserves the necessary information.
-final class Type extends ProtoMessage {
+final class WktType extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Type';
 
   /// The fully qualified message name.
   final String name;
 
   /// The list of fields.
-  final List<Field> fields;
+  final List<WktField> fields;
 
   /// The list of types appearing in `oneof` definitions in this type.
   final List<String> oneofs;
 
   /// The protocol buffer options.
-  final List<Option> options;
+  final List<WktOption> options;
 
   /// The source context.
-  final SourceContext? sourceContext;
+  final WktSourceContext? sourceContext;
 
   /// The source syntax.
-  final Syntax syntax;
+  final WktSyntax syntax;
 
   /// The source edition string, only valid when syntax is SYNTAX_EDITIONS.
   final String edition;
 
-  Type({
+  WktType({
     this.name = '',
     this.fields = const [],
     this.oneofs = const [],
     this.options = const [],
     this.sourceContext,
-    this.syntax = Syntax.$default,
+    this.syntax = WktSyntax.$default,
     this.edition = '',
   }) : super(fullyQualifiedName);
 
-  factory Type.fromJson(Object? j) {
+  factory WktType.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
-    return Type(
+    return WktType(
       name: switch (json['name']) {
         null => '',
         Object $1 => decodeString($1),
       },
       fields: switch (json['fields']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Field.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktField.fromJson(i)],
         _ => throw const FormatException('"fields" is not a list'),
       },
       oneofs: switch (json['oneofs']) {
@@ -984,16 +987,16 @@ final class Type extends ProtoMessage {
       },
       options: switch (json['options']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Option.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktOption.fromJson(i)],
         _ => throw const FormatException('"options" is not a list'),
       },
       sourceContext: switch (json['sourceContext']) {
         null => null,
-        Object $1 => SourceContext.fromJson($1),
+        Object $1 => WktSourceContext.fromJson($1),
       },
       syntax: switch (json['syntax']) {
-        null => Syntax.$default,
-        Object $1 => Syntax.fromJson($1),
+        null => WktSyntax.$default,
+        Object $1 => WktSyntax.fromJson($1),
       },
       edition: switch (json['edition']) {
         null => '',
@@ -1030,14 +1033,14 @@ final class Type extends ProtoMessage {
 /// strongly discouraged. This message does not reliability preserve all
 /// information necessary to model the schema and preserve semantics. Instead
 /// make use of FileDescriptorSet which preserves the necessary information.
-final class Field extends ProtoMessage {
+final class WktField extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Field';
 
   /// The field type.
-  final Field_Kind kind;
+  final WktField_Kind kind;
 
   /// The field cardinality.
-  final Field_Cardinality cardinality;
+  final WktField_Cardinality cardinality;
 
   /// The field number.
   final int number;
@@ -1057,7 +1060,7 @@ final class Field extends ProtoMessage {
   final bool packed;
 
   /// The protocol buffer options.
-  final List<Option> options;
+  final List<WktOption> options;
 
   /// The field JSON name.
   final String jsonName;
@@ -1065,9 +1068,9 @@ final class Field extends ProtoMessage {
   /// The string value of the default value of this field. Proto2 syntax only.
   final String defaultValue;
 
-  Field({
-    this.kind = Field_Kind.$default,
-    this.cardinality = Field_Cardinality.$default,
+  WktField({
+    this.kind = WktField_Kind.$default,
+    this.cardinality = WktField_Cardinality.$default,
     this.number = 0,
     this.name = '',
     this.typeUrl = '',
@@ -1078,16 +1081,16 @@ final class Field extends ProtoMessage {
     this.defaultValue = '',
   }) : super(fullyQualifiedName);
 
-  factory Field.fromJson(Object? j) {
+  factory WktField.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
-    return Field(
+    return WktField(
       kind: switch (json['kind']) {
-        null => Field_Kind.$default,
-        Object $1 => Field_Kind.fromJson($1),
+        null => WktField_Kind.$default,
+        Object $1 => WktField_Kind.fromJson($1),
       },
       cardinality: switch (json['cardinality']) {
-        null => Field_Cardinality.$default,
-        Object $1 => Field_Cardinality.fromJson($1),
+        null => WktField_Cardinality.$default,
+        Object $1 => WktField_Cardinality.fromJson($1),
       },
       number: switch (json['number']) {
         null => 0,
@@ -1111,7 +1114,7 @@ final class Field extends ProtoMessage {
       },
       options: switch (json['options']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Option.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktOption.fromJson(i)],
         _ => throw const FormatException('"options" is not a list'),
       },
       jsonName: switch (json['jsonName']) {
@@ -1157,70 +1160,70 @@ final class Field extends ProtoMessage {
 }
 
 /// Basic field types.
-final class Field_Kind extends ProtoEnum {
+final class WktField_Kind extends ProtoEnum {
   /// Field type unknown.
-  static const typeUnknown = Field_Kind('TYPE_UNKNOWN');
+  static const typeUnknown = WktField_Kind('TYPE_UNKNOWN');
 
   /// Field type double.
-  static const typeDouble = Field_Kind('TYPE_DOUBLE');
+  static const typeDouble = WktField_Kind('TYPE_DOUBLE');
 
   /// Field type float.
-  static const typeFloat = Field_Kind('TYPE_FLOAT');
+  static const typeFloat = WktField_Kind('TYPE_FLOAT');
 
   /// Field type int64.
-  static const typeInt64 = Field_Kind('TYPE_INT64');
+  static const typeInt64 = WktField_Kind('TYPE_INT64');
 
   /// Field type uint64.
-  static const typeUint64 = Field_Kind('TYPE_UINT64');
+  static const typeUint64 = WktField_Kind('TYPE_UINT64');
 
   /// Field type int32.
-  static const typeInt32 = Field_Kind('TYPE_INT32');
+  static const typeInt32 = WktField_Kind('TYPE_INT32');
 
   /// Field type fixed64.
-  static const typeFixed64 = Field_Kind('TYPE_FIXED64');
+  static const typeFixed64 = WktField_Kind('TYPE_FIXED64');
 
   /// Field type fixed32.
-  static const typeFixed32 = Field_Kind('TYPE_FIXED32');
+  static const typeFixed32 = WktField_Kind('TYPE_FIXED32');
 
   /// Field type bool.
-  static const typeBool = Field_Kind('TYPE_BOOL');
+  static const typeBool = WktField_Kind('TYPE_BOOL');
 
   /// Field type string.
-  static const typeString = Field_Kind('TYPE_STRING');
+  static const typeString = WktField_Kind('TYPE_STRING');
 
   /// Field type group. Proto2 syntax only, and deprecated.
-  static const typeGroup = Field_Kind('TYPE_GROUP');
+  static const typeGroup = WktField_Kind('TYPE_GROUP');
 
   /// Field type message.
-  static const typeMessage = Field_Kind('TYPE_MESSAGE');
+  static const typeMessage = WktField_Kind('TYPE_MESSAGE');
 
   /// Field type bytes.
-  static const typeBytes = Field_Kind('TYPE_BYTES');
+  static const typeBytes = WktField_Kind('TYPE_BYTES');
 
   /// Field type uint32.
-  static const typeUint32 = Field_Kind('TYPE_UINT32');
+  static const typeUint32 = WktField_Kind('TYPE_UINT32');
 
   /// Field type enum.
-  static const typeEnum = Field_Kind('TYPE_ENUM');
+  static const typeEnum = WktField_Kind('TYPE_ENUM');
 
   /// Field type sfixed32.
-  static const typeSfixed32 = Field_Kind('TYPE_SFIXED32');
+  static const typeSfixed32 = WktField_Kind('TYPE_SFIXED32');
 
   /// Field type sfixed64.
-  static const typeSfixed64 = Field_Kind('TYPE_SFIXED64');
+  static const typeSfixed64 = WktField_Kind('TYPE_SFIXED64');
 
   /// Field type sint32.
-  static const typeSint32 = Field_Kind('TYPE_SINT32');
+  static const typeSint32 = WktField_Kind('TYPE_SINT32');
 
   /// Field type sint64.
-  static const typeSint64 = Field_Kind('TYPE_SINT64');
+  static const typeSint64 = WktField_Kind('TYPE_SINT64');
 
-  /// The default value for [Field_Kind].
+  /// The default value for [WktField_Kind].
   static const $default = typeUnknown;
 
-  const Field_Kind(super.value);
+  const WktField_Kind(super.value);
 
-  factory Field_Kind.fromJson(Object? json) => Field_Kind(json as String);
+  factory WktField_Kind.fromJson(Object? json) => WktField_Kind(json as String);
 
   bool get isNotDefault => this != $default;
 
@@ -1229,26 +1232,32 @@ final class Field_Kind extends ProtoEnum {
 }
 
 /// Whether a field is optional, required, or repeated.
-final class Field_Cardinality extends ProtoEnum {
+final class WktField_Cardinality extends ProtoEnum {
   /// For fields with unknown cardinality.
-  static const cardinalityUnknown = Field_Cardinality('CARDINALITY_UNKNOWN');
+  static const cardinalityUnknown = WktField_Cardinality('CARDINALITY_UNKNOWN');
 
   /// For optional fields.
-  static const cardinalityOptional = Field_Cardinality('CARDINALITY_OPTIONAL');
+  static const cardinalityOptional = WktField_Cardinality(
+    'CARDINALITY_OPTIONAL',
+  );
 
   /// For required fields. Proto2 syntax only.
-  static const cardinalityRequired = Field_Cardinality('CARDINALITY_REQUIRED');
+  static const cardinalityRequired = WktField_Cardinality(
+    'CARDINALITY_REQUIRED',
+  );
 
   /// For repeated fields.
-  static const cardinalityRepeated = Field_Cardinality('CARDINALITY_REPEATED');
+  static const cardinalityRepeated = WktField_Cardinality(
+    'CARDINALITY_REPEATED',
+  );
 
-  /// The default value for [Field_Cardinality].
+  /// The default value for [WktField_Cardinality].
   static const $default = cardinalityUnknown;
 
-  const Field_Cardinality(super.value);
+  const WktField_Cardinality(super.value);
 
-  factory Field_Cardinality.fromJson(Object? json) =>
-      Field_Cardinality(json as String);
+  factory WktField_Cardinality.fromJson(Object? json) =>
+      WktField_Cardinality(json as String);
 
   bool get isNotDefault => this != $default;
 
@@ -1262,60 +1271,60 @@ final class Field_Cardinality extends ProtoEnum {
 /// strongly discouraged. This message does not reliability preserve all
 /// information necessary to model the schema and preserve semantics. Instead
 /// make use of FileDescriptorSet which preserves the necessary information.
-final class Enum extends ProtoMessage {
+final class WktEnum extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Enum';
 
   /// Enum type name.
   final String name;
 
   /// Enum value definitions.
-  final List<EnumValue> enumvalue;
+  final List<WktEnumValue> enumvalue;
 
   /// Protocol buffer options.
-  final List<Option> options;
+  final List<WktOption> options;
 
   /// The source context.
-  final SourceContext? sourceContext;
+  final WktSourceContext? sourceContext;
 
   /// The source syntax.
-  final Syntax syntax;
+  final WktSyntax syntax;
 
   /// The source edition string, only valid when syntax is SYNTAX_EDITIONS.
   final String edition;
 
-  Enum({
+  WktEnum({
     this.name = '',
     this.enumvalue = const [],
     this.options = const [],
     this.sourceContext,
-    this.syntax = Syntax.$default,
+    this.syntax = WktSyntax.$default,
     this.edition = '',
   }) : super(fullyQualifiedName);
 
-  factory Enum.fromJson(Object? j) {
+  factory WktEnum.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
-    return Enum(
+    return WktEnum(
       name: switch (json['name']) {
         null => '',
         Object $1 => decodeString($1),
       },
       enumvalue: switch (json['enumvalue']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) EnumValue.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktEnumValue.fromJson(i)],
         _ => throw const FormatException('"enumvalue" is not a list'),
       },
       options: switch (json['options']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Option.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktOption.fromJson(i)],
         _ => throw const FormatException('"options" is not a list'),
       },
       sourceContext: switch (json['sourceContext']) {
         null => null,
-        Object $1 => SourceContext.fromJson($1),
+        Object $1 => WktSourceContext.fromJson($1),
       },
       syntax: switch (json['syntax']) {
-        null => Syntax.$default,
-        Object $1 => Syntax.fromJson($1),
+        null => WktSyntax.$default,
+        Object $1 => WktSyntax.fromJson($1),
       },
       edition: switch (json['edition']) {
         null => '',
@@ -1352,7 +1361,7 @@ final class Enum extends ProtoMessage {
 /// strongly discouraged. This message does not reliability preserve all
 /// information necessary to model the schema and preserve semantics. Instead
 /// make use of FileDescriptorSet which preserves the necessary information.
-final class EnumValue extends ProtoMessage {
+final class WktEnumValue extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.EnumValue';
 
   /// Enum value name.
@@ -1362,14 +1371,14 @@ final class EnumValue extends ProtoMessage {
   final int number;
 
   /// Protocol buffer options.
-  final List<Option> options;
+  final List<WktOption> options;
 
-  EnumValue({this.name = '', this.number = 0, this.options = const []})
+  WktEnumValue({this.name = '', this.number = 0, this.options = const []})
     : super(fullyQualifiedName);
 
-  factory EnumValue.fromJson(Object? j) {
+  factory WktEnumValue.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
-    return EnumValue(
+    return WktEnumValue(
       name: switch (json['name']) {
         null => '',
         Object $1 => decodeString($1),
@@ -1380,7 +1389,7 @@ final class EnumValue extends ProtoMessage {
       },
       options: switch (json['options']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Option.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktOption.fromJson(i)],
         _ => throw const FormatException('"options" is not a list'),
       },
     );
@@ -1406,7 +1415,7 @@ final class EnumValue extends ProtoMessage {
 /// New usages of this message as an alternative to FileOptions, MessageOptions,
 /// FieldOptions, EnumOptions, EnumValueOptions, ServiceOptions, or MethodOptions
 /// are strongly discouraged.
-final class Option extends ProtoMessage {
+final class WktOption extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Option';
 
   /// The option's name. For protobuf built-in options (options defined in
@@ -1419,20 +1428,20 @@ final class Option extends ProtoMessage {
   /// the corresponding wrapper type defined in google/protobuf/wrappers.proto
   /// should be used. If the value is an enum, it should be stored as an int32
   /// value using the google.protobuf.Int32Value type.
-  final Any? value;
+  final WktAny? value;
 
-  Option({this.name = '', this.value}) : super(fullyQualifiedName);
+  WktOption({this.name = '', this.value}) : super(fullyQualifiedName);
 
-  factory Option.fromJson(Object? j) {
+  factory WktOption.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
-    return Option(
+    return WktOption(
       name: switch (json['name']) {
         null => '',
         Object $1 => decodeString($1),
       },
       value: switch (json['value']) {
         null => null,
-        Object $1 => Any.fromJson($1),
+        Object $1 => WktAny.fromJson($1),
       },
     );
   }
@@ -1456,18 +1465,19 @@ final class Option extends ProtoMessage {
 ///
 /// Not recommended for use in new APIs, but still useful for legacy APIs and
 /// has no plan to be removed.
-final class DoubleValue extends ProtoMessage {
+final class WktDoubleValue extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.DoubleValue';
 
   /// The double value.
   final double value;
 
-  DoubleValue({this.value = 0}) : super(fullyQualifiedName);
+  WktDoubleValue({this.value = 0}) : super(fullyQualifiedName);
 
-  factory DoubleValue.fromJson(Object? json) => _DoubleValueHelper.decode(json);
+  factory WktDoubleValue.fromJson(Object? json) =>
+      _WktDoubleValueHelper.decode(json);
 
   @override
-  Object toJson() => _DoubleValueHelper.encode(this);
+  Object toJson() => _WktDoubleValueHelper.encode(this);
 
   @override
   String toString() {
@@ -1482,18 +1492,19 @@ final class DoubleValue extends ProtoMessage {
 ///
 /// Not recommended for use in new APIs, but still useful for legacy APIs and
 /// has no plan to be removed.
-final class FloatValue extends ProtoMessage {
+final class WktFloatValue extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.FloatValue';
 
   /// The float value.
   final double value;
 
-  FloatValue({this.value = 0}) : super(fullyQualifiedName);
+  WktFloatValue({this.value = 0}) : super(fullyQualifiedName);
 
-  factory FloatValue.fromJson(Object? json) => _FloatValueHelper.decode(json);
+  factory WktFloatValue.fromJson(Object? json) =>
+      _WktFloatValueHelper.decode(json);
 
   @override
-  Object toJson() => _FloatValueHelper.encode(this);
+  Object toJson() => _WktFloatValueHelper.encode(this);
 
   @override
   String toString() {
@@ -1508,18 +1519,19 @@ final class FloatValue extends ProtoMessage {
 ///
 /// Not recommended for use in new APIs, but still useful for legacy APIs and
 /// has no plan to be removed.
-final class Int64Value extends ProtoMessage {
+final class WktInt64Value extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Int64Value';
 
   /// The int64 value.
   final int value;
 
-  Int64Value({this.value = 0}) : super(fullyQualifiedName);
+  WktInt64Value({this.value = 0}) : super(fullyQualifiedName);
 
-  factory Int64Value.fromJson(Object? json) => _Int64ValueHelper.decode(json);
+  factory WktInt64Value.fromJson(Object? json) =>
+      _WktInt64ValueHelper.decode(json);
 
   @override
-  Object toJson() => _Int64ValueHelper.encode(this);
+  Object toJson() => _WktInt64ValueHelper.encode(this);
 
   @override
   String toString() {
@@ -1534,20 +1546,21 @@ final class Int64Value extends ProtoMessage {
 ///
 /// Not recommended for use in new APIs, but still useful for legacy APIs and
 /// has no plan to be removed.
-final class Uint64Value extends ProtoMessage {
+final class WktUint64Value extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.UInt64Value';
 
   /// The uint64 value.
   final BigInt value;
 
-  Uint64Value({BigInt? value})
+  WktUint64Value({BigInt? value})
     : value = value ?? BigInt.zero,
       super(fullyQualifiedName);
 
-  factory Uint64Value.fromJson(Object? json) => _Uint64ValueHelper.decode(json);
+  factory WktUint64Value.fromJson(Object? json) =>
+      _WktUint64ValueHelper.decode(json);
 
   @override
-  Object toJson() => _Uint64ValueHelper.encode(this);
+  Object toJson() => _WktUint64ValueHelper.encode(this);
 
   @override
   String toString() {
@@ -1562,18 +1575,19 @@ final class Uint64Value extends ProtoMessage {
 ///
 /// Not recommended for use in new APIs, but still useful for legacy APIs and
 /// has no plan to be removed.
-final class Int32Value extends ProtoMessage {
+final class WktInt32Value extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.Int32Value';
 
   /// The int32 value.
   final int value;
 
-  Int32Value({this.value = 0}) : super(fullyQualifiedName);
+  WktInt32Value({this.value = 0}) : super(fullyQualifiedName);
 
-  factory Int32Value.fromJson(Object? json) => _Int32ValueHelper.decode(json);
+  factory WktInt32Value.fromJson(Object? json) =>
+      _WktInt32ValueHelper.decode(json);
 
   @override
-  Object toJson() => _Int32ValueHelper.encode(this);
+  Object toJson() => _WktInt32ValueHelper.encode(this);
 
   @override
   String toString() {
@@ -1588,18 +1602,19 @@ final class Int32Value extends ProtoMessage {
 ///
 /// Not recommended for use in new APIs, but still useful for legacy APIs and
 /// has no plan to be removed.
-final class Uint32Value extends ProtoMessage {
+final class WktUint32Value extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.UInt32Value';
 
   /// The uint32 value.
   final int value;
 
-  Uint32Value({this.value = 0}) : super(fullyQualifiedName);
+  WktUint32Value({this.value = 0}) : super(fullyQualifiedName);
 
-  factory Uint32Value.fromJson(Object? json) => _Uint32ValueHelper.decode(json);
+  factory WktUint32Value.fromJson(Object? json) =>
+      _WktUint32ValueHelper.decode(json);
 
   @override
-  Object toJson() => _Uint32ValueHelper.encode(this);
+  Object toJson() => _WktUint32ValueHelper.encode(this);
 
   @override
   String toString() {
@@ -1614,18 +1629,19 @@ final class Uint32Value extends ProtoMessage {
 ///
 /// Not recommended for use in new APIs, but still useful for legacy APIs and
 /// has no plan to be removed.
-final class BoolValue extends ProtoMessage {
+final class WktBoolValue extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.BoolValue';
 
   /// The bool value.
   final bool value;
 
-  BoolValue({this.value = false}) : super(fullyQualifiedName);
+  WktBoolValue({this.value = false}) : super(fullyQualifiedName);
 
-  factory BoolValue.fromJson(Object? json) => _BoolValueHelper.decode(json);
+  factory WktBoolValue.fromJson(Object? json) =>
+      _WktBoolValueHelper.decode(json);
 
   @override
-  Object toJson() => _BoolValueHelper.encode(this);
+  Object toJson() => _WktBoolValueHelper.encode(this);
 
   @override
   String toString() {
@@ -1640,18 +1656,19 @@ final class BoolValue extends ProtoMessage {
 ///
 /// Not recommended for use in new APIs, but still useful for legacy APIs and
 /// has no plan to be removed.
-final class StringValue extends ProtoMessage {
+final class WktStringValue extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.StringValue';
 
   /// The string value.
   final String value;
 
-  StringValue({this.value = ''}) : super(fullyQualifiedName);
+  WktStringValue({this.value = ''}) : super(fullyQualifiedName);
 
-  factory StringValue.fromJson(Object? json) => _StringValueHelper.decode(json);
+  factory WktStringValue.fromJson(Object? json) =>
+      _WktStringValueHelper.decode(json);
 
   @override
-  Object toJson() => _StringValueHelper.encode(this);
+  Object toJson() => _WktStringValueHelper.encode(this);
 
   @override
   String toString() {
@@ -1666,20 +1683,21 @@ final class StringValue extends ProtoMessage {
 ///
 /// Not recommended for use in new APIs, but still useful for legacy APIs and
 /// has no plan to be removed.
-final class BytesValue extends ProtoMessage {
+final class WktBytesValue extends ProtoMessage {
   static const String fullyQualifiedName = 'google.protobuf.BytesValue';
 
   /// The bytes value.
   final Uint8List value;
 
-  BytesValue({Uint8List? value})
+  WktBytesValue({Uint8List? value})
     : value = value ?? Uint8List(0),
       super(fullyQualifiedName);
 
-  factory BytesValue.fromJson(Object? json) => _BytesValueHelper.decode(json);
+  factory WktBytesValue.fromJson(Object? json) =>
+      _WktBytesValueHelper.decode(json);
 
   @override
-  Object toJson() => _BytesValueHelper.encode(this);
+  Object toJson() => _WktBytesValueHelper.encode(this);
 
   @override
   String toString() {
@@ -1697,19 +1715,20 @@ final class BytesValue extends ProtoMessage {
 /// invalid. Most ProtoJSON serializers will emit a `Value` with a `null_value`
 /// set as a JSON `null` regardless of the integer value, and so will round trip
 /// to a `0` value.
-final class NullValue extends ProtoEnum {
+final class WktNullValue extends ProtoEnum {
   /// Null value.
-  static const nullValue = NullValue('NULL_VALUE');
+  static const nullValue = WktNullValue('NULL_VALUE');
 
-  /// The default value for [NullValue].
+  /// The default value for [WktNullValue].
   static const $default = nullValue;
 
-  const NullValue(super.value);
+  const WktNullValue(super.value);
 
-  factory NullValue.fromJson(Object? json) => _NullValueHelper.decode(json);
+  factory WktNullValue.fromJson(Object? json) =>
+      _WktNullValueHelper.decode(json);
 
   @override
-  Object? toJson() => _NullValueHelper.encode(this);
+  Object? toJson() => _WktNullValueHelper.encode(this);
 
   bool get isNotDefault => this != $default;
 
@@ -1718,22 +1737,22 @@ final class NullValue extends ProtoEnum {
 }
 
 /// The syntax in which a protocol buffer element is defined.
-final class Syntax extends ProtoEnum {
+final class WktSyntax extends ProtoEnum {
   /// Syntax `proto2`.
-  static const syntaxProto2 = Syntax('SYNTAX_PROTO2');
+  static const syntaxProto2 = WktSyntax('SYNTAX_PROTO2');
 
   /// Syntax `proto3`.
-  static const syntaxProto3 = Syntax('SYNTAX_PROTO3');
+  static const syntaxProto3 = WktSyntax('SYNTAX_PROTO3');
 
   /// Syntax `editions`.
-  static const syntaxEditions = Syntax('SYNTAX_EDITIONS');
+  static const syntaxEditions = WktSyntax('SYNTAX_EDITIONS');
 
-  /// The default value for [Syntax].
+  /// The default value for [WktSyntax].
   static const $default = syntaxProto2;
 
-  const Syntax(super.value);
+  const WktSyntax(super.value);
 
-  factory Syntax.fromJson(Object? json) => Syntax(json as String);
+  factory WktSyntax.fromJson(Object? json) => WktSyntax(json as String);
 
   bool get isNotDefault => this != $default;
 

@@ -1862,7 +1862,7 @@ final class MethodSettings_LongRunning extends ProtoMessage {
 
   /// Initial delay after which the first poll request will be made.
   /// Default value: 5 seconds.
-  final Duration? initialPollDelay;
+  final WktDuration? initialPollDelay;
 
   /// Multiplier to gradually increase delay between subsequent polls until it
   /// reaches max_poll_delay.
@@ -1871,11 +1871,11 @@ final class MethodSettings_LongRunning extends ProtoMessage {
 
   /// Maximum time between two subsequent poll requests.
   /// Default value: 45 seconds.
-  final Duration? maxPollDelay;
+  final WktDuration? maxPollDelay;
 
   /// Total polling timeout.
   /// Default value: 5 minutes.
-  final Duration? totalPollTimeout;
+  final WktDuration? totalPollTimeout;
 
   MethodSettings_LongRunning({
     this.initialPollDelay,
@@ -1889,7 +1889,7 @@ final class MethodSettings_LongRunning extends ProtoMessage {
     return MethodSettings_LongRunning(
       initialPollDelay: switch (json['initialPollDelay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       pollDelayMultiplier: switch (json['pollDelayMultiplier']) {
         null => 0,
@@ -1897,11 +1897,11 @@ final class MethodSettings_LongRunning extends ProtoMessage {
       },
       maxPollDelay: switch (json['maxPollDelay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       totalPollTimeout: switch (json['totalPollTimeout']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
     );
   }
@@ -2031,7 +2031,7 @@ final class BatchingSettingsProto extends ProtoMessage {
 
   /// The duration after which a batch should be sent, starting from the addition
   /// of the first message to that batch.
-  final Duration? delayThreshold;
+  final WktDuration? delayThreshold;
 
   /// The maximum number of elements collected in a batch that could be accepted
   /// by server.
@@ -2074,7 +2074,7 @@ final class BatchingSettingsProto extends ProtoMessage {
       },
       delayThreshold: switch (json['delayThreshold']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       elementCountLimit: switch (json['elementCountLimit']) {
         null => 0,
@@ -3085,7 +3085,7 @@ final class Distribution_Exemplar extends ProtoMessage {
   final double value;
 
   /// The observation (sampling) time of the above value.
-  final Timestamp? timestamp;
+  final WktTimestamp? timestamp;
 
   /// Contextual information about the example value. Examples are:
   ///
@@ -3098,7 +3098,7 @@ final class Distribution_Exemplar extends ProtoMessage {
   ///
   /// There may be only a single attachment of any given message type in a
   /// single exemplar, and this is enforced by the system.
-  final List<Any> attachments;
+  final List<WktAny> attachments;
 
   Distribution_Exemplar({
     this.value = 0,
@@ -3115,11 +3115,11 @@ final class Distribution_Exemplar extends ProtoMessage {
       },
       timestamp: switch (json['timestamp']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       attachments: switch (json['attachments']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Any.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktAny.fromJson(i)],
         _ => throw const FormatException('"attachments" is not a list'),
       },
     );
@@ -4214,7 +4214,7 @@ final class HttpBody extends ProtoMessage {
 
   /// Application specific response metadata. Must be set in the first response
   /// for streaming APIs.
-  final List<Any> extensions;
+  final List<WktAny> extensions;
 
   HttpBody({this.contentType = '', Uint8List? data, this.extensions = const []})
     : data = data ?? Uint8List(0),
@@ -4233,7 +4233,7 @@ final class HttpBody extends ProtoMessage {
       },
       extensions: switch (json['extensions']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Any.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktAny.fromJson(i)],
         _ => throw const FormatException('"extensions" is not a list'),
       },
     );
@@ -4828,12 +4828,12 @@ final class MetricDescriptor_MetricDescriptorMetadata extends ProtoMessage {
   /// periodically, consecutive data points are stored at this time interval,
   /// excluding data loss due to errors. Metrics with a higher granularity have
   /// a smaller sampling period.
-  final Duration? samplePeriod;
+  final WktDuration? samplePeriod;
 
   /// The delay of data points caused by ingestion. Data points older than this
   /// age are guaranteed to be ingested and available to be read, excluding
   /// data loss due to errors.
-  final Duration? ingestDelay;
+  final WktDuration? ingestDelay;
 
   /// The scope of the timeseries data of the metric.
   final List<
@@ -4857,11 +4857,11 @@ final class MetricDescriptor_MetricDescriptorMetadata extends ProtoMessage {
       },
       samplePeriod: switch (json['samplePeriod']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       ingestDelay: switch (json['ingestDelay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       timeSeriesResourceHierarchyLevel:
           switch (json['timeSeriesResourceHierarchyLevel']) {
@@ -5266,7 +5266,7 @@ final class MonitoredResourceMetadata extends ProtoMessage {
   ///     { "name": "my-test-instance",
   ///       "security_group": ["a", "b", "c"],
   ///       "spot_instance": false }
-  final Struct? systemLabels;
+  final WktStruct? systemLabels;
 
   /// Output only. A map of user-defined metadata labels.
   final Map<String, String> userLabels;
@@ -5279,7 +5279,7 @@ final class MonitoredResourceMetadata extends ProtoMessage {
     return MonitoredResourceMetadata(
       systemLabels: switch (json['systemLabels']) {
         null => null,
-        Object $1 => Struct.fromJson($1),
+        Object $1 => WktStruct.fromJson($1),
       },
       userLabels: switch (json['userLabels']) {
         null => {},
@@ -6800,7 +6800,7 @@ final class Service extends ProtoMessage {
   /// the configuration author, as the remaining fields will be derived from the
   /// IDL during the normalization process. It is an error to specify an API
   /// interface here which cannot be resolved against the associated IDL files.
-  final List<Api> apis;
+  final List<WktApi> apis;
 
   /// A list of all proto message types included in this API service.
   /// Types referenced directly or indirectly by the `apis` are automatically
@@ -6810,7 +6810,7 @@ final class Service extends ProtoMessage {
   ///
   ///     types:
   ///     - name: google.protobuf.Int32
-  final List<Type> types;
+  final List<WktType> types;
 
   /// A list of all enum types included in this API service.  Enums referenced
   /// directly or indirectly by the `apis` are automatically included.  Enums
@@ -6819,7 +6819,7 @@ final class Service extends ProtoMessage {
   ///
   ///     enums:
   ///     - name: google.someapi.v1.SomeEnum
-  final List<Enum> enums;
+  final List<WktEnum> enums;
 
   /// Additional API documentation.
   final Documentation? documentation;
@@ -6884,7 +6884,7 @@ final class Service extends ProtoMessage {
   ///
   /// This field has no semantic meaning. The service config compiler always
   /// sets this field to `3`.
-  final Uint32Value? configVersion;
+  final WktUint32Value? configVersion;
 
   Service({
     this.name = '',
@@ -6936,17 +6936,17 @@ final class Service extends ProtoMessage {
       },
       apis: switch (json['apis']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Api.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktApi.fromJson(i)],
         _ => throw const FormatException('"apis" is not a list'),
       },
       types: switch (json['types']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Type.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktType.fromJson(i)],
         _ => throw const FormatException('"types" is not a list'),
       },
       enums: switch (json['enums']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Enum.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktEnum.fromJson(i)],
         _ => throw const FormatException('"enums" is not a list'),
       },
       documentation: switch (json['documentation']) {
@@ -7029,7 +7029,7 @@ final class Service extends ProtoMessage {
       },
       configVersion: switch (json['configVersion']) {
         null => null,
-        Object $1 => Uint32Value.fromJson($1),
+        Object $1 => WktUint32Value.fromJson($1),
       },
     );
   }
@@ -7083,7 +7083,7 @@ final class SourceInfo extends ProtoMessage {
   static const String fullyQualifiedName = 'google.api.SourceInfo';
 
   /// All files used during config generation.
-  final List<Any> sourceFiles;
+  final List<WktAny> sourceFiles;
 
   SourceInfo({this.sourceFiles = const []}) : super(fullyQualifiedName);
 
@@ -7092,7 +7092,7 @@ final class SourceInfo extends ProtoMessage {
     return SourceInfo(
       sourceFiles: switch (json['sourceFiles']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Any.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktAny.fromJson(i)],
         _ => throw const FormatException('"sourceFiles" is not a list'),
       },
     );

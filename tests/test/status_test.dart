@@ -12,8 +12,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/// Test that we can encode and decode common [Any] related types, like [Status]
-/// and [ErrorInfo].
+/// Test that we can encode and decode common [WktAny] related types, like
+/// [Status] and [ErrorInfo].
 library;
 
 import 'dart:convert';

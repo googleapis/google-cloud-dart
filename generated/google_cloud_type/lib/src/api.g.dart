@@ -177,7 +177,7 @@ final class Color extends ProtoMessage {
   /// possible to distinguish between a default value and the value being unset.
   /// If omitted, this color object is rendered as a solid color
   /// (as if the alpha value had been explicitly given a value of 1.0).
-  final FloatValue? alpha;
+  final WktFloatValue? alpha;
 
   Color({this.red = 0, this.green = 0, this.blue = 0, this.alpha})
     : super(fullyQualifiedName);
@@ -199,7 +199,7 @@ final class Color extends ProtoMessage {
       },
       alpha: switch (json['alpha']) {
         null => null,
-        Object $1 => FloatValue.fromJson($1),
+        Object $1 => WktFloatValue.fromJson($1),
       },
     );
   }
@@ -344,7 +344,7 @@ final class DateTime extends ProtoMessage {
   /// UTC offset. Must be whole seconds, between -18 hours and +18 hours.
   /// For example, a UTC offset of -4:00 would be represented as
   /// { seconds: -14400 }.
-  final Duration? utcOffset;
+  final WktDuration? utcOffset;
 
   /// Time zone.
   final TimeZone? timeZone;
@@ -394,7 +394,7 @@ final class DateTime extends ProtoMessage {
       },
       utcOffset: switch (json['utcOffset']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       timeZone: switch (json['timeZone']) {
         null => null,
@@ -721,13 +721,13 @@ final class Interval extends ProtoMessage {
   ///
   /// If specified, a Timestamp matching this interval will have to be the same
   /// or after the start.
-  final Timestamp? startTime;
+  final WktTimestamp? startTime;
 
   /// Optional. Exclusive end of the interval.
   ///
   /// If specified, a Timestamp matching this interval will have to be before the
   /// end.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   Interval({this.startTime, this.endTime}) : super(fullyQualifiedName);
 
@@ -736,11 +736,11 @@ final class Interval extends ProtoMessage {
     return Interval(
       startTime: switch (json['startTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+- feat(dart)!: prefix protobuf types with 'Wkt' (#434)
+- feat(rpc): add support for RPC timeout (#386)
+- chore(generated): require Dart 3.13.3 (#429)
+- feat(rpc): export `clientDartVersion` from `service_client.dart` (#388)
+- feat: send default gcloud-dart User-Agent on Dart VM requests (#389)
+- feat(rpc): make retry logic useable across clients (#373)
+- feat(google_cloud_rpc): extract shared RetryRunner and ExponentialRetry (#352)
+- chore: update cloud dependencies
+
 ## 0.5.5
 
 - feat: track library version usage (#330)

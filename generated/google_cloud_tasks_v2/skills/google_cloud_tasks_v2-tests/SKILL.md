@@ -29,7 +29,7 @@ import 'package:google_cloud_tasks_v2/cloudtasks.dart';
 import 'package:google_cloud_tasks_v2/testing.dart';
 
 final fake = FakeCloudTasks(
-  getTask: (request, {retry}) async {
+  getTask: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return Task();
   },
@@ -52,6 +52,7 @@ final class MyFakeCloudTasks extends FakeCloudTasks {
   Future<Task> getTask(
     GetTaskRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     // Assert request contents here if needed.
     return Task();
@@ -75,7 +76,7 @@ Future<void> functionUnderTest(CloudTasks service) async {
 void main() {
   test('test', () async {
     final fake = FakeCloudTasks(
-      getTask: (request, {retry}) async {
+      getTask: (request, {retry, timeout}) async {
           // Assert request contents here.
           return Task();
       },

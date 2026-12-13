@@ -279,7 +279,7 @@ import 'package:google_cloud_compute_v1/compute.dart';
 import 'package:google_cloud_compute_v1/testing.dart';
 
 final fake = FakeFirewallPolicies(
-  listAssociations: (request, {retry}) async {
+  listAssociations: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return FirewallPoliciesListAssociationsResponse();
   },
@@ -302,6 +302,7 @@ final class MyFakeFirewallPolicies extends FakeFirewallPolicies {
   Future<FirewallPoliciesListAssociationsResponse> listAssociations(
     ListAssociationsFirewallPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     // Assert request contents here if needed.
     return FirewallPoliciesListAssociationsResponse();
@@ -325,7 +326,7 @@ Future<void> functionUnderTest(FirewallPolicies service) async {
 void main() {
   test('test', () async {
     final fake = FakeFirewallPolicies(
-      listAssociations: (request, {retry}) async {
+      listAssociations: (request, {retry, timeout}) async {
           // Assert request contents here.
           return FirewallPoliciesListAssociationsResponse();
       },

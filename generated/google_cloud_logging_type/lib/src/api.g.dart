@@ -76,7 +76,7 @@ final class HttpRequest extends ProtoMessage {
 
   /// The request processing latency on the server, from the time the request was
   /// received until the response was sent.
-  final Duration? latency;
+  final WktDuration? latency;
 
   /// Whether or not a cache lookup was attempted.
   final bool cacheLookup;
@@ -156,7 +156,7 @@ final class HttpRequest extends ProtoMessage {
       },
       latency: switch (json['latency']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       cacheLookup: switch (json['cacheLookup']) {
         null => false,

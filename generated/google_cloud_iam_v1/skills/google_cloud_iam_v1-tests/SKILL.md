@@ -29,7 +29,7 @@ import 'package:google_cloud_iam_v1/iam.dart';
 import 'package:google_cloud_iam_v1/testing.dart';
 
 final fake = FakeIAMPolicy(
-  setIamPolicy: (request, {retry}) async {
+  setIamPolicy: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return Policy();
   },
@@ -52,6 +52,7 @@ final class MyFakeIAMPolicy extends FakeIAMPolicy {
   Future<Policy> setIamPolicy(
     SetIamPolicyRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     // Assert request contents here if needed.
     return Policy();
@@ -75,7 +76,7 @@ Future<void> functionUnderTest(IAMPolicy service) async {
 void main() {
   test('test', () async {
     final fake = FakeIAMPolicy(
-      setIamPolicy: (request, {retry}) async {
+      setIamPolicy: (request, {retry, timeout}) async {
           // Assert request contents here.
           return Policy();
       },

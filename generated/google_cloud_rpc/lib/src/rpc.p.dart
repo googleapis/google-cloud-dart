@@ -59,8 +59,8 @@ extension StatusExtension on Status {
   /// Return the list of [details] with the list elements converted to
   /// [ProtoMessage] instances.
   ///
-  /// If an element isn't a known error detail type then [Any] is returned for
-  /// that element.
+  /// If an element isn't a known error detail type then [WktAny] is returned
+  /// for that element.
   ///
   /// The known message error types are:
   ///

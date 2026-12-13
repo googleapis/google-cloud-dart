@@ -32,7 +32,7 @@ class Operation<T extends ProtoMessage, S extends ProtoMessage>
   /// contains progress information and common metadata such as create time.
   /// Some services might not provide such metadata.  Any method that returns a
   /// long-running operation should document the metadata type, if any.
-  final Any? metadata;
+  final WktAny? metadata;
 
   /// If the value is `false`, it means the operation is still in progress.
   /// If `true`, the operation is completed, and either `error` or `response` is
@@ -53,7 +53,7 @@ class Operation<T extends ProtoMessage, S extends ProtoMessage>
   /// is the original method name.  For example, if the original method name
   /// is `TakeSnapshot()`, the inferred response type is
   /// `TakeSnapshotResponse`.
-  final Any? response;
+  final WktAny? response;
 
   /// Internal plumbing used to implement [responseAsMessage] and
   /// [metadataAsMessage].
@@ -74,7 +74,7 @@ class Operation<T extends ProtoMessage, S extends ProtoMessage>
       name: json['name'] as String?,
       metadata: switch (json['metadata']) {
         null => null,
-        Map<String, dynamic> metadata => Any.fromJson(metadata),
+        Map<String, dynamic> metadata => WktAny.fromJson(metadata),
         _ => throw const FormatException('Invalid metadata'),
       },
       done: json['done'] as bool?,
@@ -85,7 +85,7 @@ class Operation<T extends ProtoMessage, S extends ProtoMessage>
       },
       response: switch (json['response']) {
         null => null,
-        Map<String, dynamic> response => Any.fromJson(response),
+        Map<String, dynamic> response => WktAny.fromJson(response),
         _ => throw const FormatException('Invalid response'),
       },
       operationHelper: helper,

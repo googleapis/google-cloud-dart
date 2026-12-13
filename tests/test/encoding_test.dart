@@ -85,7 +85,9 @@ void main() {
 
   // fields using custom encoding
   test('RetryInfo', () {
-    final expected = RetryInfo(retryDelay: Duration(seconds: 100, nanos: 1000));
+    final expected = RetryInfo(
+      retryDelay: WktDuration(seconds: 100, nanos: 1000),
+    );
     final actual = RetryInfo.fromJson(
       encodeDecode(expected.toJson()) as Map<String, dynamic>,
     );

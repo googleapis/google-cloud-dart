@@ -27,7 +27,7 @@ void main() {
       red: 0,
       green: 1,
       blue: 2,
-      alpha: FloatValue(value: 0.5),
+      alpha: WktFloatValue(value: 0.5),
     );
     var actual = Color.fromJson(
       encodeDecode(expected.toJson()) as Map<String, dynamic>,

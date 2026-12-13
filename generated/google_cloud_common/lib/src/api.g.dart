@@ -36,10 +36,10 @@ final class OperationMetadata extends ProtoMessage {
       'google.cloud.common.OperationMetadata';
 
   /// Output only. The time the operation was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The time the operation finished running.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   /// Output only. Server-defined resource path for the target of the operation.
   final String target;
@@ -74,11 +74,11 @@ final class OperationMetadata extends ProtoMessage {
     return OperationMetadata(
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       target: switch (json['target']) {
         null => '',

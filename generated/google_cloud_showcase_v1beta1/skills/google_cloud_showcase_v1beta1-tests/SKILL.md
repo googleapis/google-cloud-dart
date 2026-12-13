@@ -41,7 +41,7 @@ import 'package:google_cloud_showcase_v1beta1/showcase.dart';
 import 'package:google_cloud_showcase_v1beta1/testing.dart';
 
 final fake = FakeSequenceService(
-  createSequence: (request, {retry}) async {
+  createSequence: (request, {retry, timeout}) async {
     // Assert request contents here if needed.
     return Sequence();
   },
@@ -64,6 +64,7 @@ final class MyFakeSequenceService extends FakeSequenceService {
   Future<Sequence> createSequence(
     CreateSequenceRequest request, {
     RetryRunner? retry,
+    Duration? timeout,
   }) async {
     // Assert request contents here if needed.
     return Sequence();
@@ -87,7 +88,7 @@ Future<void> functionUnderTest(SequenceService service) async {
 void main() {
   test('test', () async {
     final fake = FakeSequenceService(
-      createSequence: (request, {retry}) async {
+      createSequence: (request, {retry, timeout}) async {
           // Assert request contents here.
           return Sequence();
       },

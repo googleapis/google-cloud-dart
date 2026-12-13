@@ -278,7 +278,7 @@ final class ObjectRetention {
   /// This value is independent of any retention policy that is set for the
   /// bucket that contains the object. The maximum value is 3,155,760,000
   /// seconds (100 years) from the current date and time.
-  final Timestamp? retainUntilTime;
+  final WktTimestamp? retainUntilTime;
 
   ObjectRetention({this.mode, this.retainUntilTime});
 
@@ -287,7 +287,7 @@ final class ObjectRetention {
       'ObjectRetention(mode: $mode, retainUntilTime: $retainUntilTime)';
 
   /// Creates a new [ObjectRetention] with the given non-`null` fields replaced.
-  ObjectRetention copyWith({String? mode, Timestamp? retainUntilTime}) =>
+  ObjectRetention copyWith({String? mode, WktTimestamp? retainUntilTime}) =>
       ObjectRetention(
         mode: mode ?? this.mode,
         retainUntilTime: retainUntilTime ?? this.retainUntilTime,
@@ -329,10 +329,10 @@ class ObjectContexts {
 /// The payload of a single user-defined object context.
 class ObjectCustomContextPayload {
   /// The time at which the object context was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// The time at which the object context was last updated.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// The value of the object context.
   final String? value;
@@ -403,7 +403,7 @@ final class ObjectMetadata {
   final String? crc32c;
 
   /// A timestamp specified by the user for an object.
-  final Timestamp? customTime;
+  final WktTimestamp? customTime;
 
   /// Metadata of customer-supplied encryption key, if the object is encrypted
   /// by such a key.
@@ -437,7 +437,7 @@ final class ObjectMetadata {
   ///
   /// It is equal to the soft delete time plus the current soft delete retention
   /// duration of the bucket.
-  final Timestamp? hardDeleteTime;
+  final WktTimestamp? hardDeleteTime;
 
   /// The ID of the object, including the bucket name, object name, and
   /// generation number.
@@ -501,7 +501,7 @@ final class ObjectMetadata {
   /// Note 2: This value can be provided even when temporary hold is set (so
   /// that the user can reason about policy without having to first unset the
   /// temporary hold).
-  final Timestamp? retentionExpirationTime;
+  final WktTimestamp? retentionExpirationTime;
 
   /// The link to this object.
   final Uri? selfLink;
@@ -510,7 +510,7 @@ final class ObjectMetadata {
   final BigInt? size;
 
   /// The time at which the object became soft-deleted.
-  final Timestamp? softDeleteTime;
+  final WktTimestamp? softDeleteTime;
 
   /// Storage class of the object.
   final String? storageClass;
@@ -527,18 +527,18 @@ final class ObjectMetadata {
   final bool? temporaryHold;
 
   /// The creation time of the object.
-  final Timestamp? timeCreated;
+  final WktTimestamp? timeCreated;
 
   /// The time at which the object became noncurrent.
   ///
   /// Will be returned if and only if this version of the object has been
   /// deleted.
-  final Timestamp? timeDeleted;
+  final WktTimestamp? timeDeleted;
 
   /// The time at which the object's storage class was last changed.
   ///
   /// When the object is initially created, it will be set to timeCreated.
-  final Timestamp? timeStorageClassUpdated;
+  final WktTimestamp? timeStorageClassUpdated;
 
   /// The modification time of the object metadata.
   ///
@@ -547,7 +547,7 @@ final class ObjectMetadata {
   /// such as modifying custom metadata, as well as changes made by Cloud
   /// Storage on behalf of a requester, such as changing the storage class based
   /// on an Object Lifecycle Configuration.
-  final Timestamp? updated;
+  final WktTimestamp? updated;
 
   ObjectMetadata({
     this.acl,
@@ -621,11 +621,11 @@ final class ObjectMetadata {
     ObjectContexts? contexts,
     String? crc32c,
     CustomerEncryption? customerEncryption,
-    Timestamp? customTime,
+    WktTimestamp? customTime,
     String? etag,
     bool? eventBasedHold,
     BigInt? generation,
-    Timestamp? hardDeleteTime,
+    WktTimestamp? hardDeleteTime,
     String? id,
     String? kind,
     String? kmsKeyName,
@@ -637,16 +637,16 @@ final class ObjectMetadata {
     Owner? owner,
     String? restoreToken,
     ObjectRetention? retention,
-    Timestamp? retentionExpirationTime,
+    WktTimestamp? retentionExpirationTime,
     Uri? selfLink,
     BigInt? size,
-    Timestamp? softDeleteTime,
+    WktTimestamp? softDeleteTime,
     String? storageClass,
     bool? temporaryHold,
-    Timestamp? timeCreated,
-    Timestamp? timeDeleted,
-    Timestamp? timeStorageClassUpdated,
-    Timestamp? updated,
+    WktTimestamp? timeCreated,
+    WktTimestamp? timeDeleted,
+    WktTimestamp? timeStorageClassUpdated,
+    WktTimestamp? updated,
   }) => ObjectMetadata(
     acl: acl ?? this.acl,
     bucket: bucket ?? this.bucket,

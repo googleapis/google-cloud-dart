@@ -25,8 +25,11 @@ import 'package:test/test.dart';
 
 final class MyFakeEcho extends FakeEcho {
   @override
-  Future<EchoResponse> echo(EchoRequest request, {RetryRunner? retry}) async =>
-      EchoResponse(content: request.content ?? '');
+  Future<EchoResponse> echo(
+    EchoRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async => EchoResponse(content: request.content ?? '');
 }
 
 void main() async {
@@ -51,9 +54,10 @@ void main() async {
       group('simple method', () {
         test('registered callback', () async {
           final service = FakeEcho(
-            echo: (request, {retry}) async {
+            echo: (request, {retry, timeout}) async {
               expect(request.content, 'Test');
               expect(retry, isNull);
+              expect(timeout, isNull);
               return EchoResponse(content: request.content ?? '');
             },
           );
@@ -64,15 +68,33 @@ void main() async {
         test('registered callback with retry', () async {
           const expectedRetry = ExponentialRetry.onCodes([Code.cancelled]);
           final service = FakeEcho(
-            echo: (request, {retry}) async {
+            echo: (request, {retry, timeout}) async {
               expect(request.content, 'Test');
               expect(retry, same(expectedRetry));
+              expect(timeout, isNull);
               return EchoResponse(content: request.content ?? '');
             },
           );
           final response = await service.echo(
             EchoRequest(content: 'Test'),
             retry: expectedRetry,
+          );
+          expect(response.content, 'Test');
+        });
+
+        test('registered callback with timeout', () async {
+          const expectedTimeout = Duration(seconds: 5);
+          final service = FakeEcho(
+            echo: (request, {retry, timeout}) async {
+              expect(request.content, 'Test');
+              expect(retry, isNull);
+              expect(timeout, expectedTimeout);
+              return EchoResponse(content: request.content ?? '');
+            },
+          );
+          final response = await service.echo(
+            EchoRequest(content: 'Test'),
+            timeout: expectedTimeout,
           );
           expect(response.content, 'Test');
         });
@@ -87,7 +109,7 @@ void main() async {
 
         test('after close', () async {
           final service = FakeEcho(
-            echo: (request, {retry}) async =>
+            echo: (request, {retry, timeout}) async =>
                 EchoResponse(content: request.content ?? ''),
           )..close();
           await expectLater(
@@ -100,9 +122,11 @@ void main() async {
       group('stream response method', () {
         test('registered callback', () async {
           final service = FakeEcho(
-            expand: (request, {retry}) async* {
+            expand: (request, {retry, timeout, streamWaitTimeout}) async* {
               expect(request.content, 'Test');
               expect(retry, isNull);
+              expect(timeout, isNull);
+              expect(streamWaitTimeout, isNull);
               yield EchoResponse(content: request.content);
             },
           );
@@ -118,9 +142,11 @@ void main() async {
         test('registered callback with retry', () async {
           const expectedRetry = ExponentialRetry.onCodes([Code.cancelled]);
           final service = FakeEcho(
-            expand: (request, {retry}) async* {
+            expand: (request, {retry, timeout, streamWaitTimeout}) async* {
               expect(request.content, 'Test');
               expect(retry, same(expectedRetry));
+              expect(timeout, isNull);
+              expect(streamWaitTimeout, isNull);
               yield EchoResponse(content: request.content);
             },
           );
@@ -128,6 +154,31 @@ void main() async {
             service.expand(
               ExpandRequest(content: 'Test'),
               retry: expectedRetry,
+            ),
+            emitsInOrder([
+              isA<EchoResponse>().having((r) => r.content, 'content', 'Test'),
+              emitsDone,
+            ]),
+          );
+        });
+
+        test('registered callback with timeouts', () async {
+          const expectedTimeout = Duration(seconds: 5);
+          const expectedStreamWaitTimeout = Duration(seconds: 2);
+          final service = FakeEcho(
+            expand: (request, {retry, timeout, streamWaitTimeout}) async* {
+              expect(request.content, 'Test');
+              expect(retry, isNull);
+              expect(timeout, expectedTimeout);
+              expect(streamWaitTimeout, expectedStreamWaitTimeout);
+              yield EchoResponse(content: request.content);
+            },
+          );
+          expect(
+            service.expand(
+              ExpandRequest(content: 'Test'),
+              timeout: expectedTimeout,
+              streamWaitTimeout: expectedStreamWaitTimeout,
             ),
             emitsInOrder([
               isA<EchoResponse>().having((r) => r.content, 'content', 'Test'),
@@ -146,7 +197,7 @@ void main() async {
 
         test('after close', () async {
           final service = FakeEcho(
-            expand: (request, {retry}) async* {
+            expand: (request, {retry, timeout, streamWaitTimeout}) async* {
               yield EchoResponse(content: request.content);
             },
           )..close();
@@ -161,13 +212,14 @@ void main() async {
         test('registered callback', () async {
           final expectedRequest = WaitRequest();
           final service = FakeEcho(
-            wait: (request, {retry}) async {
+            wait: (request, {retry, timeout}) async {
               expect(request, same(expectedRequest));
               expect(retry, isNull);
+              expect(timeout, isNull);
               return Operation<WaitResponse, WaitMetadata>(
                 name: 'operations/123',
                 done: true,
-                response: Any.from(WaitResponse(content: 'Done')),
+                response: WktAny.from(WaitResponse(content: 'Done')),
                 operationHelper: OperationHelper(
                   WaitResponse.fromJson,
                   WaitMetadata.fromJson,
@@ -185,13 +237,14 @@ void main() async {
           final expectedRequest = WaitRequest();
           const expectedRetry = ExponentialRetry.onCodes([Code.cancelled]);
           final service = FakeEcho(
-            wait: (request, {retry}) async {
+            wait: (request, {retry, timeout}) async {
               expect(request, same(expectedRequest));
               expect(retry, same(expectedRetry));
+              expect(timeout, isNull);
               return Operation<WaitResponse, WaitMetadata>(
                 name: 'operations/123',
                 done: true,
-                response: Any.from(WaitResponse(content: 'Done')),
+                response: WktAny.from(WaitResponse(content: 'Done')),
                 operationHelper: OperationHelper(
                   WaitResponse.fromJson,
                   WaitMetadata.fromJson,
@@ -208,6 +261,34 @@ void main() async {
           expect(operation.responseAsMessage?.content, 'Done');
         });
 
+        test('registered callback with timeout', () async {
+          final expectedRequest = WaitRequest();
+          const expectedTimeout = Duration(seconds: 5);
+          final service = FakeEcho(
+            wait: (request, {retry, timeout}) async {
+              expect(request, same(expectedRequest));
+              expect(retry, isNull);
+              expect(timeout, expectedTimeout);
+              return Operation<WaitResponse, WaitMetadata>(
+                name: 'operations/123',
+                done: true,
+                response: WktAny.from(WaitResponse(content: 'Done')),
+                operationHelper: OperationHelper(
+                  WaitResponse.fromJson,
+                  WaitMetadata.fromJson,
+                ),
+              );
+            },
+          );
+          final operation = await service.wait(
+            expectedRequest,
+            timeout: expectedTimeout,
+          );
+          expect(operation.name, 'operations/123');
+          expect(operation.done, isTrue);
+          expect(operation.responseAsMessage?.content, 'Done');
+        });
+
         test('no callback', () async {
           final service = FakeEcho();
           await expectLater(
@@ -218,7 +299,7 @@ void main() async {
 
         test('after close', () async {
           final service = FakeEcho(
-            wait: (request, {retry}) async =>
+            wait: (request, {retry, timeout}) async =>
                 Operation<WaitResponse, WaitMetadata>(),
           )..close();
           await expectLater(

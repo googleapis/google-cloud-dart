@@ -18,7 +18,7 @@ library;
 
 import 'dart:math';
 
-import 'package:google_cloud_protobuf/protobuf.dart' as protobuf;
+import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_secretmanager_v1/secretmanager.dart';
 import 'package:googleapis_auth/auth_io.dart' as auth;
 import 'package:http/http.dart' as http;
@@ -51,7 +51,7 @@ void main() async {
           secretId: secretName,
           secret: Secret(
             replication: Replication(automatic: Replication_Automatic()),
-            ttl: protobuf.Duration(seconds: 120),
+            ttl: WktDuration(seconds: 120),
           ),
         ),
       );
@@ -64,7 +64,7 @@ void main() async {
             annotations: {'a': 'b'},
             labels: {'x': 'y'},
           ),
-          updateMask: protobuf.FieldMask(paths: ['annotations']),
+          updateMask: WktFieldMask(paths: ['annotations']),
         ),
       );
       expect(updatedSecret.name, endsWith(secretName));

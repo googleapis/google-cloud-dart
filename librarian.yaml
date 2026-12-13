@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 language: dart
-version: v0.53.1-0.20261201165420-88f914c47e6a
+version: v0.55.1-0.20261210002909-bec732f069c7
 sources:
   conformance:
     commit: 216b587a1240d9a70f2d6876939a55f7ecf187a4
@@ -35,14 +35,14 @@ default:
     issue_tracker_url: https://github.com/googleapis/google-cloud-dart/issues
     packages:
       package:clock: ^1.1.0
-      package:google_cloud_api: ^0.5.5
-      package:google_cloud_iam_v1: ^0.5.5
-      package:google_cloud_location: ^0.5.5
-      package:google_cloud_logging_type: ^0.5.5
-      package:google_cloud_longrunning: ^0.5.5
-      package:google_cloud_protobuf: ^0.5.5
-      package:google_cloud_rpc: ^0.6.0
-      package:google_cloud_type: ^0.5.5
+      package:google_cloud_api: ^0.6.0
+      package:google_cloud_iam_v1: ^0.6.0
+      package:google_cloud_location: ^0.6.0
+      package:google_cloud_logging_type: ^0.6.0
+      package:google_cloud_longrunning: ^0.6.0
+      package:google_cloud_protobuf: ^0.6.0
+      package:google_cloud_rpc: ^0.7.0
+      package:google_cloud_type: ^0.6.0
       package:googleapis_auth: ^2.0.0
       package:http: ^1.3.0
       package:meta: ^1.16.0
@@ -61,7 +61,7 @@ default:
     sdk_version: ^3.13.3
 libraries:
   - name: google_cloud_ai_generativelanguage_v1beta
-    version: 0.5.6
+    version: 0.6.0
     apis:
       - path: google/ai/generativelanguage/v1beta
     copyright_year: "2025"
@@ -154,7 +154,7 @@ libraries:
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_ai_generativelanguage_v1beta
       supports_sse: true
   - name: google_cloud_aiplatform_v1beta1
-    version: 0.5.6
+    version: 0.6.0
     copyright_year: "2025"
     keep:
       - CHANGELOG.md
@@ -265,7 +265,7 @@ libraries:
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_aiplatform_v1beta1
       supports_sse: true
   - name: google_cloud_api
-    version: 0.5.5
+    version: 0.6.0
     apis:
       - path: google/api
     copyright_year: "2025"
@@ -275,14 +275,14 @@ libraries:
       name_override: api
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_api
   - name: google_cloud_common
-    version: 0.5.5
+    version: 0.6.0
     copyright_year: "2025"
     keep:
       - CHANGELOG.md
     dart:
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_common
   - name: google_cloud_compute_v1
-    version: 0.1.1
+    version: 0.2.0
     copyright_year: "2026"
     keep:
       - CHANGELOG.md
@@ -295,7 +295,7 @@ libraries:
       dev_dependencies: googleapis_auth,test,test_utils
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_compute_v1
   - name: google_cloud_firestore_v1
-    version: 0.5.5
+    version: 0.6.0
     apis:
       - path: google/firestore/v1
     copyright_year: "2026"
@@ -312,14 +312,14 @@ libraries:
         > [`package:google_cloud_firestore`](https://pub.dev/packages/google_cloud_firestore).
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_firestore_v1
   - name: google_cloud_functions_v2
-    version: 0.5.5
+    version: 0.6.0
     copyright_year: "2025"
     keep:
       - CHANGELOG.md
     dart:
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_functions_v2
   - name: google_cloud_iam_v1
-    version: 0.5.5
+    version: 0.6.0
     apis:
       - path: google/iam/v1
     copyright_year: "2025"
@@ -329,14 +329,14 @@ libraries:
       name_override: iam
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_iam_v1
   - name: google_cloud_language_v2
-    version: 0.5.5
+    version: 0.6.0
     copyright_year: "2025"
     keep:
       - CHANGELOG.md
     dart:
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_language_v2
   - name: google_cloud_location
-    version: 0.5.5
+    version: 0.6.0
     copyright_year: "2025"
     keep:
       - CHANGELOG.md
@@ -344,7 +344,7 @@ libraries:
       name_override: location
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_location
   - name: google_cloud_logging_type
-    version: 0.5.5
+    version: 0.6.0
     apis:
       - path: google/logging/type
     copyright_year: "2025"
@@ -355,7 +355,7 @@ libraries:
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_logging_type
       title_override: Logging types
   - name: google_cloud_logging_v2
-    version: 0.5.5
+    version: 0.6.0
     apis:
       - path: google/logging/v2
     copyright_year: "2025"
@@ -367,7 +367,7 @@ libraries:
       dev_dependencies: googleapis_auth,test,test_utils
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_logging_v2
   - name: google_cloud_longrunning
-    version: 0.5.5
+    version: 0.6.0
     apis:
       - path: google/longrunning
     copyright_year: "2025"
@@ -381,7 +381,7 @@ libraries:
       part_file: longrunning.p.dart
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_longrunning
   - name: google_cloud_protobuf
-    version: 0.5.5
+    version: 0.6.0
     apis:
       - path: google/protobuf
     copyright_year: "2025"
@@ -434,12 +434,15 @@ libraries:
       library_path_override: google_cloud_protobuf_test_messages_proto3.dart
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_protojson_conformance
   - name: google_cloud_rpc
-    version: 0.6.0
+    version: 0.7.0
     apis:
       - path: google/rpc
     copyright_year: "2025"
     keep:
+      - AGENTS.md
       - CHANGELOG.md
+      - DEVELOPER_GUIDE.md
+      - state_machine.svg
       - lib/exceptions.dart
       - lib/retry.dart
       - lib/service_client.dart
@@ -451,15 +454,16 @@ libraries:
       - test/exceptions_test.dart
       - test/path_variable_test.dart
       - test/retry_test.dart
+      - test/service_client_lifecycle_test.dart
       - test/status_test.dart
       - lib/src/rpc.p.dart
     dart:
       dependencies: clock,googleapis_auth,http,meta
-      dev_dependencies: test
+      dev_dependencies: fake_async,test
       part_file: rpc.p.dart
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_rpc
   - name: google_cloud_secretmanager_v1
-    version: 0.5.5
+    version: 0.6.0
     copyright_year: "2025"
     keep:
       - CHANGELOG.md
@@ -480,6 +484,7 @@ libraries:
       - test/fakes_test.dart
       - test/retry_test.dart
       - test/showcase_server.dart
+      - test/timeout_test.dart
     roots:
       - showcase
       - googleapis
@@ -489,7 +494,7 @@ libraries:
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_showcase_v1beta1
       supports_sse: true
   - name: google_cloud_tasks_v2
-    version: 0.1.0
+    version: 0.2.0
     copyright_year: "2026"
     keep:
       - CHANGELOG.md
@@ -500,7 +505,7 @@ libraries:
       dev_dependencies: googleapis_auth,test,test_utils
       repository_url: https://github.com/googleapis/google-cloud-dart/tree/main/generated/google_cloud_tasks_v2
   - name: google_cloud_type
-    version: 0.5.5
+    version: 0.6.0
     apis:
       - path: google/type
     copyright_year: "2025"

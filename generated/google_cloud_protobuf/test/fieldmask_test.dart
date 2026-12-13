@@ -17,48 +17,48 @@ import 'package:test/test.dart';
 
 void main() {
   test('encode empty', () {
-    final fieldMask = FieldMask(paths: []);
+    final fieldMask = WktFieldMask(paths: []);
     expect(fieldMask.toJson(), '');
   });
 
   test('encode single', () {
-    final fieldMask = FieldMask(paths: ['one']);
+    final fieldMask = WktFieldMask(paths: ['one']);
     expect(fieldMask.toJson(), 'one');
   });
 
   test('encode multiple', () {
-    final fieldMask = FieldMask(paths: ['one', '', 'two']);
+    final fieldMask = WktFieldMask(paths: ['one', '', 'two']);
     expect(fieldMask.toJson(), 'one,two');
   });
 
   test('encode uppercase', () {
-    final fieldMask = FieldMask(paths: ['Bar.foBar', 'baQux']);
+    final fieldMask = WktFieldMask(paths: ['Bar.foBar', 'baQux']);
     expect(fieldMask.toJson(), 'bar.fobar,baqux');
   });
 
   test('encode snake_case to camelCase', () {
-    final fieldMask = FieldMask(paths: ['foo_bar', 'baz_qux.foo_bar']);
+    final fieldMask = WktFieldMask(paths: ['foo_bar', 'baz_qux.foo_bar']);
     expect(fieldMask.toJson(), 'fooBar,bazQux.fooBar');
   });
 
   test('decode empty', () {
-    final fieldMask = FieldMask.fromJson('');
+    final fieldMask = WktFieldMask.fromJson('');
     final actual = fieldMask.paths.join('|');
     expect(actual, '');
   });
 
   test('decode single', () {
-    final fieldMask = FieldMask.fromJson('one');
+    final fieldMask = WktFieldMask.fromJson('one');
     expect(fieldMask.paths, ['one']);
   });
 
   test('decode multiple', () {
-    final fieldMask = FieldMask.fromJson('one,two');
+    final fieldMask = WktFieldMask.fromJson('one,two');
     expect(fieldMask.paths, ['one', 'two']);
   });
 
   test('decode camelCase', () {
-    final fieldMask = FieldMask.fromJson('fooBar,,bazQux.fooBar');
+    final fieldMask = WktFieldMask.fromJson('fooBar,,bazQux.fooBar');
     expect(fieldMask.paths, ['foo_bar', 'baz_qux.foo_bar']);
   });
 }
