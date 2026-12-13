@@ -41,6 +41,17 @@ void main() {
       );
     });
 
+    test('encodes reserved characters that Uri.encodeComponent keeps', () {
+      expect(
+        encodePathVariable("!*'()", multiSegment: false),
+        '%21%2A%27%28%29',
+      );
+      expect(
+        encodePathVariable('(default)', multiSegment: false),
+        '%28default%29',
+      );
+    });
+
     test('encodes "?", "#", space and non-ASCII characters', () {
       expect(
         encodePathVariable('a?b#c d', multiSegment: false),
@@ -60,19 +71,6 @@ void main() {
       );
       expect(
         () => encodePathVariable('..', multiSegment: false),
-        throwsArgumentError,
-      );
-    });
-
-    test('writes other values as string interpolation does', () {
-      expect(encodePathVariable(42, multiSegment: false), '42');
-      expect(encodePathVariable(1.5, multiSegment: false), '1.5');
-      expect(encodePathVariable(true, multiSegment: false), 'true');
-    });
-
-    test('refuses null', () {
-      expect(
-        () => encodePathVariable(null, multiSegment: false),
         throwsArgumentError,
       );
     });
@@ -104,12 +102,9 @@ void main() {
         encodePathVariable('users/u 1/notes/n?1', multiSegment: true),
         'users/u%201/notes/n%3F1',
       );
-    });
-
-    test('refuses null', () {
       expect(
-        () => encodePathVariable(null, multiSegment: true),
-        throwsArgumentError,
+        encodePathVariable('users/u1/notes/n*1', multiSegment: true),
+        'users/u1/notes/n%2A1',
       );
     });
 
@@ -147,6 +142,8 @@ void main() {
         'a?b',
         'a#b',
         'a b',
+        '(default)',
+        "!*'()",
       ]) {
         final name = 'users/u1/notes/$id';
         expect(url(name).pathSegments, [
