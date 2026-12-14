@@ -156,10 +156,12 @@ LogEntrySourceLocation? _sourceLocation(StackTrace trace) {
 /// returns `null` if there are no frames at all.
 Frame? _debugFrame(StackTrace stackTrace) {
   final frames = _formatStackTrace(stackTrace).traces.expand((t) => t.frames);
+  Frame? first;
   for (final frame in frames) {
+    first ??= frame;
     if (!_frameFolder(frame)) return frame;
   }
-  return frames.firstOrNull;
+  return first;
 }
 
 /// Returns true if the frame is from `dart:` libraries or from this package.
