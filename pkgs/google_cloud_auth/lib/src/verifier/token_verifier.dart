@@ -37,35 +37,46 @@ String? _optionalString(Map<String, Object?> json, String name) {
   return value is String ? value : null;
 }
 
-/// Reads a JWT `NumericDate` claim, returning `null` if it is absent,
-/// malformed or outside the range of [DateTime].
+/// The furthest from the epoch, in seconds, that [DateTime] can represent:
+/// 100,000,000 days.
+const _maxSecondsFromEpoch = 8640000000000;
+
+/// Reads a JWT `NumericDate` claim, returning `null` if it is absent or
+/// `null`.
+///
+/// Throws [MalformedTokenClaimsException] if the claim is not a number or is
+/// outside the range of [DateTime], rather than treating it as absent, which
+/// would skip the checks made on it.
 ///
 /// See [RFC 7519 §2](https://datatracker.ietf.org/doc/html/rfc7519#section-2).
 DateTime? _timestamp(Map<String, Object?> payload, String name) {
   final value = payload[name];
-  if (value is! num) return null;
+  if (value == null) return null;
   // A `NumericDate` has no maximum value defined in RFC 7519, but [DateTime]
-  // does. `toInt` throws for the infinities that `jsonDecode` produces for
-  // numbers too large for a double, and the constructor throws for values
-  // outside the range of [DateTime]. The multiplication is done with doubles
+  // does. The range is checked in seconds, before converting to milliseconds,
   // because integers silently wrap around on native platforms, which could
-  // turn an out-of-range value into an in-range one.
-  try {
-    return DateTime.fromMillisecondsSinceEpoch(
-      (value.toDouble() * 1000).toInt(),
-      isUtc: true,
+  // turn an out-of-range value into an in-range one. This also rejects the
+  // infinities that `jsonDecode` produces for numbers too large for a double.
+  if (value is! num ||
+      value < -_maxSecondsFromEpoch ||
+      value > _maxSecondsFromEpoch) {
+    throw MalformedTokenClaimsException(
+      'The token "$name" claim must be a NumericDate that DateTime can '
+      'represent, but was $value.',
     );
-  } catch (_) {
-    return null;
   }
+  return DateTime.fromMillisecondsSinceEpoch(
+    (value.toDouble() * 1000).toInt(),
+    isUtc: true,
+  );
 }
 
 /// Reads an `aud` claim, which may be a single string or a list of strings,
 /// returning an empty list if it is absent or `null`.
 ///
-/// Throws [TokenVerificationException] if the claim has any other form, rather
-/// than dropping the parts that aren't strings, which would make the token
-/// look like it names fewer audiences than it does.
+/// Throws [MalformedTokenClaimsException] if the claim has any other form,
+/// rather than dropping the parts that aren't strings, which would make the
+/// token look like it names fewer audiences than it does.
 ///
 /// See [RFC 7519 §4.1.3](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3).
 List<String> _audienceList(Object? audience) => switch (audience) {
@@ -73,7 +84,7 @@ List<String> _audienceList(Object? audience) => switch (audience) {
   final String value => [value],
   final List<Object?> values when values.every((value) => value is String) =>
     values.cast<String>(),
-  _ => throw TokenVerificationException(
+  _ => throw MalformedTokenClaimsException(
     'The token "aud" (audience) claim must be a string or a list of strings, '
     'but was $audience.',
   ),
@@ -253,17 +264,15 @@ final class TokenVerifier {
   /// 2. [RFC 7515 §5.2](https://datatracker.ietf.org/doc/html/rfc7515#section-5.2)
   /// 3. [OpenID Connect Core 1.0 §3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation)
   ///
-  /// Throws [TokenVerificationException] if any check fails, or if the public
-  /// keys cannot be fetched.
+  /// Throws a [TokenVerificationException] subclass if any check fails or if
+  /// the public keys cannot be fetched.
   Future<IdTokenClaims> verify(String rawToken) async {
     final JwsParts parts;
     try {
       parts = JwsParts.parse(rawToken);
-    } on FormatException catch (e, stackTrace) {
-      throw TokenVerificationException(
+    } on FormatException catch (e) {
+      throw MalformedTokenException(
         'The token is not a well-formed JWS: ${e.message}',
-        innerException: e,
-        innerStackTrace: stackTrace,
       );
     }
 
@@ -271,7 +280,7 @@ final class TokenVerifier {
     // which is what makes algorithm-confusion attacks possible. This also
     // rejects unsecured (`"alg": "none"`) tokens.
     if (parts.algorithm != _requiredAlgorithm) {
-      throw TokenVerificationException(
+      throw UnsupportedTokenAlgorithmException(
         'The token algorithm must be "$_requiredAlgorithm", '
         'but was "${parts.algorithm}".',
       );
@@ -281,7 +290,7 @@ final class TokenVerifier {
     // that the recipient doesn't support (RFC 7515 §4.1.11), and none are
     // supported.
     if (parts.header.containsKey('crit')) {
-      throw TokenVerificationException(
+      throw UnsupportedTokenCriticalHeaderException(
         'The token has a "crit" (critical) header parameter, but no critical '
         'extensions are supported.',
       );
@@ -289,21 +298,21 @@ final class TokenVerifier {
 
     final keyId = parts.keyId;
     if (keyId == null) {
-      throw TokenVerificationException(
+      throw MissingTokenKeyIdException(
         'The token has no "kid" (key ID) header parameter.',
       );
     }
 
     final key = await _jwksCache.lookupKey(keyId);
     if (key == null) {
-      throw TokenVerificationException(
+      throw UnknownTokenKeyIdException(
         'The token "kid" ("$keyId") does not match any key published by '
         '$jwksUri. The signing keys may have rotated.',
       );
     }
 
     if (!await key.verifyBytes(parts.signature, parts.signedContent)) {
-      throw TokenVerificationException('The token signature is invalid.');
+      throw InvalidTokenSignatureException('The token signature is invalid.');
     }
 
     // Only parse the claims once the signature shows that they come from the
@@ -311,11 +320,9 @@ final class TokenVerifier {
     final Map<String, Object?> claims;
     try {
       claims = parts.decodeClaims();
-    } on FormatException catch (e, stackTrace) {
-      throw TokenVerificationException(
+    } on FormatException catch (e) {
+      throw MalformedTokenClaimsException(
         'The token payload is not a JWT claims set: ${e.message}',
-        innerException: e,
-        innerStackTrace: stackTrace,
       );
     }
 
@@ -327,7 +334,7 @@ final class TokenVerifier {
     final expectedIssuers = this.expectedIssuers;
     if (expectedIssuers != null &&
         (issuer == null || !expectedIssuers.contains(issuer))) {
-      throw TokenVerificationException(
+      throw InvalidTokenIssuerException(
         'The token "iss" (issuer) claim is "$issuer", but one of '
         '${expectedIssuers.join(', ')} was expected.',
       );
@@ -336,7 +343,7 @@ final class TokenVerifier {
     final audience = _audienceList(payload['aud']);
     if (allowedAudiences case final allowedAudiences?
         when !_hasOnlyAllowedAudiences(audience, allowedAudiences)) {
-      throw TokenVerificationException(
+      throw InvalidTokenAudienceException(
         'The token "aud" (audience) claim is ${payload['aud']}, but it must be '
         'one or more of ${allowedAudiences.join(', ')}.',
       );
@@ -346,7 +353,7 @@ final class TokenVerifier {
     // rather than as unbounded.
     final expiry = _timestamp(payload, 'exp');
     if (expiry == null) {
-      throw TokenVerificationException(
+      throw MissingTokenExpirationException(
         'The token has no "exp" (expiration time) claim.',
       );
     }
@@ -355,12 +362,12 @@ final class TokenVerifier {
     // which may be at the limits of what [DateTime] can represent.
     final now = _clock();
     if (!now.subtract(clockSkewTolerance).isBefore(expiry)) {
-      throw TokenVerificationException('The token expired at $expiry.');
+      throw TokenExpiredException('The token expired at $expiry.');
     }
 
     final issuedAt = _timestamp(payload, 'iat');
     if (issuedAt != null && now.add(clockSkewTolerance).isBefore(issuedAt)) {
-      throw TokenVerificationException(
+      throw TokenIssuedInFutureException(
         'The token was issued at $issuedAt, which is in the future.',
       );
     }
@@ -376,5 +383,8 @@ final class TokenVerifier {
   }
 
   /// Discards the cached public keys and fetches a new set.
+  ///
+  /// Throws [TokenKeyFetchException] if the public keys cannot be fetched or
+  /// parsed.
   Future<void> refreshKeys() => _jwksCache.refresh();
 }

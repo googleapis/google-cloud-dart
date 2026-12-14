@@ -327,11 +327,11 @@ void main() {
 
           await expectLater(
             cache.lookupKey(_keyId),
-            throwsA(isA<TokenVerificationException>()),
+            throwsA(isA<TokenKeyFetchException>()),
           );
           await expectLater(
             cache.lookupKey(_keyId),
-            throwsA(isA<TokenVerificationException>()),
+            throwsA(isA<TokenKeyFetchException>()),
           );
 
           expect(requests, hasLength(2));
@@ -353,7 +353,7 @@ void main() {
 
         await expectLater(
           cache.lookupKey(_keyId),
-          throwsA(isA<TokenVerificationException>()),
+          throwsA(isA<TokenKeyFetchException>()),
         );
 
         fail = false;
@@ -412,7 +412,7 @@ void main() {
         await expectLater(
           cache.lookupKey(_keyId),
           throwsA(
-            isA<TokenVerificationException>().having(
+            isA<TokenKeyFetchException>().having(
               (e) => e.message,
               'message',
               contains('no usable RSA keys'),
@@ -473,7 +473,7 @@ void main() {
 
         await expectLater(
           cache.lookupKey(_keyId),
-          throwsA(isA<TokenVerificationException>()),
+          throwsA(isA<TokenKeyFetchException>()),
         );
       });
 
@@ -485,28 +485,60 @@ void main() {
         await expectLater(
           cache.lookupKey(_keyId),
           throwsA(
-            isA<TokenVerificationException>().having(
+            isA<TokenKeyFetchException>()
+                .having((e) => e.message, 'message', contains('not valid JSON'))
+                .having((e) => e.innerException, 'innerException', isNull)
+                .having((e) => e.innerStackTrace, 'innerStackTrace', isNull),
+          ),
+        );
+      });
+
+      test('throws on a body that is not valid UTF-8', () async {
+        final (:cache, requests: _) = buildCache(
+          (_) => http.Response.bytes(
+            [0x7b, 0xff, 0x7d],
+            200,
+            headers: {'content-type': 'application/json; charset=utf-8'},
+          ),
+        );
+
+        await expectLater(
+          cache.lookupKey(_keyId),
+          throwsA(isA<TokenKeyFetchException>()),
+        );
+      });
+
+      test('throws on non-object JSON', () async {
+        final (:cache, requests: _) = buildCache(
+          (_) => http.Response('[]', 200),
+        );
+
+        await expectLater(
+          cache.lookupKey(_keyId),
+          throwsA(
+            isA<TokenKeyFetchException>().having(
               (e) => e.message,
               'message',
-              contains('not valid JSON'),
+              contains('not a JSON object'),
             ),
           ),
         );
       });
     });
 
-    test('wraps a transport failure', () async {
-      final (:cache, requests: _) = buildCache(
-        (_) => throw http.ClientException('connection refused'),
-      );
+    test('wraps a transport failure that is not a ClientException', () async {
+      // `IOClient` throws some failures as other types. A failed TLS handshake
+      // is a `HandshakeException`, for example.
+      final cause = TimeoutException('no response');
+      final (:cache, requests: _) = buildCache((_) => throw cause);
 
       await expectLater(
         cache.lookupKey(_keyId),
         throwsA(
-          isA<TokenVerificationException>().having(
-            (e) => e.message,
-            'message',
-            contains('Failed to fetch public keys'),
+          isA<TokenKeyFetchException>().having(
+            (e) => e.innerException,
+            'innerException',
+            same(cause),
           ),
         ),
       );
@@ -527,6 +559,17 @@ void main() {
       await cache.refresh();
 
       expect(requests, hasLength(2));
+    });
+
+    test('refresh throws TokenKeyFetchException on failure', () async {
+      final (:cache, requests: _) = buildCache(
+        (_) => http.Response('unavailable', 503),
+      );
+
+      await expectLater(
+        cache.refresh(),
+        throwsA(isA<TokenKeyFetchException>()),
+      );
     });
   });
 
