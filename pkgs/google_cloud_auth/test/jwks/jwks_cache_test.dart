@@ -526,6 +526,27 @@ void main() {
       });
     });
 
+    test('wraps a transport failure', () async {
+      final cause = http.ClientException('connection refused');
+      final (:cache, requests: _) = buildCache((_) => throw cause);
+
+      await expectLater(
+        cache.lookupKey(_keyId),
+        throwsA(
+          isA<TokenKeyFetchException>()
+              .having((e) => e.message, 'message', contains('$_jwksUri'))
+              .having((e) => e.innerException, 'innerException', same(cause))
+              .having((e) => e.innerStackTrace, 'innerStackTrace', isNotNull)
+              .having(
+                (e) => e.toString(),
+                'toString()',
+                'TokenKeyFetchException: Failed to fetch public keys from '
+                    '$_jwksUri. (caused by: $cause)',
+              ),
+        ),
+      );
+    });
+
     test('refresh discards cached keys', () async {
       final (:cache, :requests) = buildCache(
         (_) => http.Response(
