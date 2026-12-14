@@ -13,6 +13,11 @@
 // limitations under the License.
 
 /// Exception thrown when a token fails verification.
+///
+/// This covers both tokens that are structurally or cryptographically invalid
+/// and failures to obtain the public keys needed to check them. Callers should
+/// not distinguish between the two when deciding whether to accept a request:
+/// in either case the token has not been verified.
 abstract final class TokenVerificationException implements Exception {
   /// The message explaining the failure.
   final String message;
