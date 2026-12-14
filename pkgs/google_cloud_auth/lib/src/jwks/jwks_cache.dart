@@ -157,6 +157,12 @@ final class JwksCache {
       );
     }
 
+    if (response.statusCode != 200) {
+      throw TokenKeyFetchException(
+        'Failed to fetch public keys from $uri: HTTP ${response.statusCode}.',
+      );
+    }
+
     // Reading the body decodes it, which throws if the bytes are not valid in
     // the charset of the response.
     final String body;
@@ -164,15 +170,7 @@ final class JwksCache {
       body = response.body;
     } on FormatException catch (e) {
       throw TokenKeyFetchException(
-        'Failed to decode the response from $uri '
-        '(HTTP ${response.statusCode}): ${e.message}',
-      );
-    }
-
-    if (response.statusCode != 200) {
-      throw TokenKeyFetchException(
-        'Failed to fetch public keys from $uri: '
-        'HTTP ${response.statusCode} $body',
+        'Failed to decode the public keys from $uri: ${e.message}',
       );
     }
 

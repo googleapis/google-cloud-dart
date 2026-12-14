@@ -37,10 +37,6 @@ String? _optionalString(Map<String, Object?> json, String name) {
   return value is String ? value : null;
 }
 
-/// The furthest from the epoch, in seconds, that [DateTime] can represent:
-/// 100,000,000 days.
-const _maxSecondsFromEpoch = 8640000000000;
-
 /// Reads a JWT `NumericDate` claim, returning `null` if it is absent or
 /// `null`.
 ///
@@ -52,22 +48,19 @@ const _maxSecondsFromEpoch = 8640000000000;
 DateTime? _timestamp(Map<String, Object?> payload, String name) {
   final value = payload[name];
   if (value == null) return null;
-  // A `NumericDate` has no maximum value defined in RFC 7519, but [DateTime]
-  // does. The range is checked in seconds, before converting to milliseconds,
-  // because integers silently wrap around on native platforms, which could
-  // turn an out-of-range value into an in-range one. This also rejects the
-  // infinities that `jsonDecode` produces for numbers too large for a double.
-  if (value is! num ||
-      value < -_maxSecondsFromEpoch ||
-      value > _maxSecondsFromEpoch) {
-    throw MalformedTokenClaimsException(
-      'The token "$name" claim must be a NumericDate that DateTime can '
-      'represent, but was $value.',
-    );
+  if (value is num) {
+    try {
+      return DateTime.fromMillisecondsSinceEpoch(
+        (value.toDouble() * 1000).toInt(),
+        isUtc: true,
+      );
+    } catch (_) {
+      // Throws below.
+    }
   }
-  return DateTime.fromMillisecondsSinceEpoch(
-    (value.toDouble() * 1000).toInt(),
-    isUtc: true,
+  throw MalformedTokenClaimsException(
+    'The token "$name" claim must be a NumericDate that DateTime can '
+    'represent, but was $value.',
   );
 }
 
