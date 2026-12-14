@@ -49,6 +49,12 @@ DateTime? _timestamp(Map<String, Object?> payload, String name) {
   final value = payload[name];
   if (value == null) return null;
   if (value is num) {
+    // A `NumericDate` has no maximum value defined in RFC 7519, but [DateTime]
+    // does. `toInt` throws for the infinities that `jsonDecode` produces for
+    // numbers too large for a double, and the constructor throws for values
+    // outside the range of [DateTime]. The multiplication is done with doubles
+    // because integers silently wrap around on native platforms, which could
+    // turn an out-of-range value into an in-range one.
     try {
       return DateTime.fromMillisecondsSinceEpoch(
         (value.toDouble() * 1000).toInt(),
@@ -66,10 +72,6 @@ DateTime? _timestamp(Map<String, Object?> payload, String name) {
 
 /// Reads an `aud` claim, which may be a single string or a list of strings,
 /// returning an empty list if it is absent or `null`.
-///
-/// Throws [MalformedTokenClaimsException] if the claim has any other form,
-/// rather than dropping the parts that aren't strings, which would make the
-/// token look like it names fewer audiences than it does.
 ///
 /// See [RFC 7519 §4.1.3](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3).
 List<String> _audienceList(Object? audience) => switch (audience) {

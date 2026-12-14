@@ -675,8 +675,6 @@ void main() {
       });
 
       test('rejects an iat beyond the range of DateTime', () async {
-        // Treating this as absent would skip the check for a token issued in
-        // the future.
         final token = await mintToken(
           payload: validPayload({'iat': 8640000000001}),
         );

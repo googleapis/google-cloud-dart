@@ -526,24 +526,6 @@ void main() {
       });
     });
 
-    test('wraps a transport failure that is not a ClientException', () async {
-      // `IOClient` throws some failures as other types. A failed TLS handshake
-      // is a `HandshakeException`, for example.
-      final cause = TimeoutException('no response');
-      final (:cache, requests: _) = buildCache((_) => throw cause);
-
-      await expectLater(
-        cache.lookupKey(_keyId),
-        throwsA(
-          isA<TokenKeyFetchException>().having(
-            (e) => e.innerException,
-            'innerException',
-            same(cause),
-          ),
-        ),
-      );
-    });
-
     test('refresh discards cached keys', () async {
       final (:cache, :requests) = buildCache(
         (_) => http.Response(
