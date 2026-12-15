@@ -41,32 +41,17 @@ final class MalformedTokenException extends TokenVerificationException {
   String get _name => 'MalformedTokenException';
 }
 
-/// Exception thrown when a token's `alg` header parameter is missing,
-/// unsupported, or does not match the required algorithm.
-final class UnsupportedTokenAlgorithmException
-    extends TokenVerificationException {
-  UnsupportedTokenAlgorithmException(super.message) : super._();
+/// Exception thrown when a token is a well-formed JWS that the verifier does
+/// not accept.
+///
+/// This covers an `alg` header parameter that is missing or is not the
+/// required algorithm, a `crit` (critical) header parameter, and a missing
+/// `kid` (key ID) header parameter.
+final class UnsupportedTokenException extends TokenVerificationException {
+  UnsupportedTokenException(super.message) : super._();
 
   @override
-  String get _name => 'UnsupportedTokenAlgorithmException';
-}
-
-/// Exception thrown when a token contains a `crit` (critical) header
-/// parameter, which is unsupported.
-final class UnsupportedTokenCriticalHeaderException
-    extends TokenVerificationException {
-  UnsupportedTokenCriticalHeaderException(super.message) : super._();
-
-  @override
-  String get _name => 'UnsupportedTokenCriticalHeaderException';
-}
-
-/// Exception thrown when a token header has no `kid` (key ID) parameter.
-final class MissingTokenKeyIdException extends TokenVerificationException {
-  MissingTokenKeyIdException(super.message) : super._();
-
-  @override
-  String get _name => 'MissingTokenKeyIdException';
+  String get _name => 'UnsupportedTokenException';
 }
 
 /// Exception thrown when a token's `kid` (key ID) does not match any key
@@ -114,21 +99,13 @@ final class InvalidTokenSignatureException extends TokenVerificationException {
 }
 
 /// Exception thrown when a token's signature is valid but its payload is not
-/// a JWT claims set, or one of its claims has the wrong type or a value that
-/// is out of range.
+/// a JWT claims set, one of its claims has the wrong type or a value that is
+/// out of range, or it has no `exp` (expiration time) claim.
 final class MalformedTokenClaimsException extends TokenVerificationException {
   MalformedTokenClaimsException(super.message) : super._();
 
   @override
   String get _name => 'MalformedTokenClaimsException';
-}
-
-/// Exception thrown when a token has no `exp` (expiration time) claim.
-final class MissingTokenExpirationException extends TokenVerificationException {
-  MissingTokenExpirationException(super.message) : super._();
-
-  @override
-  String get _name => 'MissingTokenExpirationException';
 }
 
 /// Exception thrown when a token's `exp` (expiration time) claim is in the

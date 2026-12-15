@@ -72,9 +72,7 @@ void main() {
                   : anyOf(
                       isA<InvalidTokenSignatureException>(),
                       isA<TokenKeyFetchException>(),
-                      isA<UnsupportedTokenAlgorithmException>(),
-                      isA<UnsupportedTokenCriticalHeaderException>(),
-                      isA<MissingTokenKeyIdException>(),
+                      isA<UnsupportedTokenException>(),
                       isA<UnknownTokenKeyIdException>(),
                       isA<MalformedTokenException>(),
                     ),

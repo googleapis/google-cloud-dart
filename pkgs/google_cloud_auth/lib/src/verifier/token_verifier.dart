@@ -275,7 +275,7 @@ final class TokenVerifier {
     // which is what makes algorithm-confusion attacks possible. This also
     // rejects unsecured (`"alg": "none"`) tokens.
     if (parts.algorithm != _requiredAlgorithm) {
-      throw UnsupportedTokenAlgorithmException(
+      throw UnsupportedTokenException(
         'The token algorithm must be "$_requiredAlgorithm", '
         'but was "${parts.algorithm}".',
       );
@@ -285,7 +285,7 @@ final class TokenVerifier {
     // that the recipient doesn't support (RFC 7515 §4.1.11), and none are
     // supported.
     if (parts.header.containsKey('crit')) {
-      throw UnsupportedTokenCriticalHeaderException(
+      throw UnsupportedTokenException(
         'The token has a "crit" (critical) header parameter, but no critical '
         'extensions are supported.',
       );
@@ -293,7 +293,7 @@ final class TokenVerifier {
 
     final keyId = parts.keyId;
     if (keyId == null) {
-      throw MissingTokenKeyIdException(
+      throw UnsupportedTokenException(
         'The token has no "kid" (key ID) header parameter.',
       );
     }
@@ -348,7 +348,7 @@ final class TokenVerifier {
     // rather than as unbounded.
     final expiry = _timestamp(payload, 'exp');
     if (expiry == null) {
-      throw MissingTokenExpirationException(
+      throw MalformedTokenClaimsException(
         'The token has no "exp" (expiration time) claim.',
       );
     }

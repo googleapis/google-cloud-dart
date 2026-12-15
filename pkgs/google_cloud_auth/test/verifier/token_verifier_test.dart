@@ -215,7 +215,7 @@ void main() {
 
         await expectLater(
           buildVerifier().verify(token),
-          throwsA(isA<MissingTokenKeyIdException>()),
+          throwsA(isA<UnsupportedTokenException>()),
         );
       });
     });
@@ -233,7 +233,7 @@ void main() {
 
           await expectLater(
             buildVerifier().verify(token),
-            throwsA(isA<UnsupportedTokenAlgorithmException>()),
+            throwsA(isA<UnsupportedTokenException>()),
           );
         });
       }
@@ -246,7 +246,7 @@ void main() {
 
         await expectLater(
           buildVerifier().verify(token),
-          throwsA(isA<UnsupportedTokenAlgorithmException>()),
+          throwsA(isA<UnsupportedTokenException>()),
         );
       });
     });
@@ -264,7 +264,7 @@ void main() {
 
         await expectLater(
           buildVerifier().verify(token),
-          throwsA(isA<UnsupportedTokenCriticalHeaderException>()),
+          throwsA(isA<UnsupportedTokenException>()),
         );
       });
 
@@ -278,7 +278,7 @@ void main() {
 
         await expectLater(
           buildVerifier().verify(token),
-          throwsA(isA<UnsupportedTokenCriticalHeaderException>()),
+          throwsA(isA<UnsupportedTokenException>()),
         );
       });
     });
@@ -514,7 +514,7 @@ void main() {
 
         await expectLater(
           buildVerifier().verify(token),
-          throwsA(isA<MissingTokenExpirationException>()),
+          throwsA(isA<MalformedTokenClaimsException>()),
         );
       });
 
@@ -523,7 +523,7 @@ void main() {
 
         await expectLater(
           buildVerifier().verify(token),
-          throwsA(isA<MissingTokenExpirationException>()),
+          throwsA(isA<MalformedTokenClaimsException>()),
         );
       });
 
