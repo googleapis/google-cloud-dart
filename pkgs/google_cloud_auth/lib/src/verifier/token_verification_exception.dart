@@ -23,11 +23,6 @@ abstract final class TokenVerificationException implements Exception {
   final String message;
 
   TokenVerificationException._(this.message);
-
-  String get _name;
-
-  @override
-  String toString() => '$_name: $message';
 }
 
 /// Exception thrown when a token is not a well-formed JWS.
@@ -38,7 +33,7 @@ final class MalformedTokenException extends TokenVerificationException {
   MalformedTokenException(super.message) : super._();
 
   @override
-  String get _name => 'MalformedTokenException';
+  String toString() => 'MalformedTokenException: $message';
 }
 
 /// Exception thrown when a token is a well-formed JWS that the verifier does
@@ -51,7 +46,7 @@ final class UnsupportedTokenException extends TokenVerificationException {
   UnsupportedTokenException(super.message) : super._();
 
   @override
-  String get _name => 'UnsupportedTokenException';
+  String toString() => 'UnsupportedTokenException: $message';
 }
 
 /// Exception thrown when a token's `kid` (key ID) does not match any key
@@ -60,7 +55,7 @@ final class UnknownTokenKeyIdException extends TokenVerificationException {
   UnknownTokenKeyIdException(super.message) : super._();
 
   @override
-  String get _name => 'UnknownTokenKeyIdException';
+  String toString() => 'UnknownTokenKeyIdException: $message';
 }
 
 /// Exception thrown when public keys cannot be fetched or parsed from the key
@@ -82,12 +77,9 @@ final class TokenKeyFetchException extends TokenVerificationException {
   }) : super._();
 
   @override
-  String get _name => 'TokenKeyFetchException';
-
-  @override
   String toString() => innerException == null
-      ? super.toString()
-      : '${super.toString()} (caused by: $innerException)';
+      ? 'TokenKeyFetchException: $message'
+      : 'TokenKeyFetchException: $message (caused by: $innerException)';
 }
 
 /// Exception thrown when token signature verification fails.
@@ -95,7 +87,7 @@ final class InvalidTokenSignatureException extends TokenVerificationException {
   InvalidTokenSignatureException(super.message) : super._();
 
   @override
-  String get _name => 'InvalidTokenSignatureException';
+  String toString() => 'InvalidTokenSignatureException: $message';
 }
 
 /// Exception thrown when a token's signature is valid but its payload is not
@@ -105,7 +97,7 @@ final class MalformedTokenClaimsException extends TokenVerificationException {
   MalformedTokenClaimsException(super.message) : super._();
 
   @override
-  String get _name => 'MalformedTokenClaimsException';
+  String toString() => 'MalformedTokenClaimsException: $message';
 }
 
 /// Exception thrown when a token's `exp` (expiration time) claim is in the
@@ -114,7 +106,7 @@ final class TokenExpiredException extends TokenVerificationException {
   TokenExpiredException(super.message) : super._();
 
   @override
-  String get _name => 'TokenExpiredException';
+  String toString() => 'TokenExpiredException: $message';
 }
 
 /// Exception thrown when a token's `iat` (issued at) claim is in the future
@@ -123,7 +115,7 @@ final class TokenIssuedInFutureException extends TokenVerificationException {
   TokenIssuedInFutureException(super.message) : super._();
 
   @override
-  String get _name => 'TokenIssuedInFutureException';
+  String toString() => 'TokenIssuedInFutureException: $message';
 }
 
 /// Exception thrown when a token's `iss` (issuer) claim does not match any
@@ -132,7 +124,7 @@ final class InvalidTokenIssuerException extends TokenVerificationException {
   InvalidTokenIssuerException(super.message) : super._();
 
   @override
-  String get _name => 'InvalidTokenIssuerException';
+  String toString() => 'InvalidTokenIssuerException: $message';
 }
 
 /// Exception thrown when a token's `aud` (audience) claim does not match the
@@ -141,5 +133,5 @@ final class InvalidTokenAudienceException extends TokenVerificationException {
   InvalidTokenAudienceException(super.message) : super._();
 
   @override
-  String get _name => 'InvalidTokenAudienceException';
+  String toString() => 'InvalidTokenAudienceException: $message';
 }
