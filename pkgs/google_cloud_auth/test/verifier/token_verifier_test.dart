@@ -518,7 +518,7 @@ void main() {
         );
       });
 
-      test('treats a null exp as absent', () async {
+      test('rejects a null exp claim', () async {
         final token = await mintToken(payload: validPayload({'exp': null}));
 
         await expectLater(
@@ -631,6 +631,14 @@ void main() {
 
       test('accepts a token with no iat claim', () async {
         final token = await mintToken(payload: validPayload({'iat': #absent}));
+
+        final claims = await buildVerifier().verify(token);
+
+        expect(claims.issuedAt, isNull);
+      });
+
+      test('treats a null iat as absent', () async {
+        final token = await mintToken(payload: validPayload({'iat': null}));
 
         final claims = await buildVerifier().verify(token);
 

@@ -36,8 +36,8 @@ final class MalformedTokenException extends TokenVerificationException {
   String toString() => 'MalformedTokenException: $message';
 }
 
-/// Exception thrown when a token is a well-formed JWS that the verifier does
-/// not accept.
+/// Exception thrown when a token's header does not meet the verifier's
+/// requirements.
 ///
 /// This covers an `alg` header parameter that is missing or is not the
 /// required algorithm, a `crit` (critical) header parameter, and a missing
