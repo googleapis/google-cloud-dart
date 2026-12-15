@@ -14,46 +14,49 @@ The dependency graph for the current set of packages:
 <!-- DEPS_DIAGRAM_START -->
 ```mermaid
 graph TD
+  classDef generated fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+  classDef handwritten fill:#fed7aa,stroke:#ea580c,stroke-width:2px,color:#7c2d12
+
   subgraph Tier0 ["Tier 0 (Publish First)"]
-    google_cloud["google_cloud"]
-    google_cloud_auth["auth"]
-    google_cloud_protobuf["protobuf"]
+    google_cloud["google_cloud"]:::handwritten
+    google_cloud_auth["auth"]:::handwritten
+    google_cloud_protobuf["protobuf"]:::generated
   end
 
   subgraph Tier1 ["Tier 1"]
-    google_cloud_api["api"]
-    google_cloud_common["common"]
-    google_cloud_logging_type["logging_type"]
-    google_cloud_rpc["rpc"]
-    google_cloud_type["type"]
+    google_cloud_api["api"]:::generated
+    google_cloud_common["common"]:::generated
+    google_cloud_logging_type["logging_type"]:::generated
+    google_cloud_rpc["rpc"]:::generated
+    google_cloud_type["type"]:::generated
   end
 
   subgraph Tier2 ["Tier 2"]
-    google_cloud_compute_v1["compute_v1"]
-    google_cloud_iam_v1["iam_v1"]
-    google_cloud_language_v2["language_v2"]
-    google_cloud_location["location"]
-    google_cloud_longrunning["longrunning"]
-    google_cloud_pubsub["pubsub"]
-    google_cloud_storage["storage"]
+    google_cloud_compute_v1["compute_v1"]:::generated
+    google_cloud_iam_v1["iam_v1"]:::generated
+    google_cloud_language_v2["language_v2"]:::generated
+    google_cloud_location["location"]:::generated
+    google_cloud_longrunning["longrunning"]:::generated
+    google_cloud_pubsub["pubsub"]:::handwritten
+    google_cloud_storage["storage"]:::handwritten
   end
 
   subgraph Tier3 ["Tier 3"]
-    google_cloud_ai_generativelanguage_v1beta["ai_generativelanguage_v1beta"]
-    google_cloud_aiplatform_v1beta1["aiplatform_v1beta1"]
-    google_cloud_firestore_v1["firestore_v1"]
-    google_cloud_functions_v2["functions_v2"]
-    google_cloud_logging_v2["logging_v2"]
-    google_cloud_secretmanager_v1["secretmanager_v1"]
-    google_cloud_tasks_v2["tasks_v2"]
+    google_cloud_ai_generativelanguage_v1beta["ai_generativelanguage_v1beta"]:::generated
+    google_cloud_aiplatform_v1beta1["aiplatform_v1beta1"]:::generated
+    google_cloud_firestore_v1["firestore_v1"]:::generated
+    google_cloud_functions_v2["functions_v2"]:::generated
+    google_cloud_logging_v2["logging_v2"]:::generated
+    google_cloud_secretmanager_v1["secretmanager_v1"]:::generated
+    google_cloud_tasks_v2["tasks_v2"]:::generated
   end
 
   subgraph Tier4 ["Tier 4"]
-    google_cloud_logging["logging"]
+    google_cloud_logging["logging"]:::handwritten
   end
 
   subgraph Tier5 ["Tier 5 (Publish Last)"]
-    google_cloud_shelf["shelf"]
+    google_cloud_shelf["shelf"]:::handwritten
   end
 
   google_cloud_ai_generativelanguage_v1beta --> google_cloud_longrunning
@@ -114,6 +117,9 @@ graph TD
   google_cloud_tasks_v2 --> google_cloud_protobuf
   google_cloud_tasks_v2 --> google_cloud_rpc
   google_cloud_type --> google_cloud_protobuf
+
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,43,44,45,46,47,48,51,52,53,54,55,56,57 stroke:#3b82f6
+  linkStyle 42,49,50 stroke:#f97316
 ```
 <!-- DEPS_DIAGRAM_END -->
 
