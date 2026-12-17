@@ -151,7 +151,7 @@ final class JwksCache {
       }
     } on Exception catch (e, stackTrace) {
       throw TokenKeyFetchException(
-        'Failed to fetch public keys from $uri.',
+        'Failed to fetch public keys from $uri',
         innerException: e,
         innerStackTrace: stackTrace,
       );

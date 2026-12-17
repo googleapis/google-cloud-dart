@@ -541,7 +541,7 @@ void main() {
                 (e) => e.toString(),
                 'toString()',
                 'TokenKeyFetchException: Failed to fetch public keys from '
-                    '$_jwksUri. (caused by: $cause)',
+                    '$_jwksUri (caused by: $cause)',
               ),
         ),
       );

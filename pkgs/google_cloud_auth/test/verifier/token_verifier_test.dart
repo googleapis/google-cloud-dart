@@ -218,6 +218,18 @@ void main() {
           throwsA(isA<UnsupportedTokenException>()),
         );
       });
+
+      test('rejects a token with a non-string key id', () async {
+        final token = await mintToken(
+          payload: validPayload(),
+          header: {'kid': 123},
+        );
+
+        await expectLater(
+          buildVerifier().verify(token),
+          throwsA(isA<MalformedTokenException>()),
+        );
+      });
     });
 
     group('algorithm', () {
@@ -246,7 +258,25 @@ void main() {
 
         await expectLater(
           buildVerifier().verify(token),
-          throwsA(isA<UnsupportedTokenException>()),
+          throwsA(
+            isA<UnsupportedTokenException>().having(
+              (e) => e.message,
+              'message',
+              'The token has no "alg" (algorithm) header parameter.',
+            ),
+          ),
+        );
+      });
+
+      test('rejects a non-string algorithm', () async {
+        final token = await mintToken(
+          payload: validPayload(),
+          header: {'alg': 123},
+        );
+
+        await expectLater(
+          buildVerifier().verify(token),
+          throwsA(isA<MalformedTokenException>()),
         );
       });
     });
@@ -300,9 +330,37 @@ void main() {
 
         await expectLater(
           buildVerifier().verify(token),
-          throwsA(isA<InvalidTokenIssuerException>()),
+          throwsA(
+            isA<InvalidTokenIssuerException>().having(
+              (e) => e.message,
+              'message',
+              'The token has no "iss" (issuer) claim, but one of $_issuer '
+                  'was expected.',
+            ),
+          ),
         );
       });
+
+      test('rejects a non-string issuer', () async {
+        final token = await mintToken(payload: validPayload({'iss': 123}));
+
+        await expectLater(
+          buildVerifier().verify(token),
+          throwsA(isA<MalformedTokenClaimsException>()),
+        );
+      });
+
+      test(
+        'rejects a non-string issuer when no issuers are configured',
+        () async {
+          final token = await mintToken(payload: validPayload({'iss': 123}));
+
+          await expectLater(
+            buildVerifier(expectedIssuers: null).verify(token),
+            throwsA(isA<MalformedTokenClaimsException>()),
+          );
+        },
+      );
 
       test('accepts any of several configured issuers', () async {
         final token = await mintToken(payload: validPayload());
@@ -709,6 +767,15 @@ void main() {
 
         expect((await buildVerifier().verify(token)).subject, isNull);
       });
+
+      test('rejects a non-string subject', () async {
+        final token = await mintToken(payload: validPayload({'sub': 123}));
+
+        await expectLater(
+          buildVerifier().verify(token),
+          throwsA(isA<MalformedTokenClaimsException>()),
+        );
+      });
     });
 
     group('email claims', () {
@@ -718,6 +785,15 @@ void main() {
         );
 
         expect((await buildVerifier().verify(token)).email, 'user@example.com');
+      });
+
+      test('rejects a non-string email', () async {
+        final token = await mintToken(payload: validPayload({'email': 123}));
+
+        await expectLater(
+          buildVerifier().verify(token),
+          throwsA(isA<MalformedTokenClaimsException>()),
+        );
       });
 
       test('isEmailVerified accepts the boolean true', () async {
@@ -738,7 +814,7 @@ void main() {
       });
 
       test('isEmailVerified is false when absent or falsy', () async {
-        for (final value in [false, 'false', 'yes', 0, #absent]) {
+        for (final value in [false, 'false', 'yes', #absent]) {
           final token = await mintToken(
             payload: validPayload({'email_verified': value}),
           );
@@ -749,6 +825,17 @@ void main() {
             reason: 'for $value',
           );
         }
+      });
+
+      test('rejects a numeric email_verified', () async {
+        final token = await mintToken(
+          payload: validPayload({'email_verified': 0}),
+        );
+
+        await expectLater(
+          buildVerifier().verify(token),
+          throwsA(isA<MalformedTokenClaimsException>()),
+        );
       });
     });
 
