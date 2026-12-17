@@ -173,7 +173,7 @@ final class VerifiedJwt {
   });
 }
 
-/// Generic JSON Web Token (JWT) verifier.
+/// A verifier for RS256-signed JSON Web Tokens (JWTs).
 ///
 /// Verifies the RS256 signature of an inbound token against the public keys
 /// published at a JWKS endpoint, then checks the standard claims. Keys are
