@@ -28,5 +28,5 @@ export 'src/oauth2_credentials.dart';
 export 'src/service_account_credentials.dart';
 export 'src/service_account_signer.dart';
 export 'src/user_credentials.dart';
-export 'src/verifier/token_verification_exception.dart';
-export 'src/verifier/token_verifier.dart';
+export 'src/verifier/jwt_verification_exception.dart';
+export 'src/verifier/jwt_verifier.dart';
