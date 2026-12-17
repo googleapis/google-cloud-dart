@@ -154,11 +154,11 @@ final class VerifiedJwt {
   /// See [OpenID Connect Core 1.0 §5.1](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims).
   final bool isEmailVerified;
 
-  /// The complete token payload.
+  /// All claims in the token payload, including those that
+  /// [JwtVerifier.verify] does not check, such as application-specific
+  /// claims.
   ///
-  /// The payload as a whole is covered by the verified signature. The name
-  /// refers to the individual claims within it that this class did not
-  /// itself validate, such as application-specific custom claims.
+  /// The verified signature covers the whole payload.
   final Map<String, Object?> allClaims;
 
   VerifiedJwt._({
