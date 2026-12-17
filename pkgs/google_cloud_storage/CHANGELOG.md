@@ -1,6 +1,7 @@
 ## 0.7.1-wip
 
 * Disable automatic HTTP redirects on all Storage requests.
+* Require `googleapis_auth: ^2.3.5`.
 
 ## 0.7.0
 

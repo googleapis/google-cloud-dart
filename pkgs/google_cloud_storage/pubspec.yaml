@@ -33,7 +33,7 @@ dependencies:
   google_cloud: '>=0.3.0 <0.6.0'
   google_cloud_protobuf: ^0.6.0
   google_cloud_rpc: ^0.7.0
-  googleapis_auth: ^2.0.0
+  googleapis_auth: ^2.3.5
   http: ^1.6.0
   meta: ^1.17.0
 
