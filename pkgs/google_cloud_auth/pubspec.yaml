@@ -27,7 +27,7 @@ dependencies:
   http: ^1.6.0
   meta: ^1.17.0
   path: ^1.9.0
-  webcrypto: ^0.6.0
+  webcrypto: ^0.6.4
 
 dev_dependencies:
   google_cloud: ^0.5.0

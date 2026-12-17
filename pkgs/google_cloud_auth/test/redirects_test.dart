@@ -549,7 +549,7 @@ void main() {
         await expectLater(
           () => cache.lookupKey('test-key'),
           throwsA(
-            isA<TokenVerificationException>()
+            isA<JwtKeyFetchException>()
                 .having((e) => e.message, 'message', contains('$statusCode'))
                 .having(
                   (e) => e.toString(),
