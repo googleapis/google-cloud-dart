@@ -98,7 +98,7 @@ final class IdTokenClaims {
   /// The `iss` (issuer) claim, or `null` if absent.
   ///
   /// Guaranteed non-null when the verifier was configured with
-  /// [TokenVerifier.expectedIssuers].
+  /// [TokenVerifier.issuers].
   ///
   /// See [RFC 7519 §4.1.1](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.1).
   final String? issuer;
@@ -168,8 +168,8 @@ final class IdTokenClaims {
 /// final verifier = TokenVerifier(
 ///   jwksUri: Uri.https('www.googleapis.com', '/oauth2/v3/certs'),
 ///   // Google ID tokens use either form of the issuer.
-///   expectedIssuers: {'https://accounts.google.com', 'accounts.google.com'},
-///   allowedAudiences: {'https://my-service.example.com'},
+///   issuers: {'https://accounts.google.com', 'accounts.google.com'},
+///   audiences: {'https://my-service.example.com'},
 /// );
 /// final claims = await verifier.verify(inboundToken);
 /// ```
@@ -183,13 +183,13 @@ final class TokenVerifier {
   static const defaultClockSkewTolerance = Duration(minutes: 5);
 
   /// Accepted `iss` values, or `null` to skip the issuer check.
-  final Set<String>? expectedIssuers;
+  final Set<String>? issuers;
 
   /// Accepted `aud` values, or `null` to skip the audience check.
   ///
   /// A token is accepted only if its `aud` claim names at least one audience
   /// and *every* audience it names is in this set.
-  final Set<String>? allowedAudiences;
+  final Set<String>? audiences;
 
   /// How far the local clock may disagree with the token's timestamps.
   final Duration clockSkewTolerance;
@@ -202,12 +202,12 @@ final class TokenVerifier {
   /// [jwksUri] may serve a JWKS document or a legacy map from key ID to PEM
   /// certificate.
   ///
-  /// If [expectedIssuers] is set, tokens whose `iss` claim is missing or not
+  /// If [issuers] is set, tokens whose `iss` claim is missing or not
   /// in the set are rejected. If it is `null`, the issuer is not checked.
   /// Google ID tokens may have either `https://accounts.google.com` or
   /// `accounts.google.com` as their issuer, so include both.
   ///
-  /// If [allowedAudiences] is set, a token is accepted only if its `aud` claim
+  /// If [audiences] is set, a token is accepted only if its `aud` claim
   /// names at least one audience and every audience it names is in the set,
   /// so a token that is also intended for another, untrusted service is
   /// rejected. Leaving it `null` disables the audience check, which removes an
@@ -225,17 +225,13 @@ final class TokenVerifier {
   /// a new client on every call.
   TokenVerifier({
     required Uri jwksUri,
-    Set<String>? expectedIssuers,
-    Set<String>? allowedAudiences,
+    Set<String>? issuers,
+    Set<String>? audiences,
     this.clockSkewTolerance = defaultClockSkewTolerance,
     FutureOr<http.Client> Function()? clientFactory,
     @visibleForTesting DateTime Function()? clock,
-  }) : expectedIssuers = expectedIssuers == null
-           ? null
-           : Set.unmodifiable(expectedIssuers),
-       allowedAudiences = allowedAudiences == null
-           ? null
-           : Set.unmodifiable(allowedAudiences),
+  }) : issuers = issuers == null ? null : Set.unmodifiable(issuers),
+       audiences = audiences == null ? null : Set.unmodifiable(audiences),
        _clock = clock ?? DateTime.now,
        _jwksCache = JwksCache(
          uri: jwksUri,
@@ -324,21 +320,20 @@ final class TokenVerifier {
 
   IdTokenClaims _verifyClaims(Map<String, Object?> payload) {
     final issuer = _optionalString(payload, 'iss');
-    final expectedIssuers = this.expectedIssuers;
-    if (expectedIssuers != null &&
-        (issuer == null || !expectedIssuers.contains(issuer))) {
+    final issuers = this.issuers;
+    if (issuers != null && (issuer == null || !issuers.contains(issuer))) {
       throw TokenVerificationException(
         'The token "iss" (issuer) claim is "$issuer", but one of '
-        '${expectedIssuers.join(', ')} was expected.',
+        '${issuers.join(', ')} was expected.',
       );
     }
 
     final audience = _audienceList(payload['aud']);
-    if (allowedAudiences case final allowedAudiences?
-        when !_hasOnlyAllowedAudiences(audience, allowedAudiences)) {
+    if (audiences case final audiences?
+        when !_hasOnlyAllowedAudiences(audience, audiences)) {
       throw TokenVerificationException(
         'The token "aud" (audience) claim is ${payload['aud']}, but it must be '
-        'one or more of ${allowedAudiences.join(', ')}.',
+        'one or more of ${audiences.join(', ')}.',
       );
     }
 

@@ -68,15 +68,15 @@ void main() {
   });
 
   TokenVerifier buildVerifier({
-    Set<String>? expectedIssuers = const {_issuer},
-    Set<String>? allowedAudiences = const {_audience},
+    Set<String>? issuers = const {_issuer},
+    Set<String>? audiences = const {_audience},
     Duration clockSkewTolerance = TokenVerifier.defaultClockSkewTolerance,
     DateTime? now,
     String? jwksBody,
   }) => TokenVerifier(
     jwksUri: _jwksUri,
-    expectedIssuers: expectedIssuers,
-    allowedAudiences: allowedAudiences,
+    issuers: issuers,
+    audiences: audiences,
     clockSkewTolerance: clockSkewTolerance,
     clock: () => now ?? _now,
     clientFactory: () =>
@@ -280,7 +280,7 @@ void main() {
         final token = await mintToken(payload: validPayload());
 
         final claims = await buildVerifier(
-          expectedIssuers: {'https://other.example.com', _issuer},
+          issuers: {'https://other.example.com', _issuer},
         ).verify(token);
 
         expect(claims.issuer, _issuer);
@@ -289,7 +289,7 @@ void main() {
       test('skips the check when no issuers are configured', () async {
         final token = await mintToken(payload: validPayload({'iss': #absent}));
 
-        final claims = await buildVerifier(expectedIssuers: null).verify(token);
+        final claims = await buildVerifier(issuers: null).verify(token);
 
         expect(claims.issuer, isNull);
       });
@@ -303,9 +303,8 @@ void main() {
           }),
         );
 
-        final claims = await buildVerifier(
-          allowedAudiences: {'other', _audience},
-        ).verify(token);
+        final claims = await buildVerifier(audiences: {'other', _audience})
+            .verify(token);
 
         expect(claims.audience, ['other', _audience]);
       });
@@ -393,8 +392,7 @@ void main() {
           payload: validPayload({'aud': 'anything'}),
         );
 
-        final claims = await buildVerifier(allowedAudiences: null)
-            .verify(token);
+        final claims = await buildVerifier(audiences: null).verify(token);
 
         expect(claims.audience, ['anything']);
       });
@@ -412,7 +410,7 @@ void main() {
             );
 
             await expectLater(
-              buildVerifier(allowedAudiences: null).verify(token),
+              buildVerifier(audiences: null).verify(token),
               _throwsVerification(
                 contains('must be a string or a list of strings'),
               ),
@@ -425,8 +423,7 @@ void main() {
       test('treats a null audience as absent', () async {
         final token = await mintToken(payload: validPayload({'aud': null}));
 
-        final claims = await buildVerifier(allowedAudiences: null)
-            .verify(token);
+        final claims = await buildVerifier(audiences: null).verify(token);
 
         expect(claims.audience, isEmpty);
       });
@@ -685,8 +682,8 @@ void main() {
     test('verifies against a legacy certificate map endpoint', () async {
       final verifier = TokenVerifier(
         jwksUri: _jwksUri,
-        expectedIssuers: const {_issuer},
-        allowedAudiences: const {_audience},
+        issuers: const {_issuer},
+        audiences: const {_audience},
         clock: () => _now,
         clientFactory: () => MockClient(
           (_) async =>
@@ -724,10 +721,8 @@ void main() {
             'token.actions.githubusercontent.com',
             '/.well-known/jwks',
           ),
-          expectedIssuers: const {
-            'https://token.actions.githubusercontent.com',
-          },
-          allowedAudiences: const {audience},
+          issuers: const {'https://token.actions.githubusercontent.com'},
+          audiences: const {audience},
         );
         final claims = await verifier.verify(token);
 
