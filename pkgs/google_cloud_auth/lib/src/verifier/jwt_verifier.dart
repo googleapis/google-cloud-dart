@@ -159,7 +159,7 @@ final class VerifiedJwt {
   /// claims.
   ///
   /// The verified signature covers the whole payload.
-  final Map<String, Object?> allClaims;
+  final Map<String, Object?> claims;
 
   VerifiedJwt._({
     required this.subject,
@@ -169,7 +169,7 @@ final class VerifiedJwt {
     required this.issuedAt,
     required this.email,
     required this.isEmailVerified,
-    required this.allClaims,
+    required this.claims,
   });
 }
 
@@ -268,7 +268,7 @@ final class JwtVerifier {
   /// 3. [OpenID Connect Core 1.0 §3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation)
   ///
   /// Throws a [JwtVerificationException] subclass if any check fails or if
-  /// the public keys cannot be fetched.
+  /// the public keys cannot be fetched or parsed.
   Future<VerifiedJwt> verify(String rawToken) async {
     final JwsParts parts;
     try {
@@ -411,7 +411,7 @@ final class JwtVerifier {
       issuedAt: issuedAt,
       email: email,
       isEmailVerified: isEmailVerified,
-      allClaims: Map.unmodifiable(payload),
+      claims: Map.unmodifiable(payload),
     );
   }
 

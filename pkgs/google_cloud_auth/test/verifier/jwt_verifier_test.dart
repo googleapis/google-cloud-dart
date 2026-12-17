@@ -131,7 +131,7 @@ void main() {
       expect(jwt.issuedAt, _now.subtract(const Duration(minutes: 1)));
     });
 
-    test('exposes custom claims through allClaims', () async {
+    test('exposes custom claims', () async {
       final token = await mintToken(
         payload: validPayload({
           'tenant': 'acme',
@@ -141,8 +141,8 @@ void main() {
 
       final jwt = await buildVerifier().verify(token);
 
-      expect(jwt.allClaims['tenant'], 'acme');
-      expect(jwt.allClaims['roles'], ['admin']);
+      expect(jwt.claims['tenant'], 'acme');
+      expect(jwt.claims['roles'], ['admin']);
     });
 
     group('malformed tokens', () {
@@ -917,7 +917,7 @@ void main() {
 
         final repository = readEnvironment('GITHUB_REPOSITORY');
         expect(jwt.subject, startsWith('repo:$repository:'));
-        expect(jwt.allClaims['repository'], repository);
+        expect(jwt.claims['repository'], repository);
       },
       skip: _githubTokenRequestUrl == null || _githubTokenRequestToken == null
           ? 'Requires a GitHub Actions job with "id-token: write" permission'
