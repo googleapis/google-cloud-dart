@@ -65,54 +65,87 @@ final class _HostRewritingClient extends http.BaseClient {
   void close() => _inner.close();
 }
 
+/// The servers started by [_startServers].
+final class _Servers {
+  /// The `host:port` of the origin server, which the test sends requests to.
+  final String originAuthority;
+
+  /// The URL, on the target server, that the origin server redirects to.
+  final Uri targetUrl;
+
+  /// The number of requests that the origin server answered with a redirect.
+  int redirects = 0;
+
+  _Servers(this.originAuthority, this.targetUrl);
+}
+
+/// Starts an origin server and the target server that it redirects to.
+///
+/// The origin server answers every request with [statusCode] and a `Location`
+/// header that points to [targetPath] on the target server. To redirect only
+/// some requests, pass [onOriginRequest], which writes the response to each
+/// request and calls `redirect` for the requests that the origin server should
+/// redirect.
+///
+/// The target server fails the test if a request reaches it.
+///
+/// Both servers are closed when the test ends.
+Future<_Servers> _startServers(
+  int statusCode, {
+  required String targetPath,
+  void Function(HttpRequest request, void Function() redirect)? onOriginRequest,
+}) async {
+  final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  addTearDown(target.close);
+  final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  addTearDown(origin.close);
+
+  final servers = _Servers(
+    '${origin.address.address}:${origin.port}',
+    Uri.http('${target.address.address}:${target.port}', targetPath),
+  );
+
+  target.listen((request) async {
+    // Answer the request before failing. Otherwise the client waits for a
+    // response until the test times out.
+    await request.drain<void>();
+    await request.response.close();
+    fail('The redirect to ${request.requestedUri} was followed');
+  });
+
+  origin.listen((request) async {
+    await request.drain<void>();
+    void redirect() {
+      servers.redirects++;
+      request.response
+        ..statusCode = statusCode
+        ..headers.set(HttpHeaders.locationHeader, servers.targetUrl.toString())
+        ..write('Redirected');
+    }
+
+    if (onOriginRequest == null) {
+      redirect();
+    } else {
+      onOriginRequest(request, redirect);
+    }
+    await request.response.close();
+  });
+
+  return servers;
+}
+
 void main() {
   for (final statusCode in [301, 302, 303, 307, 308]) {
     group('HTTP $statusCode redirect', () {
       test(
         'ServiceAccountCredentials.accessToken does not follow redirect',
         () async {
-          var targetHits = 0;
-          final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          addTearDown(target.close);
-          target.listen((request) async {
-            targetHits++;
-            await request.drain<void>();
-            request.response
-              ..statusCode = HttpStatus.ok
-              ..headers.contentType = ContentType.json
-              ..write(
-                jsonEncode({
-                  'access_token': 'leaked-token',
-                  'expires_in': 3600,
-                }),
-              );
-            await request.response.close();
-          });
-
-          final targetUrl = Uri.http(
-            '${target.address.address}:${target.port}',
-            '/token',
-          );
-          var originHits = 0;
-          final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          addTearDown(origin.close);
-          origin.listen((request) async {
-            originHits++;
-            await request.drain<void>();
-            request.response
-              ..statusCode = statusCode
-              ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-              ..write('Redirected');
-            await request.response.close();
-          });
+          final servers = await _startServers(statusCode, targetPath: '/token');
 
           final credentials = await ServiceAccountCredentials.fromPkcs8(
             clientEmail: 'sa@test-project.iam.gserviceaccount.com',
             privateKeyPkcs8: testPrivateKey,
-            tokenUri: Uri.http(
-              '${origin.address.address}:${origin.port}',
-              '/token',
-            ),
+            tokenUri: Uri.http(servers.originAuthority, '/token'),
           );
           final client = http.Client();
           addTearDown(client.close);
@@ -125,7 +158,7 @@ void main() {
                   .having(
                     (e) => e.toString(),
                     'toString()',
-                    isNot(contains(targetUrl.toString())),
+                    isNot(contains(servers.targetUrl.toString())),
                   )
                   .having(
                     (e) => e.toString(),
@@ -134,43 +167,12 @@ void main() {
                   ),
             ),
           );
-          expect(originHits, 1);
-          expect(targetHits, 0);
+          expect(servers.redirects, 1);
         },
       );
 
       test('UserCredentials.accessToken does not follow redirect', () async {
-        var targetHits = 0;
-        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(target.close);
-        target.listen((request) async {
-          targetHits++;
-          await request.drain<void>();
-          request.response
-            ..statusCode = HttpStatus.ok
-            ..headers.contentType = ContentType.json
-            ..write(
-              jsonEncode({'access_token': 'leaked-token', 'expires_in': 3600}),
-            );
-          await request.response.close();
-        });
-
-        final targetUrl = Uri.http(
-          '${target.address.address}:${target.port}',
-          '/token',
-        );
-        var originHits = 0;
-        final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(origin.close);
-        origin.listen((request) async {
-          originHits++;
-          await request.drain<void>();
-          request.response
-            ..statusCode = statusCode
-            ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-            ..write('Redirected');
-          await request.response.close();
-        });
+        final servers = await _startServers(statusCode, targetPath: '/token');
 
         const clientSecret = 'super-secret-client-secret';
         const refreshToken = 'super-secret-refresh-token';
@@ -182,7 +184,7 @@ void main() {
         final client = _HostRewritingClient(
           http.Client(),
           'oauth2.googleapis.com',
-          Uri.http('${origin.address.address}:${origin.port}'),
+          Uri.http(servers.originAuthority),
         );
         addTearDown(client.close);
 
@@ -194,7 +196,7 @@ void main() {
                 .having(
                   (e) => e.toString(),
                   'toString()',
-                  isNot(contains(targetUrl.toString())),
+                  isNot(contains(servers.targetUrl.toString())),
                 )
                 .having(
                   (e) => e.toString(),
@@ -208,83 +210,38 @@ void main() {
                 ),
           ),
         );
-        expect(originHits, 1);
-        expect(targetHits, 0);
+        expect(servers.redirects, 1);
       });
 
       test(
         'ComputeEngineCredentials.isOnComputeEngine does not follow redirect',
         () async {
-          var targetHits = 0;
-          final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          addTearDown(target.close);
-          target.listen((request) {
-            targetHits++;
-            request.response
-              ..statusCode = HttpStatus.ok
-              ..headers.set('Metadata-Flavor', 'Google')
-              ..close();
-          });
-
-          final targetUrl = Uri.http(
-            '${target.address.address}:${target.port}',
-            '/computeMetadata/v1/',
+          final servers = await _startServers(
+            statusCode,
+            targetPath: '/computeMetadata/v1/',
           );
-          var originHits = 0;
-          final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          addTearDown(origin.close);
-          origin.listen((request) {
-            originHits++;
-            request.response
-              ..statusCode = statusCode
-              ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-              ..close();
-          });
 
           final client = http.Client();
           addTearDown(client.close);
 
           final result = await internalIsOnComputeEngine(
             client: client,
-            readEnvironment: (name) => name == 'GCE_METADATA_HOST'
-                ? '${origin.address.address}:${origin.port}'
-                : null,
+            readEnvironment: (name) =>
+                name == 'GCE_METADATA_HOST' ? servers.originAuthority : null,
           );
           expect(result, isFalse);
-          expect(originHits, 1);
-          expect(targetHits, 0);
+          expect(servers.redirects, 1);
         },
       );
 
       test(
         'ComputeEngineCredentials.create email does not follow redirect',
         () async {
-          var targetHits = 0;
-          final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          addTearDown(target.close);
-          target.listen((request) {
-            targetHits++;
-            request.response
-              ..statusCode = HttpStatus.ok
-              ..write('leaked@iam.gserviceaccount.com')
-              ..close();
-          });
-
-          final targetUrl = Uri.http(
-            '${target.address.address}:${target.port}',
-            '/computeMetadata/v1/instance/service-accounts/default/email',
+          final servers = await _startServers(
+            statusCode,
+            targetPath:
+                '/computeMetadata/v1/instance/service-accounts/default/email',
           );
-          var originHits = 0;
-          final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          addTearDown(origin.close);
-          origin.listen((request) {
-            originHits++;
-            request.response
-              ..statusCode = statusCode
-              ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-              ..write('Redirected')
-              ..close();
-          });
 
           final client = http.Client();
           addTearDown(client.close);
@@ -292,7 +249,7 @@ void main() {
           await expectLater(
             () => ComputeEngineCredentials.create(
               client: client,
-              metadataHost: '${origin.address.address}:${origin.port}',
+              metadataHost: servers.originAuthority,
             ),
             throwsA(
               isA<CredentialException>()
@@ -300,43 +257,20 @@ void main() {
                   .having(
                     (e) => e.toString(),
                     'toString()',
-                    isNot(contains(targetUrl.toString())),
+                    isNot(contains(servers.targetUrl.toString())),
                   ),
             ),
           );
-          expect(originHits, 1);
-          expect(targetHits, 0);
+          expect(servers.redirects, 1);
         },
       );
 
       test('ComputeEngineCredentials.create universe domain request does not '
           'follow redirect', () async {
-        var targetHits = 0;
-        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(target.close);
-        target.listen((request) {
-          targetHits++;
-          request.response
-            ..statusCode = HttpStatus.ok
-            ..write('googleapis.com')
-            ..close();
-        });
-
-        final targetUrl = Uri.http(
-          '${target.address.address}:${target.port}',
-          '/computeMetadata/v1/universe/universe-domain',
+        final servers = await _startServers(
+          statusCode,
+          targetPath: '/computeMetadata/v1/universe/universe-domain',
         );
-        var originHits = 0;
-        final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(origin.close);
-        origin.listen((request) {
-          originHits++;
-          request.response
-            ..statusCode = statusCode
-            ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-            ..write('Redirected')
-            ..close();
-        });
 
         final client = http.Client();
         addTearDown(client.close);
@@ -345,7 +279,7 @@ void main() {
           () => ComputeEngineCredentials.create(
             client: client,
             clientEmail: 'sa@test-project.iam.gserviceaccount.com',
-            metadataHost: '${origin.address.address}:${origin.port}',
+            metadataHost: servers.originAuthority,
           ),
           throwsA(
             isA<CredentialException>()
@@ -353,49 +287,21 @@ void main() {
                 .having(
                   (e) => e.toString(),
                   'toString()',
-                  isNot(contains(targetUrl.toString())),
+                  isNot(contains(servers.targetUrl.toString())),
                 ),
           ),
         );
-        expect(originHits, 1);
-        expect(targetHits, 0);
+        expect(servers.redirects, 1);
       });
 
       test(
         'ComputeEngineCredentials.accessToken does not follow redirect',
         () async {
-          var targetHits = 0;
-          final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          addTearDown(target.close);
-          target.listen((request) {
-            targetHits++;
-            request.response
-              ..statusCode = HttpStatus.ok
-              ..headers.contentType = ContentType.json
-              ..write(
-                jsonEncode({
-                  'access_token': 'leaked-token',
-                  'expires_in': 3600,
-                }),
-              )
-              ..close();
-          });
-
-          final targetUrl = Uri.http(
-            '${target.address.address}:${target.port}',
-            '/computeMetadata/v1/instance/service-accounts/default/token',
+          final servers = await _startServers(
+            statusCode,
+            targetPath:
+                '/computeMetadata/v1/instance/service-accounts/default/token',
           );
-          var originHits = 0;
-          final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          addTearDown(origin.close);
-          origin.listen((request) {
-            originHits++;
-            request.response
-              ..statusCode = statusCode
-              ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-              ..write('Redirected')
-              ..close();
-          });
 
           final client = http.Client();
           addTearDown(client.close);
@@ -403,7 +309,7 @@ void main() {
             client: client,
             clientEmail: 'sa@test-project.iam.gserviceaccount.com',
             universeDomain: 'googleapis.com',
-            metadataHost: '${origin.address.address}:${origin.port}',
+            metadataHost: servers.originAuthority,
           );
 
           await expectLater(
@@ -414,72 +320,44 @@ void main() {
                   .having(
                     (e) => e.toString(),
                     'toString()',
-                    isNot(contains(targetUrl.toString())),
+                    isNot(contains(servers.targetUrl.toString())),
                   ),
             ),
           );
-          expect(originHits, 1);
-          expect(targetHits, 0);
+          expect(servers.redirects, 1);
         },
       );
 
       test('ComputeEngineCredentials.sign does not follow redirect', () async {
         const secretToken = 'secret-bearer-token';
-        var targetHits = 0;
-        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(target.close);
-        target.listen((request) async {
-          targetHits++;
-          await request.drain<void>();
-          request.response
-            ..statusCode = HttpStatus.ok
-            ..headers.contentType = ContentType.json
-            ..write(
-              jsonEncode({
-                'signedBlob': base64.encode([1, 2, 3]),
-              }),
-            );
-          await request.response.close();
-        });
-
-        final targetUrl = Uri.http(
-          '${target.address.address}:${target.port}',
-          '/signBlob',
+        final servers = await _startServers(
+          statusCode,
+          targetPath: '/signBlob',
+          onOriginRequest: (request, redirect) {
+            if (request.uri.path.endsWith('/token')) {
+              request.response
+                ..statusCode = HttpStatus.ok
+                ..headers.contentType = ContentType.json
+                ..write(
+                  jsonEncode({'access_token': secretToken, 'expires_in': 3600}),
+                );
+            } else {
+              redirect();
+            }
+          },
         );
-        var signHits = 0;
-        final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(origin.close);
-        origin.listen((request) async {
-          await request.drain<void>();
-          if (request.uri.path.endsWith('/token')) {
-            request.response
-              ..statusCode = HttpStatus.ok
-              ..headers.contentType = ContentType.json
-              ..write(
-                jsonEncode({'access_token': secretToken, 'expires_in': 3600}),
-              );
-          } else {
-            signHits++;
-            request.response
-              ..statusCode = statusCode
-              ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-              ..write('Redirected');
-          }
-          await request.response.close();
-        });
 
-        final originHost = '${origin.address.address}:${origin.port}';
         final client = _HostRewritingClient(
           http.Client(),
           'iamcredentials.googleapis.com',
-          Uri.http(originHost),
+          Uri.http(servers.originAuthority),
         );
         addTearDown(client.close);
         final credentials = await ComputeEngineCredentials.create(
           client: client,
           clientEmail: 'sa@test-project.iam.gserviceaccount.com',
           universeDomain: 'googleapis.com',
-          metadataHost: originHost,
+          metadataHost: servers.originAuthority,
         );
 
         await expectLater(
@@ -490,7 +368,7 @@ void main() {
                 .having(
                   (e) => e.toString(),
                   'toString()',
-                  isNot(contains(targetUrl.toString())),
+                  isNot(contains(servers.targetUrl.toString())),
                 )
                 .having(
                   (e) => e.toString(),
@@ -499,51 +377,14 @@ void main() {
                 ),
           ),
         );
-        expect(signHits, 1);
-        expect(targetHits, 0);
+        expect(servers.redirects, 1);
       });
 
       test('JwksCache does not follow redirect', () async {
-        final jwk = {
-          ...await (await getTestPublicKey()).exportJsonWebKey(),
-          'kid': 'test-key',
-          'alg': 'RS256',
-          'use': 'sig',
-        };
-        var targetHits = 0;
-        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(target.close);
-        target.listen((request) {
-          targetHits++;
-          request.response
-            ..statusCode = HttpStatus.ok
-            ..headers.contentType = ContentType.json
-            ..write(
-              jsonEncode({
-                'keys': [jwk],
-              }),
-            )
-            ..close();
-        });
-
-        final targetUrl = Uri.http(
-          '${target.address.address}:${target.port}',
-          '/certs',
-        );
-        var originHits = 0;
-        final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(origin.close);
-        origin.listen((request) {
-          originHits++;
-          request.response
-            ..statusCode = statusCode
-            ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-            ..write('Redirected')
-            ..close();
-        });
+        final servers = await _startServers(statusCode, targetPath: '/certs');
 
         final cache = JwksCache(
-          uri: Uri.http('${origin.address.address}:${origin.port}', '/certs'),
+          uri: Uri.http(servers.originAuthority, '/certs'),
         );
 
         await expectLater(
@@ -554,12 +395,11 @@ void main() {
                 .having(
                   (e) => e.toString(),
                   'toString()',
-                  isNot(contains(targetUrl.toString())),
+                  isNot(contains(servers.targetUrl.toString())),
                 ),
           ),
         );
-        expect(originHits, 1);
-        expect(targetHits, 0);
+        expect(servers.redirects, 1);
       });
     });
   }

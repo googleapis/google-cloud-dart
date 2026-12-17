@@ -25,6 +25,73 @@ import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_storage/google_cloud_storage.dart';
 import 'package:test/test.dart';
 
+/// The servers started by [_startServers].
+final class _Servers {
+  /// The `host:port` of the origin server, which the test sends requests to.
+  final String originAuthority;
+
+  /// The URL, on the target server, that the origin server redirects to.
+  final Uri targetUrl;
+
+  /// The number of requests that the origin server answered with a redirect.
+  int redirects = 0;
+
+  _Servers(this.originAuthority, this.targetUrl);
+}
+
+/// Starts an origin server and the target server that it redirects to.
+///
+/// The origin server answers every request with [statusCode] and a `Location`
+/// header that points to the target server. To redirect only some requests,
+/// pass [onOriginRequest], which writes the response to each request and calls
+/// `redirect` for the requests that the origin server should redirect.
+///
+/// The target server fails the test if a request reaches it.
+///
+/// Both servers are closed when the test ends.
+Future<_Servers> _startServers(
+  int statusCode, {
+  void Function(HttpRequest request, void Function() redirect)? onOriginRequest,
+}) async {
+  final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  addTearDown(target.close);
+  final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  addTearDown(origin.close);
+
+  final servers = _Servers(
+    '${origin.address.address}:${origin.port}',
+    Uri.http('${target.address.address}:${target.port}', '/target'),
+  );
+
+  target.listen((request) async {
+    // Answer the request before failing. Otherwise the client waits for a
+    // response until the test times out.
+    await request.drain<void>();
+    await request.response.close();
+    fail('The redirect to ${request.requestedUri} was followed');
+  });
+
+  origin.listen((request) async {
+    await request.drain<void>();
+    void redirect() {
+      servers.redirects++;
+      request.response
+        ..statusCode = statusCode
+        ..headers.set(HttpHeaders.locationHeader, servers.targetUrl.toString())
+        ..write('Redirected');
+    }
+
+    if (onOriginRequest == null) {
+      redirect();
+    } else {
+      onOriginRequest(request, redirect);
+    }
+    await request.response.close();
+  });
+
+  return servers;
+}
+
 void main() {
   const fastTransientRetry = ExponentialRetry(
     retryIf: isTransientError,
@@ -35,37 +102,11 @@ void main() {
   for (final statusCode in [301, 302, 303, 307, 308]) {
     group('HTTP $statusCode redirect', () {
       test('bucketMetadata does not follow redirect', () async {
-        var targetHits = 0;
-        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(target.close);
-        target.listen((request) {
-          targetHits++;
-          request.response
-            ..statusCode = HttpStatus.ok
-            ..headers.contentType = ContentType.json
-            ..write(jsonEncode({'name': 'my-bucket'}))
-            ..close();
-        });
-
-        final targetUrl = Uri.http(
-          '${target.address.address}:${target.port}',
-          '/target',
-        );
-        var originHits = 0;
-        final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(origin.close);
-        origin.listen((request) {
-          originHits++;
-          request.response
-            ..statusCode = statusCode
-            ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-            ..write('Redirected')
-            ..close();
-        });
+        final servers = await _startServers(statusCode);
 
         final storage = Storage(
           projectId: 'test-project',
-          apiEndpoint: '${origin.address.address}:${origin.port}',
+          apiEndpoint: servers.originAuthority,
           useAuthWithCustomEndpoint: false,
         );
         addTearDown(storage.close);
@@ -78,45 +119,19 @@ void main() {
                 .having(
                   (e) => e.toString(),
                   'toString()',
-                  isNot(contains(targetUrl.toString())),
+                  isNot(contains(servers.targetUrl.toString())),
                 ),
           ),
         );
-        expect(originHits, 1);
-        expect(targetHits, 0);
+        expect(servers.redirects, 1);
       });
 
       test('downloadObject does not follow redirect', () async {
-        var targetHits = 0;
-        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(target.close);
-        target.listen((request) {
-          targetHits++;
-          request.response
-            ..statusCode = HttpStatus.ok
-            ..write('redirected-data')
-            ..close();
-        });
-
-        final targetUrl = Uri.http(
-          '${target.address.address}:${target.port}',
-          '/target',
-        );
-        var originHits = 0;
-        final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(origin.close);
-        origin.listen((request) {
-          originHits++;
-          request.response
-            ..statusCode = statusCode
-            ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-            ..write('Redirected')
-            ..close();
-        });
+        final servers = await _startServers(statusCode);
 
         final storage = Storage(
           projectId: 'test-project',
-          apiEndpoint: '${origin.address.address}:${origin.port}',
+          apiEndpoint: servers.originAuthority,
           useAuthWithCustomEndpoint: false,
         );
         addTearDown(storage.close);
@@ -133,48 +148,19 @@ void main() {
                 .having(
                   (e) => e.toString(),
                   'toString()',
-                  isNot(contains(targetUrl.toString())),
+                  isNot(contains(servers.targetUrl.toString())),
                 ),
           ),
         );
-        expect(originHits, 1);
-        expect(targetHits, 0);
+        expect(servers.redirects, 1);
       });
 
       test('uploadObject does not follow redirect', () async {
-        var targetHits = 0;
-        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(target.close);
-        target.listen((request) async {
-          targetHits++;
-          await request.drain<void>();
-          request.response
-            ..statusCode = HttpStatus.ok
-            ..headers.contentType = ContentType.json
-            ..write(jsonEncode({'bucket': 'my-bucket', 'name': 'my-object'}));
-          await request.response.close();
-        });
-
-        final targetUrl = Uri.http(
-          '${target.address.address}:${target.port}',
-          '/target',
-        );
-        var originHits = 0;
-        final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(origin.close);
-        origin.listen((request) async {
-          originHits++;
-          await request.drain<void>();
-          request.response
-            ..statusCode = statusCode
-            ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-            ..write('Redirected');
-          await request.response.close();
-        });
+        final servers = await _startServers(statusCode);
 
         final storage = Storage(
           projectId: 'test-project',
-          apiEndpoint: '${origin.address.address}:${origin.port}',
+          apiEndpoint: servers.originAuthority,
           useAuthWithCustomEndpoint: false,
         );
         addTearDown(storage.close);
@@ -192,52 +178,21 @@ void main() {
                 .having(
                   (e) => e.toString(),
                   'toString()',
-                  isNot(contains(targetUrl.toString())),
+                  isNot(contains(servers.targetUrl.toString())),
                 ),
           ),
         );
-        expect(originHits, 1);
-        expect(targetHits, 0);
+        expect(servers.redirects, 1);
       });
 
       test(
         'uploadObjectFromSink session start does not follow redirect',
         () async {
-          var targetHits = 0;
-          final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          addTearDown(target.close);
-          target.listen((request) async {
-            targetHits++;
-            await request.drain<void>();
-            request.response
-              ..statusCode = HttpStatus.ok
-              ..headers.set(
-                HttpHeaders.locationHeader,
-                'http://${target.address.address}:${target.port}/session',
-              );
-            await request.response.close();
-          });
-
-          final targetUrl = Uri.http(
-            '${target.address.address}:${target.port}',
-            '/target',
-          );
-          var originHits = 0;
-          final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-          addTearDown(origin.close);
-          origin.listen((request) async {
-            originHits++;
-            await request.drain<void>();
-            request.response
-              ..statusCode = statusCode
-              ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-              ..write('Redirected');
-            await request.response.close();
-          });
+          final servers = await _startServers(statusCode);
 
           final storage = Storage(
             projectId: 'test-project',
-            apiEndpoint: '${origin.address.address}:${origin.port}',
+            apiEndpoint: servers.originAuthority,
             useAuthWithCustomEndpoint: false,
           );
           addTearDown(storage.close);
@@ -256,12 +211,11 @@ void main() {
                   .having(
                     (e) => e.toString(),
                     'toString()',
-                    isNot(contains(targetUrl.toString())),
+                    isNot(contains(servers.targetUrl.toString())),
                   ),
             ),
           );
-          expect(originHits, 1);
-          expect(targetHits, 0);
+          expect(servers.redirects, 1);
         },
       );
     });
@@ -275,49 +229,25 @@ void main() {
   for (final statusCode in [301, 302, 303, 307]) {
     group('HTTP $statusCode redirect during resumable upload', () {
       test('chunk PUT does not follow redirect', () async {
-        var targetHits = 0;
-        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(target.close);
-        target.listen((request) async {
-          targetHits++;
-          await request.drain<void>();
-          request.response
-            ..statusCode = HttpStatus.ok
-            ..headers.contentType = ContentType.json
-            ..write(jsonEncode({'bucket': 'my-bucket', 'name': 'my-object'}));
-          await request.response.close();
-        });
-
-        final targetUrl = Uri.http(
-          '${target.address.address}:${target.port}',
-          '/target',
+        final servers = await _startServers(
+          statusCode,
+          onOriginRequest: (request, redirect) {
+            if (request.method == 'POST') {
+              request.response
+                ..statusCode = HttpStatus.ok
+                ..headers.set(
+                  HttpHeaders.locationHeader,
+                  request.requestedUri.resolve('/upload/session').toString(),
+                );
+            } else {
+              redirect();
+            }
+          },
         );
-        var chunkHits = 0;
-        final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(origin.close);
-        final sessionUrl = Uri.http(
-          '${origin.address.address}:${origin.port}',
-          '/upload/session',
-        );
-        origin.listen((request) async {
-          await request.drain<void>();
-          if (request.method == 'POST') {
-            request.response
-              ..statusCode = HttpStatus.ok
-              ..headers.set(HttpHeaders.locationHeader, sessionUrl.toString());
-          } else {
-            chunkHits++;
-            request.response
-              ..statusCode = statusCode
-              ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-              ..write('Redirected');
-          }
-          await request.response.close();
-        });
 
         final storage = Storage(
           projectId: 'test-project',
-          apiEndpoint: '${origin.address.address}:${origin.port}',
+          apiEndpoint: servers.originAuthority,
           useAuthWithCustomEndpoint: false,
         );
         addTearDown(storage.close);
@@ -336,63 +266,39 @@ void main() {
                 .having(
                   (e) => e.toString(),
                   'toString()',
-                  isNot(contains(targetUrl.toString())),
+                  isNot(contains(servers.targetUrl.toString())),
                 ),
           ),
         );
-        expect(chunkHits, 1);
-        expect(targetHits, 0);
+        expect(servers.redirects, 1);
       });
 
       test('status check PUT does not follow redirect', () async {
-        var targetHits = 0;
-        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(target.close);
-        target.listen((request) async {
-          targetHits++;
-          await request.drain<void>();
-          request.response
-            ..statusCode = HttpStatus.ok
-            ..headers.contentType = ContentType.json
-            ..write(jsonEncode({'bucket': 'my-bucket', 'name': 'my-object'}));
-          await request.response.close();
-        });
-
-        final targetUrl = Uri.http(
-          '${target.address.address}:${target.port}',
-          '/target',
+        final servers = await _startServers(
+          statusCode,
+          onOriginRequest: (request, redirect) {
+            if (request.method == 'POST') {
+              request.response
+                ..statusCode = HttpStatus.ok
+                ..headers.set(
+                  HttpHeaders.locationHeader,
+                  request.requestedUri.resolve('/upload/session').toString(),
+                );
+            } else if (request.headers.value('content-range') == 'bytes */*') {
+              redirect();
+            } else {
+              // Trigger a transient failure so the retry performs a status
+              // check.
+              request.response
+                ..statusCode = HttpStatus.serviceUnavailable
+                ..write('Try again');
+            }
+          },
         );
-        var statusCheckHits = 0;
-        final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-        addTearDown(origin.close);
-        final sessionUrl = Uri.http(
-          '${origin.address.address}:${origin.port}',
-          '/upload/session',
-        );
-        origin.listen((request) async {
-          await request.drain<void>();
-          if (request.method == 'POST') {
-            request.response
-              ..statusCode = HttpStatus.ok
-              ..headers.set(HttpHeaders.locationHeader, sessionUrl.toString());
-          } else if (request.headers.value('content-range') == 'bytes */*') {
-            statusCheckHits++;
-            request.response
-              ..statusCode = statusCode
-              ..headers.set(HttpHeaders.locationHeader, targetUrl.toString())
-              ..write('Redirected');
-          } else {
-            // Trigger a transient failure so the retry performs a status check.
-            request.response
-              ..statusCode = HttpStatus.serviceUnavailable
-              ..write('Try again');
-          }
-          await request.response.close();
-        });
 
         final storage = Storage(
           projectId: 'test-project',
-          apiEndpoint: '${origin.address.address}:${origin.port}',
+          apiEndpoint: servers.originAuthority,
           useAuthWithCustomEndpoint: false,
         );
         addTearDown(storage.close);
@@ -411,12 +317,11 @@ void main() {
                 .having(
                   (e) => e.toString(),
                   'toString()',
-                  isNot(contains(targetUrl.toString())),
+                  isNot(contains(servers.targetUrl.toString())),
                 ),
           ),
         );
-        expect(statusCheckHits, 1);
-        expect(targetHits, 0);
+        expect(servers.redirects, 1);
       });
     });
   }
