@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/// Tests [TokenVerifier] against the RSA JSON Web Signature test vectors from
+/// Tests [JwtVerifier] against the RSA JSON Web Signature test vectors from
 /// [Project Wycheproof](https://github.com/C2SP/wycheproof).
 library;
 
@@ -36,7 +36,7 @@ void main() {
   group('Wycheproof JSON Web Signature', () {
     var testCount = 0;
     for (final group in groups) {
-      final verifier = TokenVerifier(
+      final verifier = JwtVerifier(
         jwksUri: Uri.https('example.com', '/certs'),
         clientFactory: () => MockClient(
           (_) async => http.Response(
@@ -58,7 +58,7 @@ void main() {
         // But `verify` only parses the claims after verifying the signature,
         // so the thrown exception shows whether the signature was accepted:
         // - A valid vector must be rejected with a
-        //   MalformedTokenClaimsException because its payload is not a JWT
+        //   MalformedJwtClaimsException because its payload is not a JWT
         //   claims set, i.e. only after its signature was accepted.
         // - An invalid vector must be rejected before claims are parsed (for
         //   example, as an invalid signature, unusable key, or malformed JWS).
@@ -68,13 +68,13 @@ void main() {
             verifier.verify(vector['jws']! as String),
             throwsA(
               isValid
-                  ? isA<MalformedTokenClaimsException>()
+                  ? isA<MalformedJwtClaimsException>()
                   : anyOf(
-                      isA<InvalidTokenSignatureException>(),
-                      isA<TokenKeyFetchException>(),
-                      isA<UnsupportedTokenException>(),
-                      isA<UnknownTokenKeyIdException>(),
-                      isA<MalformedTokenException>(),
+                      isA<InvalidJwtSignatureException>(),
+                      isA<JwtKeyFetchException>(),
+                      isA<UnsupportedJwtException>(),
+                      isA<UnknownJwtKeyIdException>(),
+                      isA<MalformedJwtException>(),
                     ),
             ),
           );

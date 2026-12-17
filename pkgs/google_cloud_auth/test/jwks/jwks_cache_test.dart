@@ -16,7 +16,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:google_cloud_auth/src/jwks/jwks_cache.dart';
-import 'package:google_cloud_auth/src/verifier/token_verification_exception.dart';
+import 'package:google_cloud_auth/src/verifier/jwt_verification_exception.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -327,11 +327,11 @@ void main() {
 
           await expectLater(
             cache.lookupKey(_keyId),
-            throwsA(isA<TokenKeyFetchException>()),
+            throwsA(isA<JwtKeyFetchException>()),
           );
           await expectLater(
             cache.lookupKey(_keyId),
-            throwsA(isA<TokenKeyFetchException>()),
+            throwsA(isA<JwtKeyFetchException>()),
           );
 
           expect(requests, hasLength(2));
@@ -353,7 +353,7 @@ void main() {
 
         await expectLater(
           cache.lookupKey(_keyId),
-          throwsA(isA<TokenKeyFetchException>()),
+          throwsA(isA<JwtKeyFetchException>()),
         );
 
         fail = false;
@@ -412,7 +412,7 @@ void main() {
         await expectLater(
           cache.lookupKey(_keyId),
           throwsA(
-            isA<TokenKeyFetchException>().having(
+            isA<JwtKeyFetchException>().having(
               (e) => e.message,
               'message',
               contains('no usable RSA keys'),
@@ -473,7 +473,7 @@ void main() {
 
         await expectLater(
           cache.lookupKey(_keyId),
-          throwsA(isA<TokenKeyFetchException>()),
+          throwsA(isA<JwtKeyFetchException>()),
         );
       });
 
@@ -485,7 +485,7 @@ void main() {
         await expectLater(
           cache.lookupKey(_keyId),
           throwsA(
-            isA<TokenKeyFetchException>()
+            isA<JwtKeyFetchException>()
                 .having((e) => e.message, 'message', contains('not valid JSON'))
                 .having((e) => e.innerException, 'innerException', isNull)
                 .having((e) => e.innerStackTrace, 'innerStackTrace', isNull),
@@ -504,7 +504,7 @@ void main() {
 
         await expectLater(
           cache.lookupKey(_keyId),
-          throwsA(isA<TokenKeyFetchException>()),
+          throwsA(isA<JwtKeyFetchException>()),
         );
       });
 
@@ -516,7 +516,7 @@ void main() {
         await expectLater(
           cache.lookupKey(_keyId),
           throwsA(
-            isA<TokenKeyFetchException>().having(
+            isA<JwtKeyFetchException>().having(
               (e) => e.message,
               'message',
               contains('not a JSON object'),
@@ -533,14 +533,14 @@ void main() {
       await expectLater(
         cache.lookupKey(_keyId),
         throwsA(
-          isA<TokenKeyFetchException>()
+          isA<JwtKeyFetchException>()
               .having((e) => e.message, 'message', contains('$_jwksUri'))
               .having((e) => e.innerException, 'innerException', same(cause))
               .having((e) => e.innerStackTrace, 'innerStackTrace', isNotNull)
               .having(
                 (e) => e.toString(),
                 'toString()',
-                'TokenKeyFetchException: Failed to fetch public keys from '
+                'JwtKeyFetchException: Failed to fetch public keys from '
                     '$_jwksUri (caused by: $cause)',
               ),
         ),
@@ -564,15 +564,12 @@ void main() {
       expect(requests, hasLength(2));
     });
 
-    test('refresh throws TokenKeyFetchException on failure', () async {
+    test('refresh throws JwtKeyFetchException on failure', () async {
       final (:cache, requests: _) = buildCache(
         (_) => http.Response('unavailable', 503),
       );
 
-      await expectLater(
-        cache.refresh(),
-        throwsA(isA<TokenKeyFetchException>()),
-      );
+      await expectLater(cache.refresh(), throwsA(isA<JwtKeyFetchException>()));
     });
   });
 

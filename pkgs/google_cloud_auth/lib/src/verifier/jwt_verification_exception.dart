@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/// @docImport 'token_verifier.dart';
+/// @docImport 'jwt_verifier.dart';
 library;
 
 import 'package:meta/meta.dart';
@@ -23,23 +23,23 @@ import 'package:meta/meta.dart';
 /// and failures to obtain the public keys needed to check them. Callers should
 /// not distinguish between the two when deciding whether to accept a request:
 /// in either case the token has not been verified.
-abstract final class TokenVerificationException implements Exception {
+abstract final class JwtVerificationException implements Exception {
   /// The message explaining the failure.
   final String message;
 
-  TokenVerificationException._(this.message);
+  JwtVerificationException._(this.message);
 }
 
 /// Exception thrown when a token is not a well-formed JWS.
 ///
 /// A token whose signature is valid but whose claims are malformed throws
-/// [MalformedTokenClaimsException] instead.
-final class MalformedTokenException extends TokenVerificationException {
+/// [MalformedJwtClaimsException] instead.
+final class MalformedJwtException extends JwtVerificationException {
   @internal
-  MalformedTokenException(super.message) : super._();
+  MalformedJwtException(super.message) : super._();
 
   @override
-  String toString() => 'MalformedTokenException: $message';
+  String toString() => 'MalformedJwtException: $message';
 }
 
 /// Exception thrown when a token's header does not meet the verifier's
@@ -48,27 +48,27 @@ final class MalformedTokenException extends TokenVerificationException {
 /// This covers an `alg` header parameter that is missing or is not the
 /// required algorithm, a `crit` (critical) header parameter, and a missing
 /// `kid` (key ID) header parameter.
-final class UnsupportedTokenException extends TokenVerificationException {
+final class UnsupportedJwtException extends JwtVerificationException {
   @internal
-  UnsupportedTokenException(super.message) : super._();
+  UnsupportedJwtException(super.message) : super._();
 
   @override
-  String toString() => 'UnsupportedTokenException: $message';
+  String toString() => 'UnsupportedJwtException: $message';
 }
 
 /// Exception thrown when a token's `kid` (key ID) does not match any key
 /// published by the key endpoint.
 ///
 /// Anyone can send a token with an arbitrary `kid`, so calling
-/// [TokenVerifier.refreshKeys] every time this exception is thrown would let
+/// [JwtVerifier.refreshKeys] every time this exception is thrown would let
 /// a sender force a request to the key endpoint for each token. Limit how
 /// often the keys are refreshed instead.
-final class UnknownTokenKeyIdException extends TokenVerificationException {
+final class UnknownJwtKeyIdException extends JwtVerificationException {
   @internal
-  UnknownTokenKeyIdException(super.message) : super._();
+  UnknownJwtKeyIdException(super.message) : super._();
 
   @override
-  String toString() => 'UnknownTokenKeyIdException: $message';
+  String toString() => 'UnknownJwtKeyIdException: $message';
 }
 
 /// Exception thrown when public keys cannot be fetched or parsed from the key
@@ -77,7 +77,7 @@ final class UnknownTokenKeyIdException extends TokenVerificationException {
 /// This covers transport errors, non-200 HTTP responses, response bodies that
 /// cannot be decoded using the charset of the response, invalid or non-object
 /// JSON responses, and key sets with no usable keys.
-final class TokenKeyFetchException extends TokenVerificationException {
+final class JwtKeyFetchException extends JwtVerificationException {
   /// The exception thrown while requesting the keys, such as an
   /// `http.ClientException`.
   ///
@@ -90,7 +90,7 @@ final class TokenKeyFetchException extends TokenVerificationException {
   final StackTrace? innerStackTrace;
 
   @internal
-  TokenKeyFetchException(
+  JwtKeyFetchException(
     super.message, {
     this.innerException,
     this.innerStackTrace,
@@ -98,58 +98,58 @@ final class TokenKeyFetchException extends TokenVerificationException {
 
   @override
   String toString() => innerException == null
-      ? 'TokenKeyFetchException: $message'
-      : 'TokenKeyFetchException: $message (caused by: $innerException)';
+      ? 'JwtKeyFetchException: $message'
+      : 'JwtKeyFetchException: $message (caused by: $innerException)';
 }
 
 /// Exception thrown when token signature verification fails.
-final class InvalidTokenSignatureException extends TokenVerificationException {
+final class InvalidJwtSignatureException extends JwtVerificationException {
   @internal
-  InvalidTokenSignatureException(super.message) : super._();
+  InvalidJwtSignatureException(super.message) : super._();
 
   @override
-  String toString() => 'InvalidTokenSignatureException: $message';
+  String toString() => 'InvalidJwtSignatureException: $message';
 }
 
 /// Exception thrown when a token's signature is valid but its payload is not
 /// a JWT claims set, one of its claims has the wrong type or a value that is
 /// out of range, or it has no `exp` (expiration time) claim.
-final class MalformedTokenClaimsException extends TokenVerificationException {
+final class MalformedJwtClaimsException extends JwtVerificationException {
   @internal
-  MalformedTokenClaimsException(super.message) : super._();
+  MalformedJwtClaimsException(super.message) : super._();
 
   @override
-  String toString() => 'MalformedTokenClaimsException: $message';
+  String toString() => 'MalformedJwtClaimsException: $message';
 }
 
 /// Exception thrown when a token's `exp` (expiration time) claim is in the
 /// past beyond the configured clock skew tolerance.
-final class TokenExpiredException extends TokenVerificationException {
+final class JwtExpiredException extends JwtVerificationException {
   @internal
-  TokenExpiredException(super.message) : super._();
+  JwtExpiredException(super.message) : super._();
 
   @override
-  String toString() => 'TokenExpiredException: $message';
+  String toString() => 'JwtExpiredException: $message';
 }
 
 /// Exception thrown when a token's `iat` (issued at) claim is in the future
 /// beyond the configured clock skew tolerance.
-final class TokenIssuedInFutureException extends TokenVerificationException {
+final class JwtIssuedInFutureException extends JwtVerificationException {
   @internal
-  TokenIssuedInFutureException(super.message) : super._();
+  JwtIssuedInFutureException(super.message) : super._();
 
   @override
-  String toString() => 'TokenIssuedInFutureException: $message';
+  String toString() => 'JwtIssuedInFutureException: $message';
 }
 
 /// Exception thrown when a token's `iss` (issuer) claim is absent or does not
 /// match any expected issuer.
-final class InvalidTokenIssuerException extends TokenVerificationException {
+final class InvalidJwtIssuerException extends JwtVerificationException {
   @internal
-  InvalidTokenIssuerException(super.message) : super._();
+  InvalidJwtIssuerException(super.message) : super._();
 
   @override
-  String toString() => 'InvalidTokenIssuerException: $message';
+  String toString() => 'InvalidJwtIssuerException: $message';
 }
 
 /// Exception thrown when a token's `aud` (audience) claim is absent or empty,
@@ -157,10 +157,10 @@ final class InvalidTokenIssuerException extends TokenVerificationException {
 ///
 /// A token that names a disallowed audience is rejected even if the token
 /// also names an allowed one.
-final class InvalidTokenAudienceException extends TokenVerificationException {
+final class InvalidJwtAudienceException extends JwtVerificationException {
   @internal
-  InvalidTokenAudienceException(super.message) : super._();
+  InvalidJwtAudienceException(super.message) : super._();
 
   @override
-  String toString() => 'InvalidTokenAudienceException: $message';
+  String toString() => 'InvalidJwtAudienceException: $message';
 }
