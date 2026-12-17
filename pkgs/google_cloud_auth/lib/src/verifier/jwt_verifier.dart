@@ -88,7 +88,7 @@ List<String> _audienceList(Object? audience) => switch (audience) {
 bool _hasOnlyAllowedAudiences(List<String> audience, Set<String> allowed) =>
     audience.isNotEmpty && audience.every(allowed.contains);
 
-/// A verified JSON Web Token (JWT) and its claims.
+/// A JSON Web Token (JWT) verified by [JwtVerifier.verify].
 final class VerifiedJwt {
   /// The `sub` (subject) claim, or `null` if absent.
   ///
@@ -171,7 +171,7 @@ final class VerifiedJwt {
 ///   expectedIssuers: {'https://accounts.google.com', 'accounts.google.com'},
 ///   allowedAudiences: {'https://my-service.example.com'},
 /// );
-/// final claims = await verifier.verify(inboundToken);
+/// final jwt = await verifier.verify(inboundToken);
 /// ```
 final class JwtVerifier {
   /// The default tolerance applied to `exp` and `iat` comparisons.
@@ -246,9 +246,9 @@ final class JwtVerifier {
   /// The endpoint public keys are fetched from.
   Uri get jwksUri => _jwksCache.uri;
 
-  /// Verifies that [rawToken] is a valid JSON Web Signature (JWS).
+  /// Verifies that [rawToken] is a valid JSON Web Token (JWT).
   ///
-  /// Validates the JWS according to:
+  /// Validates the JWT according to:
   /// 1. [RFC 7519 §7.2](https://datatracker.ietf.org/doc/html/rfc7519#section-7.2)
   /// 2. [RFC 7515 §5.2](https://datatracker.ietf.org/doc/html/rfc7515#section-5.2)
   /// 3. [OpenID Connect Core 1.0 §3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation)

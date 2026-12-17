@@ -127,16 +127,16 @@ void main() {
   }..removeWhere((_, value) => value == #absent);
 
   group('JwtVerifier.verify', () {
-    test('accepts a valid token and returns its claims', () async {
+    test('accepts a valid token and exposes its registered claims', () async {
       final token = await mintToken(payload: validPayload());
 
-      final claims = await buildVerifier().verify(token);
+      final jwt = await buildVerifier().verify(token);
 
-      expect(claims.subject, 'user-123');
-      expect(claims.issuer, _issuer);
-      expect(claims.audience, [_audience]);
-      expect(claims.expiry, _now.add(const Duration(hours: 1)));
-      expect(claims.issuedAt, _now.subtract(const Duration(minutes: 1)));
+      expect(jwt.subject, 'user-123');
+      expect(jwt.issuer, _issuer);
+      expect(jwt.audience, [_audience]);
+      expect(jwt.expiry, _now.add(const Duration(hours: 1)));
+      expect(jwt.issuedAt, _now.subtract(const Duration(minutes: 1)));
     });
 
     test('exposes custom claims through allClaims', () async {
@@ -147,10 +147,10 @@ void main() {
         }),
       );
 
-      final claims = await buildVerifier().verify(token);
+      final jwt = await buildVerifier().verify(token);
 
-      expect(claims.allClaims['tenant'], 'acme');
-      expect(claims.allClaims['roles'], ['admin']);
+      expect(jwt.allClaims['tenant'], 'acme');
+      expect(jwt.allClaims['roles'], ['admin']);
     });
 
     group('signature', () {
@@ -279,19 +279,19 @@ void main() {
       test('accepts any of several configured issuers', () async {
         final token = await mintToken(payload: validPayload());
 
-        final claims = await buildVerifier(
+        final jwt = await buildVerifier(
           expectedIssuers: {'https://other.example.com', _issuer},
         ).verify(token);
 
-        expect(claims.issuer, _issuer);
+        expect(jwt.issuer, _issuer);
       });
 
       test('skips the check when no issuers are configured', () async {
         final token = await mintToken(payload: validPayload({'iss': #absent}));
 
-        final claims = await buildVerifier(expectedIssuers: null).verify(token);
+        final jwt = await buildVerifier(expectedIssuers: null).verify(token);
 
-        expect(claims.issuer, isNull);
+        expect(jwt.issuer, isNull);
       });
     });
 
@@ -303,11 +303,10 @@ void main() {
           }),
         );
 
-        final claims = await buildVerifier(
-          allowedAudiences: {'other', _audience},
-        ).verify(token);
+        final jwt = await buildVerifier(allowedAudiences: {'other', _audience})
+            .verify(token);
 
-        expect(claims.audience, ['other', _audience]);
+        expect(jwt.audience, ['other', _audience]);
       });
 
       test('rejects a list containing a disallowed audience', () async {
@@ -393,10 +392,9 @@ void main() {
           payload: validPayload({'aud': 'anything'}),
         );
 
-        final claims = await buildVerifier(allowedAudiences: null)
-            .verify(token);
+        final jwt = await buildVerifier(allowedAudiences: null).verify(token);
 
-        expect(claims.audience, ['anything']);
+        expect(jwt.audience, ['anything']);
       });
 
       test(
@@ -425,10 +423,9 @@ void main() {
       test('treats a null audience as absent', () async {
         final token = await mintToken(payload: validPayload({'aud': null}));
 
-        final claims = await buildVerifier(allowedAudiences: null)
-            .verify(token);
+        final jwt = await buildVerifier(allowedAudiences: null).verify(token);
 
-        expect(claims.audience, isEmpty);
+        expect(jwt.audience, isEmpty);
       });
     });
 
@@ -498,10 +495,10 @@ void main() {
           payload: validPayload({'exp': 8640000000000}),
         );
 
-        final claims = await buildVerifier().verify(token);
+        final jwt = await buildVerifier().verify(token);
 
         expect(
-          claims.expiry,
+          jwt.expiry,
           DateTime.fromMillisecondsSinceEpoch(8640000000000000, isUtc: true),
         );
       });
@@ -552,10 +549,10 @@ void main() {
           }),
         );
 
-        final claims = await buildVerifier().verify(token);
+        final jwt = await buildVerifier().verify(token);
 
         expect(
-          claims.expiry,
+          jwt.expiry,
           _now.add(const Duration(hours: 1, milliseconds: 500)),
         );
       });
@@ -588,9 +585,9 @@ void main() {
       test('accepts a token with no iat claim', () async {
         final token = await mintToken(payload: validPayload({'iat': #absent}));
 
-        final claims = await buildVerifier().verify(token);
+        final jwt = await buildVerifier().verify(token);
 
-        expect(claims.issuedAt, isNull);
+        expect(jwt.issuedAt, isNull);
       });
 
       test('accepts the smallest iat that DateTime can represent', () async {
@@ -600,10 +597,10 @@ void main() {
           payload: validPayload({'iat': -8640000000000}),
         );
 
-        final claims = await buildVerifier().verify(token);
+        final jwt = await buildVerifier().verify(token);
 
         expect(
-          claims.issuedAt,
+          jwt.issuedAt,
           DateTime.fromMillisecondsSinceEpoch(-8640000000000000, isUtc: true),
         );
       });
@@ -729,11 +726,11 @@ void main() {
           },
           allowedAudiences: const {audience},
         );
-        final claims = await verifier.verify(token);
+        final jwt = await verifier.verify(token);
 
         final repository = readEnvironment('GITHUB_REPOSITORY');
-        expect(claims.subject, startsWith('repo:$repository:'));
-        expect(claims.allClaims['repository'], repository);
+        expect(jwt.subject, startsWith('repo:$repository:'));
+        expect(jwt.allClaims['repository'], repository);
       },
       skip: _githubTokenRequestUrl == null || _githubTokenRequestToken == null
           ? 'Requires a GitHub Actions job with "id-token: write" permission'
