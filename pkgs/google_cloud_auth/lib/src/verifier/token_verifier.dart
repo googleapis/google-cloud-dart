@@ -32,40 +32,58 @@ import 'token_verification_exception.dart';
 /// [RFC 8725 §3.1](https://datatracker.ietf.org/doc/html/rfc8725#section-3.1).
 const _requiredAlgorithm = 'RS256';
 
-String? _optionalString(Map<String, Object?> json, String name) {
-  final value = json[name];
-  return value is String ? value : null;
-}
+/// Reads a claim whose value must be a string, returning `null` if the claim
+/// is absent or `null`.
+///
+/// Throws [MalformedTokenClaimsException] if the claim is not a string.
+String? _stringClaim(Map<String, Object?> payload, String name) =>
+    switch (payload[name]) {
+      null => null,
+      final String value => value,
+      final value => throw MalformedTokenClaimsException(
+        'The token "$name" claim must be a string, but was $value.',
+      ),
+    };
 
-/// Reads a JWT `NumericDate` claim, returning `null` if it is absent,
-/// malformed or outside the range of [DateTime].
+/// Reads a JWT `NumericDate` claim, returning `null` if it is absent or
+/// `null`.
+///
+/// Throws [MalformedTokenClaimsException] if the claim is not a number or is
+/// outside the range of [DateTime], rather than treating it as absent, which
+/// would skip the checks made on it.
 ///
 /// See [RFC 7519 §2](https://datatracker.ietf.org/doc/html/rfc7519#section-2).
 DateTime? _timestamp(Map<String, Object?> payload, String name) {
   final value = payload[name];
-  if (value is! num) return null;
-  // A `NumericDate` has no maximum value defined in RFC 7519, but [DateTime]
-  // does. `toInt` throws for the infinities that `jsonDecode` produces for
-  // numbers too large for a double, and the constructor throws for values
-  // outside the range of [DateTime]. The multiplication is done with doubles
-  // because integers silently wrap around on native platforms, which could
-  // turn an out-of-range value into an in-range one.
-  try {
-    return DateTime.fromMillisecondsSinceEpoch(
-      (value.toDouble() * 1000).toInt(),
-      isUtc: true,
-    );
-  } catch (_) {
-    return null;
+  if (value == null) return null;
+  if (value is num) {
+    // A `NumericDate` has no maximum value defined in RFC 7519, but [DateTime]
+    // does. `toInt` throws for the infinities that `jsonDecode` produces for
+    // numbers too large for a double, and the constructor throws for values
+    // outside the range of [DateTime]. The multiplication is done with doubles
+    // because integers silently wrap around on native platforms, which could
+    // turn an out-of-range value into an in-range one.
+    try {
+      return DateTime.fromMillisecondsSinceEpoch(
+        (value.toDouble() * 1000).toInt(),
+        isUtc: true,
+      );
+    } catch (_) {
+      // Throws below.
+    }
   }
+  throw MalformedTokenClaimsException(
+    'The token "$name" claim must be a NumericDate that DateTime can '
+    'represent, but was $value.',
+  );
 }
 
 /// Reads an `aud` claim, which may be a single string or a list of strings,
 /// returning an empty list if it is absent or `null`.
 ///
-/// Throws [TokenVerificationException] if the claim has any other form, rather
-/// than dropping the parts that aren't strings, which would make the token
-/// look like it names fewer audiences than it does.
+/// Throws [MalformedTokenClaimsException] if the claim has any other form,
+/// rather than dropping the parts that aren't strings, which would make the
+/// token look like it names fewer audiences than it does.
 ///
 /// See [RFC 7519 §4.1.3](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.3).
 List<String> _audienceList(Object? audience) => switch (audience) {
@@ -73,7 +91,7 @@ List<String> _audienceList(Object? audience) => switch (audience) {
   final String value => [value],
   final List<Object?> values when values.every((value) => value is String) =>
     values.cast<String>(),
-  _ => throw TokenVerificationException(
+  _ => throw MalformedTokenClaimsException(
     'The token "aud" (audience) claim must be a string or a list of strings, '
     'but was $audience.',
   ),
@@ -120,6 +138,22 @@ final class IdTokenClaims {
   /// See [RFC 7519 §4.1.6](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.6).
   final DateTime? issuedAt;
 
+  /// The `email` claim, or `null` if absent.
+  ///
+  /// This is not a stable or unique identifier for the user: an issuer may
+  /// reuse an address for a different user, and a user's address may change.
+  /// Identify users by [issuer] and [subject] together instead; see
+  /// [OpenID Connect Core 1.0 §5.7](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability).
+  ///
+  /// See [OpenID Connect Core 1.0 §5.1](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims).
+  final String? email;
+
+  /// Whether the `email_verified` claim is true, `false` if the claim is
+  /// absent.
+  ///
+  /// See [OpenID Connect Core 1.0 §5.1](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims).
+  final bool isEmailVerified;
+
   /// The complete token payload.
   ///
   /// The payload as a whole is covered by the verified signature. The name
@@ -133,26 +167,10 @@ final class IdTokenClaims {
     required this.audience,
     required this.expiry,
     required this.issuedAt,
+    required this.email,
+    required this.isEmailVerified,
     required this.allClaims,
   });
-
-  /// The `email` claim, or `null` if absent.
-  ///
-  /// This is not a stable or unique identifier for the user: an issuer may
-  /// reuse an address for a different user, and a user's address may change.
-  /// Identify users by [issuer] and [subject] together instead; see
-  /// [OpenID Connect Core 1.0 §5.7](https://openid.net/specs/openid-connect-core-1_0.html#ClaimStability).
-  ///
-  /// See [OpenID Connect Core 1.0 §5.1](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims).
-  String? get email => _optionalString(allClaims, 'email');
-
-  /// Whether the `email_verified` claim is set.
-  ///
-  /// See [OpenID Connect Core 1.0 §5.1](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims).
-  bool get isEmailVerified {
-    final value = allClaims['email_verified'];
-    return value == true || value == 'true';
-  }
 }
 
 /// Generic OpenID Connect and JWKS ID token verifier.
@@ -253,27 +271,31 @@ final class TokenVerifier {
   /// 2. [RFC 7515 §5.2](https://datatracker.ietf.org/doc/html/rfc7515#section-5.2)
   /// 3. [OpenID Connect Core 1.0 §3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation)
   ///
-  /// Throws [TokenVerificationException] if any check fails, or if the public
-  /// keys cannot be fetched.
+  /// Throws a [TokenVerificationException] subclass if any check fails or if
+  /// the public keys cannot be fetched.
   Future<IdTokenClaims> verify(String rawToken) async {
     final JwsParts parts;
     try {
       parts = JwsParts.parse(rawToken);
-    } on FormatException catch (e, stackTrace) {
-      throw TokenVerificationException(
+    } on FormatException catch (e) {
+      throw MalformedTokenException(
         'The token is not a well-formed JWS: ${e.message}',
-        innerException: e,
-        innerStackTrace: stackTrace,
       );
     }
 
     // Pin the algorithm instead of dispatching on the token's own header,
     // which is what makes algorithm-confusion attacks possible. This also
     // rejects unsecured (`"alg": "none"`) tokens.
-    if (parts.algorithm != _requiredAlgorithm) {
-      throw TokenVerificationException(
+    final algorithm = parts.algorithm;
+    if (algorithm == null) {
+      throw UnsupportedTokenException(
+        'The token has no "alg" (algorithm) header parameter.',
+      );
+    }
+    if (algorithm != _requiredAlgorithm) {
+      throw UnsupportedTokenException(
         'The token algorithm must be "$_requiredAlgorithm", '
-        'but was "${parts.algorithm}".',
+        'but was "$algorithm".',
       );
     }
 
@@ -281,7 +303,7 @@ final class TokenVerifier {
     // that the recipient doesn't support (RFC 7515 §4.1.11), and none are
     // supported.
     if (parts.header.containsKey('crit')) {
-      throw TokenVerificationException(
+      throw UnsupportedTokenException(
         'The token has a "crit" (critical) header parameter, but no critical '
         'extensions are supported.',
       );
@@ -289,21 +311,21 @@ final class TokenVerifier {
 
     final keyId = parts.keyId;
     if (keyId == null) {
-      throw TokenVerificationException(
+      throw UnsupportedTokenException(
         'The token has no "kid" (key ID) header parameter.',
       );
     }
 
     final key = await _jwksCache.lookupKey(keyId);
     if (key == null) {
-      throw TokenVerificationException(
+      throw UnknownTokenKeyIdException(
         'The token "kid" ("$keyId") does not match any key published by '
         '$jwksUri. The signing keys may have rotated.',
       );
     }
 
     if (!await key.verifyBytes(parts.signature, parts.signedContent)) {
-      throw TokenVerificationException('The token signature is invalid.');
+      throw InvalidTokenSignatureException('The token signature is invalid.');
     }
 
     // Only parse the claims once the signature shows that they come from the
@@ -311,11 +333,9 @@ final class TokenVerifier {
     final Map<String, Object?> claims;
     try {
       claims = parts.decodeClaims();
-    } on FormatException catch (e, stackTrace) {
-      throw TokenVerificationException(
+    } on FormatException catch (e) {
+      throw MalformedTokenClaimsException(
         'The token payload is not a JWT claims set: ${e.message}',
-        innerException: e,
-        innerStackTrace: stackTrace,
       );
     }
 
@@ -323,20 +343,27 @@ final class TokenVerifier {
   }
 
   IdTokenClaims _verifyClaims(Map<String, Object?> payload) {
-    final issuer = _optionalString(payload, 'iss');
+    final issuer = _stringClaim(payload, 'iss');
     final expectedIssuers = this.expectedIssuers;
-    if (expectedIssuers != null &&
-        (issuer == null || !expectedIssuers.contains(issuer))) {
-      throw TokenVerificationException(
-        'The token "iss" (issuer) claim is "$issuer", but one of '
-        '${expectedIssuers.join(', ')} was expected.',
-      );
+    if (expectedIssuers != null) {
+      if (issuer == null) {
+        throw InvalidTokenIssuerException(
+          'The token has no "iss" (issuer) claim, but one of '
+          '${expectedIssuers.join(', ')} was expected.',
+        );
+      }
+      if (!expectedIssuers.contains(issuer)) {
+        throw InvalidTokenIssuerException(
+          'The token "iss" (issuer) claim is "$issuer", but one of '
+          '${expectedIssuers.join(', ')} was expected.',
+        );
+      }
     }
 
     final audience = _audienceList(payload['aud']);
     if (allowedAudiences case final allowedAudiences?
         when !_hasOnlyAllowedAudiences(audience, allowedAudiences)) {
-      throw TokenVerificationException(
+      throw InvalidTokenAudienceException(
         'The token "aud" (audience) claim is ${payload['aud']}, but it must be '
         'one or more of ${allowedAudiences.join(', ')}.',
       );
@@ -346,7 +373,7 @@ final class TokenVerifier {
     // rather than as unbounded.
     final expiry = _timestamp(payload, 'exp');
     if (expiry == null) {
-      throw TokenVerificationException(
+      throw MalformedTokenClaimsException(
         'The token has no "exp" (expiration time) claim.',
       );
     }
@@ -355,26 +382,51 @@ final class TokenVerifier {
     // which may be at the limits of what [DateTime] can represent.
     final now = _clock();
     if (!now.subtract(clockSkewTolerance).isBefore(expiry)) {
-      throw TokenVerificationException('The token expired at $expiry.');
+      throw TokenExpiredException('The token expired at $expiry.');
     }
 
     final issuedAt = _timestamp(payload, 'iat');
     if (issuedAt != null && now.add(clockSkewTolerance).isBefore(issuedAt)) {
-      throw TokenVerificationException(
+      throw TokenIssuedInFutureException(
         'The token was issued at $issuedAt, which is in the future.',
       );
     }
 
+    final subject = _stringClaim(payload, 'sub');
+    final email = _stringClaim(payload, 'email');
+
+    // Accept a string as well as a boolean, as `getEmailVerified` in Java's
+    // `GoogleIdToken.Payload` does.
+    final isEmailVerified = switch (payload['email_verified']) {
+      null => false,
+      final bool value => value,
+      final String value => value == 'true',
+      final value => throw MalformedTokenClaimsException(
+        'The token "email_verified" claim must be a boolean or a string, '
+        'but was $value.',
+      ),
+    };
+
     return IdTokenClaims._(
-      subject: _optionalString(payload, 'sub'),
+      subject: subject,
       issuer: issuer,
       audience: List.unmodifiable(audience),
       expiry: expiry,
       issuedAt: issuedAt,
+      email: email,
+      isEmailVerified: isEmailVerified,
       allClaims: Map.unmodifiable(payload),
     );
   }
 
   /// Discards the cached public keys and fetches a new set.
+  ///
+  /// Calling this every time [verify] throws [UnknownTokenKeyIdException]
+  /// would let anyone force a request to [jwksUri] for each token they send,
+  /// just by using an arbitrary `kid`. Limit how often the keys are refreshed
+  /// instead.
+  ///
+  /// Throws [TokenKeyFetchException] if the public keys cannot be fetched or
+  /// parsed.
   Future<void> refreshKeys() => _jwksCache.refresh();
 }
