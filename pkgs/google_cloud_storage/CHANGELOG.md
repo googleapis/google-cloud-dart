@@ -1,3 +1,7 @@
+## 0.7.1-wip
+
+* Disable automatic HTTP redirects on all Storage requests.
+
 ## 0.7.0
 
 * **Breaking:** Update protobuf timestamp types from `Timestamp` to

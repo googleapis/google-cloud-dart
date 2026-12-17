@@ -1,5 +1,6 @@
 ## 0.5.1-wip
 
+- Disable automatic HTTP redirects when querying the GCE metadata server.
 - Require Dart 3.13.3.
 
 ## 0.5.0

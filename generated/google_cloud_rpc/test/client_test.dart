@@ -69,6 +69,7 @@ void main() {
 
           expect(actualRequest.method, method);
           expect(actualRequest.url, sampleUrl);
+          expect(actualRequest.followRedirects, isFalse);
           expect(actualRequest.headers, {
             'x-goog-api-client': matches(apiBaseHeaderPattern),
           });
@@ -201,6 +202,7 @@ void main() {
 
           expect(actualRequest.method, method);
           expect(actualRequest.url, sampleUrl);
+          expect(actualRequest.followRedirects, isFalse);
           expect(actualRequest.headers, {
             'content-type': 'application/json',
             'x-goog-api-client': matches(apiBaseHeaderPattern),

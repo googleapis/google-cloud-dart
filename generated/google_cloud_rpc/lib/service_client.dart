@@ -287,7 +287,7 @@ class ServiceClient {
     String? encodedBody,
   ) {
     // `send` finalizes the request, so every attempt needs a new one.
-    final request = http.Request(method, url);
+    final request = http.Request(method, url)..followRedirects = false;
     if (encodedBody != null) {
       request.body = encodedBody;
     }
