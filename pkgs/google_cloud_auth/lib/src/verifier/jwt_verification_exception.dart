@@ -142,8 +142,8 @@ final class JwtIssuedInFutureException extends JwtVerificationException {
   String toString() => 'JwtIssuedInFutureException: $message';
 }
 
-/// Exception thrown when a token's `iss` (issuer) claim is absent or does not
-/// match any expected issuer.
+/// Exception thrown when a token's `iss` (issuer) claim is absent or is not
+/// in [JwtVerifier.issuers].
 final class InvalidJwtIssuerException extends JwtVerificationException {
   @internal
   InvalidJwtIssuerException(super.message) : super._();
@@ -153,10 +153,10 @@ final class InvalidJwtIssuerException extends JwtVerificationException {
 }
 
 /// Exception thrown when a token's `aud` (audience) claim is absent or empty,
-/// or names an audience that is not allowed.
+/// or names an audience that is not in [JwtVerifier.audiences].
 ///
-/// A token that names a disallowed audience is rejected even if the token
-/// also names an allowed one.
+/// A token that names an audience outside the set is rejected even if the
+/// token also names one that is in the set.
 final class InvalidJwtAudienceException extends JwtVerificationException {
   @internal
   InvalidJwtAudienceException(super.message) : super._();

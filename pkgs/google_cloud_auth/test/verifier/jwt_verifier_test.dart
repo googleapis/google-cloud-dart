@@ -60,15 +60,15 @@ void main() {
   });
 
   JwtVerifier buildVerifier({
-    Set<String>? expectedIssuers = const {_issuer},
-    Set<String>? allowedAudiences = const {_audience},
+    Set<String>? issuers = const {_issuer},
+    Set<String>? audiences = const {_audience},
     Duration clockSkewTolerance = JwtVerifier.defaultClockSkewTolerance,
     DateTime? now,
     String? jwksBody,
   }) => JwtVerifier(
     jwksUri: _jwksUri,
-    expectedIssuers: expectedIssuers,
-    allowedAudiences: allowedAudiences,
+    issuers: issuers,
+    audiences: audiences,
     clockSkewTolerance: clockSkewTolerance,
     clock: () => now ?? _now,
     clientFactory: () =>
@@ -131,7 +131,7 @@ void main() {
       expect(jwt.issuedAt, _now.subtract(const Duration(minutes: 1)));
     });
 
-    test('exposes custom claims through allClaims', () async {
+    test('exposes custom claims', () async {
       final token = await mintToken(
         payload: validPayload({
           'tenant': 'acme',
@@ -141,8 +141,8 @@ void main() {
 
       final jwt = await buildVerifier().verify(token);
 
-      expect(jwt.allClaims['tenant'], 'acme');
-      expect(jwt.allClaims['roles'], ['admin']);
+      expect(jwt.claims['tenant'], 'acme');
+      expect(jwt.claims['roles'], ['admin']);
     });
 
     group('malformed tokens', () {
@@ -356,7 +356,7 @@ void main() {
           final token = await mintToken(payload: validPayload({'iss': 123}));
 
           await expectLater(
-            buildVerifier(expectedIssuers: null).verify(token),
+            buildVerifier(issuers: null).verify(token),
             throwsA(isA<MalformedJwtClaimsException>()),
           );
         },
@@ -366,7 +366,7 @@ void main() {
         final token = await mintToken(payload: validPayload());
 
         final jwt = await buildVerifier(
-          expectedIssuers: {'https://other.example.com', _issuer},
+          issuers: {'https://other.example.com', _issuer},
         ).verify(token);
 
         expect(jwt.issuer, _issuer);
@@ -375,7 +375,7 @@ void main() {
       test('skips the check when no issuers are configured', () async {
         final token = await mintToken(payload: validPayload({'iss': #absent}));
 
-        final jwt = await buildVerifier(expectedIssuers: null).verify(token);
+        final jwt = await buildVerifier(issuers: null).verify(token);
 
         expect(jwt.issuer, isNull);
       });
@@ -389,7 +389,7 @@ void main() {
           }),
         );
 
-        final jwt = await buildVerifier(allowedAudiences: {'other', _audience})
+        final jwt = await buildVerifier(audiences: {'other', _audience})
             .verify(token);
 
         expect(jwt.audience, ['other', _audience]);
@@ -478,7 +478,7 @@ void main() {
           payload: validPayload({'aud': 'anything'}),
         );
 
-        final jwt = await buildVerifier(allowedAudiences: null).verify(token);
+        final jwt = await buildVerifier(audiences: null).verify(token);
 
         expect(jwt.audience, ['anything']);
       });
@@ -496,7 +496,7 @@ void main() {
             );
 
             await expectLater(
-              buildVerifier(allowedAudiences: null).verify(token),
+              buildVerifier(audiences: null).verify(token),
               throwsA(isA<MalformedJwtClaimsException>()),
               reason: '$audience',
             );
@@ -507,7 +507,7 @@ void main() {
       test('treats a null audience as absent', () async {
         final token = await mintToken(payload: validPayload({'aud': null}));
 
-        final jwt = await buildVerifier(allowedAudiences: null).verify(token);
+        final jwt = await buildVerifier(audiences: null).verify(token);
 
         expect(jwt.audience, isEmpty);
       });
@@ -871,8 +871,8 @@ void main() {
     test('verifies against a legacy certificate map endpoint', () async {
       final verifier = JwtVerifier(
         jwksUri: _jwksUri,
-        expectedIssuers: const {_issuer},
-        allowedAudiences: const {_audience},
+        issuers: const {_issuer},
+        audiences: const {_audience},
         clock: () => _now,
         clientFactory: () => MockClient(
           (_) async =>
@@ -910,16 +910,14 @@ void main() {
             'token.actions.githubusercontent.com',
             '/.well-known/jwks',
           ),
-          expectedIssuers: const {
-            'https://token.actions.githubusercontent.com',
-          },
-          allowedAudiences: const {audience},
+          issuers: const {'https://token.actions.githubusercontent.com'},
+          audiences: const {audience},
         );
         final jwt = await verifier.verify(token);
 
         final repository = readEnvironment('GITHUB_REPOSITORY');
         expect(jwt.subject, startsWith('repo:$repository:'));
-        expect(jwt.allClaims['repository'], repository);
+        expect(jwt.claims['repository'], repository);
       },
       skip: _githubTokenRequestUrl == null || _githubTokenRequestToken == null
           ? 'Requires a GitHub Actions job with "id-token: write" permission'
