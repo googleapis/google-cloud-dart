@@ -18,7 +18,7 @@
 /// and failures to obtain the public keys needed to check them. Callers should
 /// not distinguish between the two when deciding whether to accept a request:
 /// in either case the token has not been verified.
-class TokenVerificationException implements Exception {
+class JwtVerificationException implements Exception {
   /// The message explaining the failure.
   final String message;
 
@@ -28,7 +28,7 @@ class TokenVerificationException implements Exception {
   /// The stack trace of the inner exception, if any.
   final StackTrace? innerStackTrace;
 
-  TokenVerificationException(
+  JwtVerificationException(
     this.message, {
     this.innerException,
     this.innerStackTrace,
@@ -36,6 +36,6 @@ class TokenVerificationException implements Exception {
 
   @override
   String toString() => innerException == null
-      ? 'TokenVerificationException: $message'
-      : 'TokenVerificationException: $message (caused by: $innerException)';
+      ? 'JwtVerificationException: $message'
+      : 'JwtVerificationException: $message (caused by: $innerException)';
 }

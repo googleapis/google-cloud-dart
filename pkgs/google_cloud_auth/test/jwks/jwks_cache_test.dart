@@ -16,7 +16,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:google_cloud_auth/src/jwks/jwks_cache.dart';
-import 'package:google_cloud_auth/src/verifier/token_verification_exception.dart';
+import 'package:google_cloud_auth/src/verifier/jwt_verification_exception.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -327,11 +327,11 @@ void main() {
 
           await expectLater(
             cache.lookupKey(_keyId),
-            throwsA(isA<TokenVerificationException>()),
+            throwsA(isA<JwtVerificationException>()),
           );
           await expectLater(
             cache.lookupKey(_keyId),
-            throwsA(isA<TokenVerificationException>()),
+            throwsA(isA<JwtVerificationException>()),
           );
 
           expect(requests, hasLength(2));
@@ -353,7 +353,7 @@ void main() {
 
         await expectLater(
           cache.lookupKey(_keyId),
-          throwsA(isA<TokenVerificationException>()),
+          throwsA(isA<JwtVerificationException>()),
         );
 
         fail = false;
@@ -412,7 +412,7 @@ void main() {
         await expectLater(
           cache.lookupKey(_keyId),
           throwsA(
-            isA<TokenVerificationException>().having(
+            isA<JwtVerificationException>().having(
               (e) => e.message,
               'message',
               contains('no usable RSA keys'),
@@ -473,7 +473,7 @@ void main() {
 
         await expectLater(
           cache.lookupKey(_keyId),
-          throwsA(isA<TokenVerificationException>()),
+          throwsA(isA<JwtVerificationException>()),
         );
       });
 
@@ -485,7 +485,7 @@ void main() {
         await expectLater(
           cache.lookupKey(_keyId),
           throwsA(
-            isA<TokenVerificationException>().having(
+            isA<JwtVerificationException>().having(
               (e) => e.message,
               'message',
               contains('not valid JSON'),
@@ -503,7 +503,7 @@ void main() {
       await expectLater(
         cache.lookupKey(_keyId),
         throwsA(
-          isA<TokenVerificationException>().having(
+          isA<JwtVerificationException>().having(
             (e) => e.message,
             'message',
             contains('Failed to fetch public keys'),

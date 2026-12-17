@@ -19,7 +19,7 @@ import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
 import 'package:webcrypto/webcrypto.dart';
 
-import '../verifier/token_verification_exception.dart';
+import '../verifier/jwt_verification_exception.dart';
 import 'x509.dart';
 
 // Design based on:
@@ -113,7 +113,7 @@ final class JwksCache {
   /// anyone force an outbound request per inbound token just by sending an
   /// arbitrary `kid`.
   ///
-  /// Throws [TokenVerificationException] if the keys cannot be fetched.
+  /// Throws [JwtVerificationException] if the keys cannot be fetched.
   FutureOr<RsassaPkcs1V15PublicKey?> lookupKey(String keyId) {
     if (_freshKeys() case final fresh?) return fresh[keyId];
     return _fetch().then((keys) => keys[keyId]);
@@ -121,7 +121,7 @@ final class JwksCache {
 
   /// Discards any cached keys and fetches a new set.
   ///
-  /// Throws [TokenVerificationException] if the keys cannot be fetched.
+  /// Throws [JwtVerificationException] if the keys cannot be fetched.
   Future<void> refresh() async {
     keys = null;
     _expiry = null;
@@ -150,7 +150,7 @@ final class JwksCache {
         client.close();
       }
     } on Exception catch (e, stackTrace) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'Failed to fetch public keys from $uri: $e',
         innerException: e,
         innerStackTrace: stackTrace,
@@ -158,7 +158,7 @@ final class JwksCache {
     }
 
     if (response.statusCode != 200) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'Failed to fetch public keys from $uri: '
         'HTTP ${response.statusCode} ${response.body}',
       );
@@ -177,7 +177,7 @@ final class JwksCache {
     try {
       json = jsonDecode(body);
     } on FormatException catch (e, stackTrace) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'Public keys from $uri are not valid JSON: ${e.message}',
         innerException: e,
         innerStackTrace: stackTrace,
@@ -185,7 +185,7 @@ final class JwksCache {
     }
 
     if (json is! Map<String, dynamic>) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'Public keys from $uri are not a JSON object.',
       );
     }
@@ -197,7 +197,7 @@ final class JwksCache {
     };
 
     if (keys.isEmpty) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'Public keys from $uri contained no usable RSA keys.',
       );
     }

@@ -42,7 +42,7 @@ final _githubTokenRequestToken = readEnvironment(
 int _numericDate(DateTime time) => time.millisecondsSinceEpoch ~/ 1000;
 
 Matcher _throwsVerification(Object messageMatcher) => throwsA(
-  isA<TokenVerificationException>().having(
+  isA<JwtVerificationException>().having(
     (e) => e.message,
     'message',
     messageMatcher,
@@ -67,13 +67,13 @@ void main() {
     });
   });
 
-  TokenVerifier buildVerifier({
+  JwtVerifier buildVerifier({
     Set<String>? expectedIssuers = const {_issuer},
     Set<String>? allowedAudiences = const {_audience},
-    Duration clockSkewTolerance = TokenVerifier.defaultClockSkewTolerance,
+    Duration clockSkewTolerance = JwtVerifier.defaultClockSkewTolerance,
     DateTime? now,
     String? jwksBody,
-  }) => TokenVerifier(
+  }) => JwtVerifier(
     jwksUri: _jwksUri,
     expectedIssuers: expectedIssuers,
     allowedAudiences: allowedAudiences,
@@ -126,7 +126,7 @@ void main() {
     ...overrides,
   }..removeWhere((_, value) => value == #absent);
 
-  group('TokenVerifier.verify', () {
+  group('JwtVerifier.verify', () {
     test('accepts a valid token and returns its claims', () async {
       final token = await mintToken(payload: validPayload());
 
@@ -668,7 +668,7 @@ void main() {
     });
 
     test('surfaces a key fetch failure as a verification failure', () async {
-      final verifier = TokenVerifier(
+      final verifier = JwtVerifier(
         jwksUri: _jwksUri,
         clock: () => _now,
         clientFactory: () =>
@@ -683,7 +683,7 @@ void main() {
     });
 
     test('verifies against a legacy certificate map endpoint', () async {
-      final verifier = TokenVerifier(
+      final verifier = JwtVerifier(
         jwksUri: _jwksUri,
         expectedIssuers: const {_issuer},
         allowedAudiences: const {_audience},
@@ -719,7 +719,7 @@ void main() {
             (jsonDecode(response.body) as Map<String, Object?>)['value']!
                 as String;
 
-        final verifier = TokenVerifier(
+        final verifier = JwtVerifier(
           jwksUri: Uri.https(
             'token.actions.githubusercontent.com',
             '/.well-known/jwks',

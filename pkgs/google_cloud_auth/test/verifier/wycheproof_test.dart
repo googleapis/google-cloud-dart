@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/// Tests [TokenVerifier] against the RSA JSON Web Signature test vectors from
+/// Tests [JwtVerifier] against the RSA JSON Web Signature test vectors from
 /// [Project Wycheproof](https://github.com/C2SP/wycheproof).
 library;
 
@@ -36,7 +36,7 @@ void main() {
   group('Wycheproof JSON Web Signature', () {
     var testCount = 0;
     for (final group in groups) {
-      final verifier = TokenVerifier(
+      final verifier = JwtVerifier(
         jwksUri: Uri.https('example.com', '/certs'),
         clientFactory: () => MockClient(
           (_) async => http.Response(
@@ -67,7 +67,7 @@ void main() {
           await expectLater(
             verifier.verify(vector['jws']! as String),
             throwsA(
-              isA<TokenVerificationException>().having(
+              isA<JwtVerificationException>().having(
                 (e) => e.message,
                 'message',
                 isValid

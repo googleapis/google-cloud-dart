@@ -24,7 +24,7 @@ import 'package:meta/meta.dart';
 
 import '../jwks/jwks_cache.dart';
 import 'jws_parser.dart';
-import 'token_verification_exception.dart';
+import 'jwt_verification_exception.dart';
 
 /// The only signature algorithm this package accepts.
 ///
@@ -63,7 +63,7 @@ DateTime? _timestamp(Map<String, Object?> payload, String name) {
 /// Reads an `aud` claim, which may be a single string or a list of strings,
 /// returning an empty list if it is absent or `null`.
 ///
-/// Throws [TokenVerificationException] if the claim has any other form, rather
+/// Throws [JwtVerificationException] if the claim has any other form, rather
 /// than dropping the parts that aren't strings, which would make the token
 /// look like it names fewer audiences than it does.
 ///
@@ -73,7 +73,7 @@ List<String> _audienceList(Object? audience) => switch (audience) {
   final String value => [value],
   final List<Object?> values when values.every((value) => value is String) =>
     values.cast<String>(),
-  _ => throw TokenVerificationException(
+  _ => throw JwtVerificationException(
     'The token "aud" (audience) claim must be a string or a list of strings, '
     'but was $audience.',
   ),
@@ -88,8 +88,8 @@ List<String> _audienceList(Object? audience) => switch (audience) {
 bool _hasOnlyAllowedAudiences(List<String> audience, Set<String> allowed) =>
     audience.isNotEmpty && audience.every(allowed.contains);
 
-/// Validated claims extracted from a verified JWT ID token.
-final class IdTokenClaims {
+/// A verified JSON Web Token (JWT) and its claims.
+final class VerifiedJwt {
   /// The `sub` (subject) claim, or `null` if absent.
   ///
   /// See [RFC 7519 §4.1.2](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.2).
@@ -98,7 +98,7 @@ final class IdTokenClaims {
   /// The `iss` (issuer) claim, or `null` if absent.
   ///
   /// Guaranteed non-null when the verifier was configured with
-  /// [TokenVerifier.expectedIssuers].
+  /// [JwtVerifier.expectedIssuers].
   ///
   /// See [RFC 7519 §4.1.1](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.1).
   final String? issuer;
@@ -127,7 +127,7 @@ final class IdTokenClaims {
   /// itself validate, such as application-specific custom claims.
   final Map<String, Object?> allClaims;
 
-  IdTokenClaims._({
+  VerifiedJwt._({
     required this.subject,
     required this.issuer,
     required this.audience,
@@ -155,7 +155,7 @@ final class IdTokenClaims {
   }
 }
 
-/// Generic OpenID Connect and JWKS ID token verifier.
+/// Generic JSON Web Token (JWT) verifier.
 ///
 /// Verifies the RS256 signature of an inbound token against the public keys
 /// published at a JWKS endpoint, then checks the standard claims. Keys are
@@ -165,7 +165,7 @@ final class IdTokenClaims {
 /// Example:
 ///
 /// ```dart
-/// final verifier = TokenVerifier(
+/// final verifier = JwtVerifier(
 ///   jwksUri: Uri.https('www.googleapis.com', '/oauth2/v3/certs'),
 ///   // Google ID tokens use either form of the issuer.
 ///   expectedIssuers: {'https://accounts.google.com', 'accounts.google.com'},
@@ -173,7 +173,7 @@ final class IdTokenClaims {
 /// );
 /// final claims = await verifier.verify(inboundToken);
 /// ```
-final class TokenVerifier {
+final class JwtVerifier {
   /// The default tolerance applied to `exp` and `iat` comparisons.
   ///
   /// [RFC 7519 §4.1.4](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.4)
@@ -223,7 +223,7 @@ final class TokenVerifier {
   /// If provided, [clientFactory] is called each time the keys are fetched,
   /// and the [http.Client] it returns is closed afterwards, so it must return
   /// a new client on every call.
-  TokenVerifier({
+  JwtVerifier({
     required Uri jwksUri,
     Set<String>? expectedIssuers,
     Set<String>? allowedAudiences,
@@ -253,14 +253,14 @@ final class TokenVerifier {
   /// 2. [RFC 7515 §5.2](https://datatracker.ietf.org/doc/html/rfc7515#section-5.2)
   /// 3. [OpenID Connect Core 1.0 §3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation)
   ///
-  /// Throws [TokenVerificationException] if any check fails, or if the public
+  /// Throws [JwtVerificationException] if any check fails, or if the public
   /// keys cannot be fetched.
-  Future<IdTokenClaims> verify(String rawToken) async {
+  Future<VerifiedJwt> verify(String rawToken) async {
     final JwsParts parts;
     try {
       parts = JwsParts.parse(rawToken);
     } on FormatException catch (e, stackTrace) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'The token is not a well-formed JWS: ${e.message}',
         innerException: e,
         innerStackTrace: stackTrace,
@@ -271,7 +271,7 @@ final class TokenVerifier {
     // which is what makes algorithm-confusion attacks possible. This also
     // rejects unsecured (`"alg": "none"`) tokens.
     if (parts.algorithm != _requiredAlgorithm) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'The token algorithm must be "$_requiredAlgorithm", '
         'but was "${parts.algorithm}".',
       );
@@ -281,7 +281,7 @@ final class TokenVerifier {
     // that the recipient doesn't support (RFC 7515 §4.1.11), and none are
     // supported.
     if (parts.header.containsKey('crit')) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'The token has a "crit" (critical) header parameter, but no critical '
         'extensions are supported.',
       );
@@ -289,21 +289,21 @@ final class TokenVerifier {
 
     final keyId = parts.keyId;
     if (keyId == null) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'The token has no "kid" (key ID) header parameter.',
       );
     }
 
     final key = await _jwksCache.lookupKey(keyId);
     if (key == null) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'The token "kid" ("$keyId") does not match any key published by '
         '$jwksUri. The signing keys may have rotated.',
       );
     }
 
     if (!await key.verifyBytes(parts.signature, parts.signedContent)) {
-      throw TokenVerificationException('The token signature is invalid.');
+      throw JwtVerificationException('The token signature is invalid.');
     }
 
     // Only parse the claims once the signature shows that they come from the
@@ -312,7 +312,7 @@ final class TokenVerifier {
     try {
       claims = parts.decodeClaims();
     } on FormatException catch (e, stackTrace) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'The token payload is not a JWT claims set: ${e.message}',
         innerException: e,
         innerStackTrace: stackTrace,
@@ -322,12 +322,12 @@ final class TokenVerifier {
     return _verifyClaims(claims);
   }
 
-  IdTokenClaims _verifyClaims(Map<String, Object?> payload) {
+  VerifiedJwt _verifyClaims(Map<String, Object?> payload) {
     final issuer = _optionalString(payload, 'iss');
     final expectedIssuers = this.expectedIssuers;
     if (expectedIssuers != null &&
         (issuer == null || !expectedIssuers.contains(issuer))) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'The token "iss" (issuer) claim is "$issuer", but one of '
         '${expectedIssuers.join(', ')} was expected.',
       );
@@ -336,7 +336,7 @@ final class TokenVerifier {
     final audience = _audienceList(payload['aud']);
     if (allowedAudiences case final allowedAudiences?
         when !_hasOnlyAllowedAudiences(audience, allowedAudiences)) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'The token "aud" (audience) claim is ${payload['aud']}, but it must be '
         'one or more of ${allowedAudiences.join(', ')}.',
       );
@@ -346,7 +346,7 @@ final class TokenVerifier {
     // rather than as unbounded.
     final expiry = _timestamp(payload, 'exp');
     if (expiry == null) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'The token has no "exp" (expiration time) claim.',
       );
     }
@@ -355,17 +355,17 @@ final class TokenVerifier {
     // which may be at the limits of what [DateTime] can represent.
     final now = _clock();
     if (!now.subtract(clockSkewTolerance).isBefore(expiry)) {
-      throw TokenVerificationException('The token expired at $expiry.');
+      throw JwtVerificationException('The token expired at $expiry.');
     }
 
     final issuedAt = _timestamp(payload, 'iat');
     if (issuedAt != null && now.add(clockSkewTolerance).isBefore(issuedAt)) {
-      throw TokenVerificationException(
+      throw JwtVerificationException(
         'The token was issued at $issuedAt, which is in the future.',
       );
     }
 
-    return IdTokenClaims._(
+    return VerifiedJwt._(
       subject: _optionalString(payload, 'sub'),
       issuer: issuer,
       audience: List.unmodifiable(audience),
