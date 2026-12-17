@@ -113,7 +113,7 @@ final class JwksCache {
   /// anyone force an outbound request per inbound token just by sending an
   /// arbitrary `kid`.
   ///
-  /// Throws [JwtVerificationException] if the keys cannot be fetched.
+  /// Throws [JwtKeyFetchException] if the keys cannot be fetched or parsed.
   FutureOr<RsassaPkcs1V15PublicKey?> lookupKey(String keyId) {
     if (_freshKeys() case final fresh?) return fresh[keyId];
     return _fetch().then((keys) => keys[keyId]);
@@ -121,7 +121,7 @@ final class JwksCache {
 
   /// Discards any cached keys and fetches a new set.
   ///
-  /// Throws [JwtVerificationException] if the keys cannot be fetched.
+  /// Throws [JwtKeyFetchException] if the keys cannot be fetched or parsed.
   Future<void> refresh() async {
     keys = null;
     _expiry = null;
@@ -150,21 +150,31 @@ final class JwksCache {
         client.close();
       }
     } on Exception catch (e, stackTrace) {
-      throw JwtVerificationException(
-        'Failed to fetch public keys from $uri: $e',
+      throw JwtKeyFetchException(
+        'Failed to fetch public keys from $uri',
         innerException: e,
         innerStackTrace: stackTrace,
       );
     }
 
     if (response.statusCode != 200) {
-      throw JwtVerificationException(
-        'Failed to fetch public keys from $uri: '
-        'HTTP ${response.statusCode} ${response.body}',
+      throw JwtKeyFetchException(
+        'Failed to fetch public keys from $uri: HTTP ${response.statusCode}.',
       );
     }
 
-    keys = await _parseKeys(response.body);
+    // Reading the body decodes it, which throws if the bytes are not valid in
+    // the charset of the response.
+    final String body;
+    try {
+      body = response.body;
+    } on FormatException catch (e) {
+      throw JwtKeyFetchException(
+        'Failed to decode the public keys from $uri: ${e.message}',
+      );
+    }
+
+    keys = await _parseKeys(body);
 
     _expiry = _clock().add(
       freshnessLifetime(response.headers) ?? _defaultCacheDuration,
@@ -176,16 +186,14 @@ final class JwksCache {
     final Object? json;
     try {
       json = jsonDecode(body);
-    } on FormatException catch (e, stackTrace) {
-      throw JwtVerificationException(
+    } on FormatException catch (e) {
+      throw JwtKeyFetchException(
         'Public keys from $uri are not valid JSON: ${e.message}',
-        innerException: e,
-        innerStackTrace: stackTrace,
       );
     }
 
     if (json is! Map<String, dynamic>) {
-      throw JwtVerificationException(
+      throw JwtKeyFetchException(
         'Public keys from $uri are not a JSON object.',
       );
     }
@@ -197,7 +205,7 @@ final class JwksCache {
     };
 
     if (keys.isEmpty) {
-      throw JwtVerificationException(
+      throw JwtKeyFetchException(
         'Public keys from $uri contained no usable RSA keys.',
       );
     }

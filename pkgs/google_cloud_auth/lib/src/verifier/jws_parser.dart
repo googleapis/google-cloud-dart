@@ -22,6 +22,8 @@ import 'dart:typed_data';
 
 import 'package:meta/meta.dart';
 
+import '../json_utils.dart';
+
 /// Matches any character outside the unpadded base64url alphabet.
 ///
 /// [RFC 7515 §2](https://datatracker.ietf.org/doc/html/rfc7515#section-2)
@@ -59,11 +61,6 @@ Map<String, Object?> _decodeJsonObject(Uint8List bytes, String name) {
   return decoded;
 }
 
-String? _optionalString(Map<String, Object?> json, String name) {
-  final value = json[name];
-  return value is String ? value : null;
-}
-
 /// The decoded parts of a JSON Web Signature (JWS) in compact serialization,
 /// as defined by [RFC 7515](https://datatracker.ietf.org/doc/html/rfc7515).
 ///
@@ -77,6 +74,16 @@ String? _optionalString(Map<String, Object?> json, String name) {
 final class JwsParts {
   /// The decoded JOSE header.
   final Map<String, Object?> header;
+
+  /// The `alg` (algorithm) header parameter, or `null` if absent.
+  ///
+  /// Never trust this value when selecting a verification algorithm; doing so
+  /// enables algorithm-confusion attacks. See
+  /// [RFC 8725 §3.1](https://datatracker.ietf.org/doc/html/rfc8725#section-3.1).
+  final String? algorithm;
+
+  /// The `kid` (key ID) header parameter, or `null` if absent.
+  final String? keyId;
 
   /// The decoded payload.
   ///
@@ -98,20 +105,12 @@ final class JwsParts {
 
   JwsParts._({
     required this.header,
+    required this.algorithm,
+    required this.keyId,
     required this.payload,
     required this.signature,
     required this.signedContent,
   });
-
-  /// The `alg` (algorithm) header parameter, or `null` if absent.
-  ///
-  /// Never trust this value when selecting a verification algorithm; doing so
-  /// enables algorithm-confusion attacks. See
-  /// [RFC 8725 §3.1](https://datatracker.ietf.org/doc/html/rfc8725#section-3.1).
-  String? get algorithm => _optionalString(header, 'alg');
-
-  /// The `kid` (key ID) header parameter, or `null` if absent.
-  String? get keyId => _optionalString(header, 'kid');
 
   /// Parses [payload] as a JWT claims set.
   ///
@@ -136,8 +135,14 @@ final class JwsParts {
       );
     }
 
+    final header = _decodeJsonObject(
+      _decodeBase64Url(parts[0], 'header'),
+      'header',
+    );
     return JwsParts._(
-      header: _decodeJsonObject(_decodeBase64Url(parts[0], 'header'), 'header'),
+      header: header,
+      algorithm: optionalString(header, 'alg'),
+      keyId: optionalString(header, 'kid'),
       payload: _decodeBase64Url(parts[1], 'payload'),
       signature: _decodeBase64Url(parts[2], 'signature'),
       signedContent: ascii.encode(token.substring(0, token.lastIndexOf('.'))),

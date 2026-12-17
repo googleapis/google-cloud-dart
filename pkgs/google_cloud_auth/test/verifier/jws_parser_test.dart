@@ -106,16 +106,48 @@ void main() {
       expect(JwsParts.parse(token).keyId, isNull);
     });
 
+    test('null algorithm', () {
+      final token =
+          '${_segment({'alg': null})}.${_segment({'sub': 'user-1'})}.';
+
+      expect(JwsParts.parse(token).algorithm, isNull);
+    });
+
+    test('null keyId', () {
+      final token =
+          '${_segment({'kid': null})}.${_segment({'sub': 'user-1'})}.';
+
+      expect(JwsParts.parse(token).keyId, isNull);
+    });
+
     test('int algorithm', () {
       final token = '${_segment({'alg': 123})}.${_segment({'sub': 'user-1'})}.';
 
-      expect(JwsParts.parse(token).algorithm, isNull);
+      expect(
+        () => JwsParts.parse(token),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            "The value of 'alg' must be a string.",
+          ),
+        ),
+      );
     });
 
     test('int keyId', () {
       final token = '${_segment({'kid': 123})}.${_segment({'sub': 'user-1'})}.';
 
-      expect(JwsParts.parse(token).keyId, isNull);
+      expect(
+        () => JwsParts.parse(token),
+        throwsA(
+          isA<FormatException>().having(
+            (e) => e.message,
+            'message',
+            "The value of 'kid' must be a string.",
+          ),
+        ),
+      );
     });
 
     test('a token with too few segments', () {
