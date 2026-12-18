@@ -113,6 +113,53 @@ jobs:
       - run: dart pub get
       - run: dart test -p vm .
 
+  coverage:
+    # Separate from `vm_unit_tests` so that a failure to collect or upload
+    # coverage does not fail the unit tests.
+    name: Coverage (VM Unit Tests)
+    # Forks of this repository cannot upload to its Codecov project.
+    if: ${{ github.repository_owner == 'googleapis' }}
+    permissions:
+      contents: read
+      id-token: write # The Codecov upload authenticates with OIDC.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          # The upload step runs a third-party binary in this checkout.
+          persist-credentials: false
+      # The same Go setup as `vm_unit_tests`, for the Showcase server.
+      - name: Install Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: false
+      - name: Cache Go Modules
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/go/pkg/mod
+            ~/.cache/go-build
+            ~/Library/Caches/go-build
+            ~/AppData/Local/go-build
+          key: ${{ runner.os }}-go-showcase-${{ env.GO_VERSION }}
+      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        with:
+          sdk: stable
+      - run: dart pub get
+      - run: dart test -p vm --coverage-path="$RUNNER_TEMP/lcov.info" .
+      - name: Upload to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: ${{ runner.temp }}/lcov.info
+          disable_search: true
+          flags: unit
+          fail_ci_if_error: true
+          # Pull requests from forks get no OIDC token. The action uploads
+          # their reports unauthenticated, which Codecov accepts for public
+          # repositories.
+          use_oidc: true
+
   chrome_unit_tests:
     name: Chrome Unit Tests (${{ matrix.sdk }})
     runs-on: ubuntu-latest

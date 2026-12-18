@@ -25,11 +25,10 @@ jobs:
   health:
     uses: dart-lang/ecosystem/.github/workflows/health.yaml@9cbe56e48eb1a39b3bf9fac61455e90bfef6b306 # main
     with:
-      checks: "breaking,coverage,do-not-submit,leaking,license,publish"
+      checks: "breaking,do-not-submit,leaking,license,publish"
       fail_on: "do-not-submit,license,publish"
-      warn_on: "breaking,coverage,leaking"
+      warn_on: "breaking,leaking"
       ignore_publish: "generated/**"
-      coverage_web: false
       license: |-
         // Copyright %YEAR% Google LLC
         //
