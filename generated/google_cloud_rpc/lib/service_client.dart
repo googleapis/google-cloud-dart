@@ -42,6 +42,60 @@ String get _baseClientName =>
 const String _contentTypeKey = 'content-type';
 const String _typeJson = 'application/json';
 
+/// Encodes the value of a path variable for the path of a request URL.
+///
+/// Every character except the unreserved characters `A-Z`, `a-z`, `0-9`, `-`,
+/// `.`, `_` and `~` is percent-encoded as UTF-8, so the server decodes exactly
+/// [value] again. [multiSegment] is `true` for variables that span several
+/// segments, such as `{name=projects/*/secrets/*}` or `{name=**}`: the `/`
+/// separators are kept and every segment is encoded on its own. This follows
+/// the rules for path variables in
+/// [`google/api/http.proto`](https://github.com/googleapis/googleapis/blob/master/google/api/http.proto).
+///
+/// Throws an [ArgumentError] if a segment is empty, `.` or `..`. Such a value
+/// names no resource: an empty segment leaves a `//` or a trailing `/` in the
+/// path, and [Uri] removes `.` and `..` segments together with the segment
+/// before them, so the request would address another resource.
+String encodePathVariable(String value, {required bool multiSegment}) {
+  final segments = multiSegment ? value.split('/') : [value];
+  for (final segment in segments) {
+    if (segment.isEmpty || segment == '.' || segment == '..') {
+      throw ArgumentError.value(
+        value,
+        'value',
+        'must not contain an empty, "." or ".." path segment',
+      );
+    }
+  }
+  return segments.map(_encodePathSegment).join('/');
+}
+
+/// Percent-encodes every character of [segment] except the unreserved ones.
+///
+/// Unlike [Uri.encodeComponent], this also encodes `!`, `*`, `'`, `(` and `)`.
+String _encodePathSegment(String segment) {
+  final buffer = StringBuffer();
+  for (final byte in utf8.encode(segment)) {
+    if (_isUnreserved(byte)) {
+      buffer.writeCharCode(byte);
+    } else {
+      buffer
+        ..write('%')
+        ..write(byte.toRadixString(16).toUpperCase().padLeft(2, '0'));
+    }
+  }
+  return buffer.toString();
+}
+
+bool _isUnreserved(int byte) =>
+    (byte >= 0x41 && byte <= 0x5A) || // A-Z
+    (byte >= 0x61 && byte <= 0x7A) || // a-z
+    (byte >= 0x30 && byte <= 0x39) || // 0-9
+    byte == 0x2D || // -
+    byte == 0x2E || // .
+    byte == 0x5F || // _
+    byte == 0x7E; // ~
+
 /// A low-level mechanism to communicate with Google APIs.
 ///
 /// Every request method takes a `retry` argument that decides whether, and
