@@ -77,6 +77,28 @@ FutureOr<String> calculateProjectId(
   (null, null, null) => defaultProject(),
 };
 
+/// Constructs a [Storage] the way the [Storage.new] factory does, with the
+/// environment and the default project ID lookup passed in.
+@internal
+@visibleForTesting
+Storage newStorage({
+  String? projectId,
+  String? apiEndpoint,
+  bool useAuthWithCustomEndpoint = true,
+  FutureOr<http.Client>? client,
+  String? emulatorHost,
+  FutureOr<String> Function() defaultProject = defaultProjectId,
+}) => Storage._(
+  () => calculateProjectId(
+    projectId,
+    apiEndpoint,
+    emulatorHost,
+    defaultProject: defaultProject,
+  ),
+  calculateBaseUrl(apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
+  calculateClient(client, apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
+);
+
 @internal
 @visibleForTesting
 Uri calculateBaseUrl(
@@ -208,15 +230,12 @@ final class Storage {
     // the constructor.
     final emulatorHost = storageEmulatorHost;
 
-    return Storage._(
-      () => calculateProjectId(projectId, apiEndpoint, emulatorHost),
-      calculateBaseUrl(apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
-      calculateClient(
-        client,
-        apiEndpoint,
-        useAuthWithCustomEndpoint,
-        emulatorHost,
-      ),
+    return newStorage(
+      projectId: projectId,
+      apiEndpoint: apiEndpoint,
+      useAuthWithCustomEndpoint: useAuthWithCustomEndpoint,
+      client: client,
+      emulatorHost: emulatorHost,
     );
   }
 

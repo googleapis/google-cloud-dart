@@ -1,9 +1,7 @@
 ## 0.7.1-wip
 
 * `Storage` no longer looks up the default project ID when it is constructed,
-  only when a method that needs a project is first called. A failed lookup was
-  an unhandled asynchronous error, even for clients that only use buckets and
-  objects.
+  only when a method that needs a project is first called.
 
 ## 0.7.0
 
