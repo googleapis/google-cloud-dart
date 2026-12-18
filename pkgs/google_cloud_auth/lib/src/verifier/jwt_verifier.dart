@@ -133,6 +133,11 @@ final class VerifiedJwt {
   /// See [RFC 7519 §4.1.4](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.4).
   final DateTime expiry;
 
+  /// The `nbf` (not before) claim, or `null` if absent.
+  ///
+  /// See [RFC 7519 §4.1.5](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.5).
+  final DateTime? notBefore;
+
   /// The `iat` (issued at) claim, or `null` if absent.
   ///
   /// See [RFC 7519 §4.1.6](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.6).
@@ -166,6 +171,7 @@ final class VerifiedJwt {
     required this.issuer,
     required this.audience,
     required this.expiry,
+    required this.notBefore,
     required this.issuedAt,
     required this.email,
     required this.isEmailVerified,
@@ -192,7 +198,7 @@ final class VerifiedJwt {
 /// final jwt = await verifier.verify(inboundToken);
 /// ```
 final class JwtVerifier {
-  /// The default tolerance applied to `exp` and `iat` comparisons.
+  /// The default tolerance applied to `exp`, `nbf`, and `iat` comparisons.
   ///
   /// [RFC 7519 §4.1.4](https://datatracker.ietf.org/doc/html/rfc7519#section-4.1.4)
   /// says:
@@ -235,8 +241,9 @@ final class JwtVerifier {
   ///
   /// [clockSkewTolerance] is how far the local clock may disagree with the
   /// token's timestamps: a token is accepted until [clockSkewTolerance] after
-  /// its `exp`, and rejected if its `iat` is more than [clockSkewTolerance] in
-  /// the future. Defaults to [defaultClockSkewTolerance].
+  /// its `exp`, and rejected if its `nbf` or `iat` is more than
+  /// [clockSkewTolerance] in the future. Defaults to
+  /// [defaultClockSkewTolerance].
   ///
   /// If provided, [clientFactory] is called each time the keys are fetched,
   /// and the [http.Client] it returns is closed afterwards, so it must return
@@ -381,6 +388,13 @@ final class JwtVerifier {
       throw JwtExpiredException('The token expired at $expiry.');
     }
 
+    final notBefore = _timestamp(payload, 'nbf');
+    if (notBefore != null && now.add(clockSkewTolerance).isBefore(notBefore)) {
+      throw JwtNotYetValidException(
+        'The token is not valid before $notBefore.',
+      );
+    }
+
     final issuedAt = _timestamp(payload, 'iat');
     if (issuedAt != null && now.add(clockSkewTolerance).isBefore(issuedAt)) {
       throw JwtIssuedInFutureException(
@@ -408,6 +422,7 @@ final class JwtVerifier {
       issuer: issuer,
       audience: List.unmodifiable(audience),
       expiry: expiry,
+      notBefore: notBefore,
       issuedAt: issuedAt,
       email: email,
       isEmailVerified: isEmailVerified,

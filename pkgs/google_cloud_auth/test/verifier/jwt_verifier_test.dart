@@ -660,6 +660,150 @@ void main() {
       });
     });
 
+    group('not before', () {
+      test('exposes nbf when present', () async {
+        final notBefore = _now.subtract(const Duration(minutes: 1));
+        final token = await mintToken(
+          payload: validPayload({'nbf': _numericDate(notBefore)}),
+        );
+
+        final jwt = await buildVerifier().verify(token);
+
+        expect(jwt.notBefore, notBefore);
+      });
+
+      test('accepts a token whose nbf equals now', () async {
+        final notBefore = _now;
+        final token = await mintToken(
+          payload: validPayload({'nbf': _numericDate(notBefore)}),
+        );
+
+        final jwt = await buildVerifier(clockSkewTolerance: Duration.zero)
+            .verify(token);
+
+        expect(jwt.notBefore, notBefore);
+      });
+
+      test(
+        'accepts a token whose nbf equals now plus the skew tolerance',
+        () async {
+          final notBefore = _now.add(JwtVerifier.defaultClockSkewTolerance);
+          final token = await mintToken(
+            payload: validPayload({'nbf': _numericDate(notBefore)}),
+          );
+
+          final jwt = await buildVerifier().verify(token);
+
+          expect(jwt.notBefore, notBefore);
+        },
+      );
+
+      test('rejects a token valid beyond the skew tolerance ahead', () async {
+        final notBefore = _now.add(
+          JwtVerifier.defaultClockSkewTolerance + const Duration(seconds: 1),
+        );
+        final token = await mintToken(
+          payload: validPayload({'nbf': _numericDate(notBefore)}),
+        );
+
+        await expectLater(
+          buildVerifier().verify(token),
+          throwsA(isA<JwtNotYetValidException>()),
+        );
+      });
+
+      test('honors a custom skew tolerance', () async {
+        final notBefore = _now.add(const Duration(seconds: 1));
+        final token = await mintToken(
+          payload: validPayload({'nbf': _numericDate(notBefore)}),
+        );
+
+        await expectLater(
+          buildVerifier(clockSkewTolerance: Duration.zero).verify(token),
+          throwsA(isA<JwtNotYetValidException>()),
+        );
+      });
+
+      test('accepts a token with no nbf claim', () async {
+        final token = await mintToken(payload: validPayload({'nbf': #absent}));
+
+        final jwt = await buildVerifier().verify(token);
+
+        expect(jwt.notBefore, isNull);
+      });
+
+      test('treats a null nbf as absent', () async {
+        final token = await mintToken(payload: validPayload({'nbf': null}));
+
+        final jwt = await buildVerifier().verify(token);
+
+        expect(jwt.notBefore, isNull);
+      });
+
+      test('rejects an nbf that is not a number', () async {
+        final token = await mintToken(
+          payload: validPayload({'nbf': '9999999999'}),
+        );
+
+        await expectLater(
+          buildVerifier().verify(token),
+          throwsA(isA<MalformedJwtClaimsException>()),
+        );
+      });
+
+      test('accepts the smallest nbf that DateTime can represent', () async {
+        // Subtracting the skew tolerance from this would overflow `DateTime`.
+        final notBefore = DateTime.fromMillisecondsSinceEpoch(
+          -8640000000000000,
+          isUtc: true,
+        );
+        final token = await mintToken(
+          payload: validPayload({'nbf': _numericDate(notBefore)}),
+        );
+
+        final jwt = await buildVerifier().verify(token);
+
+        expect(jwt.notBefore, notBefore);
+      });
+
+      test('rejects an nbf before the range of DateTime', () async {
+        final token = await mintToken(
+          payload: validPayload({'nbf': -8640000000001}),
+        );
+
+        await expectLater(
+          buildVerifier().verify(token),
+          throwsA(isA<MalformedJwtClaimsException>()),
+        );
+      });
+
+      test('rejects an nbf beyond the range of DateTime', () async {
+        final token = await mintToken(
+          payload: validPayload({'nbf': 8640000000001}),
+        );
+
+        await expectLater(
+          buildVerifier().verify(token),
+          throwsA(isA<MalformedJwtClaimsException>()),
+        );
+      });
+
+      test('keeps the fractional part of an nbf', () async {
+        final notBefore = _now
+            .subtract(const Duration(minutes: 1))
+            .add(const Duration(milliseconds: 500));
+        final token = await mintToken(
+          payload: validPayload({
+            'nbf': notBefore.millisecondsSinceEpoch / 1000,
+          }),
+        );
+
+        final jwt = await buildVerifier().verify(token);
+
+        expect(jwt.notBefore, notBefore);
+      });
+    });
+
     group('issued at', () {
       test('rejects a token issued beyond the skew tolerance ahead', () async {
         final token = await mintToken(
