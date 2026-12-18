@@ -77,6 +77,28 @@ FutureOr<String> calculateProjectId(
   (null, null, null) => defaultProject(),
 };
 
+/// Constructs a [Storage] the way the [Storage.new] factory does, with the
+/// environment and the default project ID lookup passed in.
+@internal
+@visibleForTesting
+Storage newStorage({
+  String? projectId,
+  String? apiEndpoint,
+  bool useAuthWithCustomEndpoint = true,
+  FutureOr<http.Client>? client,
+  String? emulatorHost,
+  FutureOr<String> Function() defaultProject = defaultProjectId,
+}) => Storage._(
+  () => calculateProjectId(
+    projectId,
+    apiEndpoint,
+    emulatorHost,
+    defaultProject: defaultProject,
+  ),
+  calculateBaseUrl(apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
+  calculateClient(client, apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
+);
+
 @internal
 @visibleForTesting
 Uri calculateBaseUrl(
@@ -114,7 +136,10 @@ class _JsonEncodableWrapper implements JsonEncodable {
 final class Storage {
   ServiceClient? _cachedServiceClient;
   final FutureOr<http.Client> _httpClient;
-  final FutureOr<String> _projectId;
+  final FutureOr<String> Function() _calculateProjectId;
+  // Calculated on first use, so that a client that only makes requests that
+  // don't need a project never looks one up.
+  FutureOr<String>? _projectId;
   final Uri _baseUrl;
 
   /// A value that can be passed as the `projectId` parameter to the [Storage]
@@ -125,7 +150,7 @@ final class Storage {
   static const String noProject = '<none>';
 
   Future<String> get _requiredProjectId async {
-    final id = await _projectId;
+    final id = await (_projectId ??= _calculateProjectId());
     if (id == noProject) {
       throw StateError('a project ID is required');
     }
@@ -146,7 +171,7 @@ final class Storage {
     return newServiceClient();
   }
 
-  Storage._(this._projectId, this._baseUrl, this._httpClient);
+  Storage._(this._calculateProjectId, this._baseUrl, this._httpClient);
 
   /// Constructs a client used to communicate with [Google Cloud Storage][].
   ///
@@ -205,15 +230,12 @@ final class Storage {
     // the constructor.
     final emulatorHost = storageEmulatorHost;
 
-    return Storage._(
-      calculateProjectId(projectId, apiEndpoint, emulatorHost),
-      calculateBaseUrl(apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
-      calculateClient(
-        client,
-        apiEndpoint,
-        useAuthWithCustomEndpoint,
-        emulatorHost,
-      ),
+    return newStorage(
+      projectId: projectId,
+      apiEndpoint: apiEndpoint,
+      useAuthWithCustomEndpoint: useAuthWithCustomEndpoint,
+      client: client,
+      emulatorHost: emulatorHost,
     );
   }
 

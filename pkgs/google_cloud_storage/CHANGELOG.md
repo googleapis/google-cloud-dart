@@ -1,3 +1,8 @@
+## 0.7.1-wip
+
+* `Storage` no longer looks up the default project ID when it is constructed,
+  only when a method that needs a project is first called.
+
 ## 0.7.0
 
 * **Breaking:** Update protobuf timestamp types from `Timestamp` to
