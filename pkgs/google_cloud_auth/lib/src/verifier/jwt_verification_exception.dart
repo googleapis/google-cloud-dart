@@ -132,6 +132,16 @@ final class JwtExpiredException extends JwtVerificationException {
   String toString() => 'JwtExpiredException: $message';
 }
 
+/// Exception thrown when a token's `nbf` (not before) claim is in the future
+/// beyond the configured clock skew tolerance.
+final class JwtNotYetValidException extends JwtVerificationException {
+  @internal
+  JwtNotYetValidException(super.message) : super._();
+
+  @override
+  String toString() => 'JwtNotYetValidException: $message';
+}
+
 /// Exception thrown when a token's `iat` (issued at) claim is in the future
 /// beyond the configured clock skew tolerance.
 final class JwtIssuedInFutureException extends JwtVerificationException {
