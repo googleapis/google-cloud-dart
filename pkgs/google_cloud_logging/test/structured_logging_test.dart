@@ -344,6 +344,16 @@ void main() {
         containsPair('file', 'dart:core'),
       );
     });
+
+    test('empty stack trace is omitted', () {
+      final entry = createStructuredLog(
+        'hello',
+        LogSeverity.error,
+        stackTrace: StackTrace.empty,
+      );
+      final map = jsonDecode(entry) as Map<String, dynamic>;
+      expect(map, {'message': 'hello', 'severity': 'ERROR'});
+    });
   });
 }
 
