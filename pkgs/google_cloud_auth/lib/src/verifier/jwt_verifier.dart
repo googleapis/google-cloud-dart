@@ -226,18 +226,21 @@ final class JwtVerifier {
   /// [jwksUri] may serve a JWKS document or a legacy map from key ID to PEM
   /// certificate.
   ///
-  /// If [issuers] is set, tokens whose `iss` claim is missing or not
-  /// in the set are rejected. If it is `null`, the issuer is not checked.
-  /// Google ID tokens may have either `https://accounts.google.com` or
-  /// `accounts.google.com` as their issuer, so include both.
+  /// If [issuers] is set, tokens whose `iss` claim is missing or not in the
+  /// set are rejected. Google ID tokens may have either
+  /// `https://accounts.google.com` or `accounts.google.com` as their issuer,
+  /// so include both. Passing `null` disables the issuer check and accepts
+  /// tokens with any or no `iss` claim from any issuer sharing the keys at
+  /// [jwksUri]; pass `null` only if the issuer is checked elsewhere.
   ///
   /// If [audiences] is set, a token is accepted only if its `aud` claim
   /// names at least one audience and every audience it names is in the set,
   /// so a token that is also intended for another, untrusted service is
-  /// rejected. Leaving it `null` disables the audience check, which removes an
+  /// rejected. Passing `null` disables the audience check, which removes an
   /// important defense against a token minted for a different service being
-  /// replayed against this one. Set it unless the audience is genuinely
-  /// checked elsewhere.
+  /// replayed against this one (see
+  /// [RFC 8725 §3.9](https://datatracker.ietf.org/doc/html/rfc8725#section-3.9));
+  /// pass `null` only if the audience is genuinely checked elsewhere.
   ///
   /// [clockSkewTolerance] is how far the local clock may disagree with the
   /// token's timestamps: a token is accepted until [clockSkewTolerance] after
@@ -250,8 +253,8 @@ final class JwtVerifier {
   /// a new client on every call.
   JwtVerifier({
     required Uri jwksUri,
-    Set<String>? issuers,
-    Set<String>? audiences,
+    required Set<String>? issuers,
+    required Set<String>? audiences,
     this.clockSkewTolerance = defaultClockSkewTolerance,
     FutureOr<http.Client> Function()? clientFactory,
     @visibleForTesting DateTime Function()? clock,

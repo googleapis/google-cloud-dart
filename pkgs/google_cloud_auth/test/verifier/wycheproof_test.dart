@@ -38,6 +38,8 @@ void main() {
     for (final group in groups) {
       final verifier = JwtVerifier(
         jwksUri: Uri.https('example.com', '/certs'),
+        issuers: null,
+        audiences: null,
         clientFactory: () => MockClient(
           (_) async => http.Response(
             jsonEncode({
