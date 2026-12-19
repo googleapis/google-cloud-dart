@@ -46,7 +46,9 @@ void main() {
 
   group('projectIdFromMetadataServer', () {
     test('success', () async {
+      late http.Request actualRequest;
       final client = MockClient((request) async {
+        actualRequest = request;
         if (request.url.path.endsWith('project/project-id')) {
           return http.Response('test-project', 200);
         }
@@ -58,6 +60,7 @@ void main() {
         refresh: true,
       );
       expect(projectId, 'test-project');
+      expect(actualRequest.followRedirects, isFalse);
     });
 
     test('non-200 response throws MetadataServerException', () async {

@@ -482,11 +482,16 @@ void main() {
   });
 
   group('metadata', () {
-    test('gceMetadataHost respects environment', () async {
-      final packageUri = await Isolate.resolvePackageUri(
+    late Uri packageUri;
+
+    setUpAll(() async {
+      packageUri = (await Isolate.resolvePackageUri(
         Uri.parse('package:google_cloud/'),
-      );
-      final metadataHostPrint = packageUri!
+      ))!;
+    });
+
+    test('gceMetadataHost respects environment', () async {
+      final metadataHostPrint = packageUri
           .resolve('../test/src/metadata_host_print.dart')
           .toFilePath();
 
@@ -500,6 +505,59 @@ void main() {
 
       await proc.shouldExit(0);
     });
+
+    for (final statusCode in [301, 302, 303, 307, 308]) {
+      // See go/cloud-sdk:disallow-automatic-http-3xx-redirects for required
+      // test cases.
+
+      test('fetchMetadataValue does not follow $statusCode redirect', () async {
+        final fetchMetadataValueScript = packageUri
+            .resolve('../test/src/fetch_metadata_value.dart')
+            .toFilePath();
+
+        var targetHits = 0;
+        final target = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(target.close);
+        target.listen((request) {
+          targetHits++;
+          request.response
+            ..statusCode = HttpStatus.ok
+            ..write('redirected-project')
+            ..close();
+        });
+
+        final targetUrl =
+            'http://${target.address.address}:${target.port}/'
+            'computeMetadata/v1/project/project-id';
+        var originHits = 0;
+        final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(origin.close);
+        origin.listen((request) {
+          originHits++;
+          request.response
+            ..statusCode = statusCode
+            ..headers.set(HttpHeaders.locationHeader, targetUrl)
+            ..write('Redirected')
+            ..close();
+        });
+
+        final proc = await _run(
+          fetchMetadataValueScript,
+          environment: {
+            'GCE_METADATA_HOST': '${origin.address.address}:${origin.port}',
+          },
+        );
+
+        final errorOutput = (await proc.stderrStream().toList()).join('\n');
+        await expectLater(proc.stdout, emitsDone);
+        await proc.shouldExit(1);
+
+        expect(errorOutput, contains('($statusCode)'));
+        expect(errorOutput, isNot(contains(targetUrl)));
+        expect(originHits, 1);
+        expect(targetHits, 0);
+      });
+    }
   });
 }
 

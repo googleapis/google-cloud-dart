@@ -38,10 +38,10 @@ Future<Uint8List> downloadFile(
   Uri url, {
   Map<String, String>? headers,
 }) async {
-  final response = await client.get(
-    url,
-    headers: {'Accept-Encoding': 'gzip', ...?headers},
-  );
+  final request = http.Request('GET', url)
+    ..followRedirects = false
+    ..headers.addAll({'Accept-Encoding': 'gzip', ...?headers});
+  final response = await http.Response.fromStream(await client.send(request));
   if (response.statusCode < 200 || response.statusCode >= 300) {
     throw ServiceException.fromHttpResponse(response, response.body);
   }

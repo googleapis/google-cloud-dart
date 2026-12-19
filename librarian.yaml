@@ -43,7 +43,7 @@ default:
       package:google_cloud_protobuf: ^0.6.0
       package:google_cloud_rpc: ^0.7.0
       package:google_cloud_type: ^0.6.0
-      package:googleapis_auth: ^2.0.0
+      package:googleapis_auth: ^2.3.5
       package:http: ^1.3.0
       package:meta: ^1.16.0
     prefixes:
@@ -452,6 +452,7 @@ libraries:
       - lib/src/web.dart
       - test/client_test.dart
       - test/exceptions_test.dart
+      - test/redirects_test.dart
       - test/retry_test.dart
       - test/service_client_lifecycle_test.dart
       - test/status_test.dart

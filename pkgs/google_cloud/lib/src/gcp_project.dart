@@ -261,11 +261,10 @@ Future<String> fetchMetadataValue(
 
   try {
     final abortTrigger = Completer<void>();
-    final request = http.AbortableRequest(
-      'GET',
-      url,
-      abortTrigger: abortTrigger.future,
-    )..headers.addAll(metadataFlavorHeaders);
+    final request =
+        http.AbortableRequest('GET', url, abortTrigger: abortTrigger.future)
+          ..followRedirects = false
+          ..headers.addAll(metadataFlavorHeaders);
 
     final actualClient = client ?? http.Client();
     http.Response response;

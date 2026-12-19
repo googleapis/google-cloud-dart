@@ -31,6 +31,7 @@ import 'credential_exception.dart';
 import 'credentials.dart';
 import 'google_credentials.dart';
 import 'json_utils.dart';
+import 'no_redirect_client.dart';
 import 'platform_web.dart' if (dart.library.io) 'platform_io.dart';
 import 'service_account_signer.dart';
 
@@ -74,11 +75,13 @@ Future<bool> internalIsOnComputeEngine({
   final customHost = readEnv('GCE_METADATA_HOST');
   final host = customHost ?? _defaultMetadataHost;
   final pingUri = Uri.http(host, '/computeMetadata/v1/');
+  final noRedirectClient = NoRedirectClient(client);
   for (var attempt = 1; attempt <= _maxComputePingTries; attempt++) {
     try {
-      final request = client.get(pingUri, headers: _metadataFlavorHeader)
-        // Ignore any error if the request fails after timing out.
-        ..ignore();
+      final request =
+          noRedirectClient.get(pingUri, headers: _metadataFlavorHeader)
+            // Ignore any error if the request fails after timing out.
+            ..ignore();
       final response = await request.timeout(_computePingTimeout);
       final flavorHeader = response.headers['metadata-flavor'];
       if (response.statusCode == 200 &&
@@ -128,7 +131,7 @@ final class ComputeEngineCredentials extends GoogleCredentials
   }) => _accessTokenCache.accessToken(
     () => fetchAccessToken(
       source: 'Compute Engine metadata server',
-      send: () => client.get(
+      send: () => NoRedirectClient(client).get(
         Uri.http(
           metadataHost,
           '/computeMetadata/v1/instance/service-accounts/default/token',
@@ -156,6 +159,7 @@ final class ComputeEngineCredentials extends GoogleCredentials
         metadataHost ??
         readPlatformEnvironment('GCE_METADATA_HOST') ??
         _defaultMetadataHost;
+    final noRedirectClient = NoRedirectClient(client);
 
     var resolvedEmail = clientEmail;
     if (resolvedEmail == null || resolvedEmail.isEmpty) {
@@ -165,7 +169,10 @@ final class ComputeEngineCredentials extends GoogleCredentials
       );
       final http.Response response;
       try {
-        response = await client.get(emailUri, headers: _metadataFlavorHeader);
+        response = await noRedirectClient.get(
+          emailUri,
+          headers: _metadataFlavorHeader,
+        );
       } on Exception catch (e, stackTrace) {
         throw CredentialException(
           'Failed to get default service account email from metadata server: '
@@ -196,7 +203,7 @@ final class ComputeEngineCredentials extends GoogleCredentials
       );
       final http.Response response;
       try {
-        response = await client.get(
+        response = await noRedirectClient.get(
           universeUri,
           headers: _metadataFlavorHeader,
         );
@@ -284,13 +291,14 @@ final class ComputeEngineCredentials extends GoogleCredentials
         innerStackTrace: stackTrace,
       );
     }
+    final noRedirectClient = NoRedirectClient(client);
     var attempts = 0;
     var refreshedToken = false;
     while (true) {
       attempts++;
       final http.Response response;
       try {
-        response = await client.post(
+        response = await noRedirectClient.post(
           signBlobUrl,
           headers: {
             'Authorization': 'Bearer $token',

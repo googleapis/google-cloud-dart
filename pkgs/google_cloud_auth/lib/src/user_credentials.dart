@@ -24,6 +24,7 @@ import 'credential_exception.dart';
 import 'credentials.dart';
 import 'google_credentials.dart';
 import 'json_utils.dart';
+import 'no_redirect_client.dart';
 import 'platform_web.dart' if (dart.library.io) 'platform_io.dart';
 
 const _infoDescription = 'authorized user info';
@@ -114,7 +115,7 @@ final class UserCredentials extends GoogleCredentials {
   }) => _accessTokenCache.accessToken(
     () => fetchAccessToken(
       source: _tokenUri.toString(),
-      send: () => client.post(
+      send: () => NoRedirectClient(client).post(
         _tokenUri,
         body: {
           'grant_type': 'refresh_token',
