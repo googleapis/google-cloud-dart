@@ -983,6 +983,8 @@ void main() {
     test('surfaces a key fetch failure as JwtKeyFetchException', () async {
       final verifier = JwtVerifier(
         jwksUri: _jwksUri,
+        issuers: const {_issuer},
+        audiences: const {_audience},
         clock: () => _now,
         clientFactory: () =>
             MockClient((_) async => http.Response('down', 503)),
@@ -1000,6 +1002,8 @@ void main() {
       () async {
         final verifier = JwtVerifier(
           jwksUri: _jwksUri,
+          issuers: const {_issuer},
+          audiences: const {_audience},
           clock: () => _now,
           clientFactory: () =>
               MockClient((_) async => http.Response('down', 503)),
