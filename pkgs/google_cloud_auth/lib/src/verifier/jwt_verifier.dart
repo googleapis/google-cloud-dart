@@ -277,6 +277,17 @@ final class JwtVerifier {
     Set<String>? issuers,
     Set<String>? audiences,
     this.clockSkewTolerance = defaultClockSkewTolerance,
+    // We accept an `http.Client` factory rather than an `http.Client` because:
+    // 1. If the client is borrowed then its lifetime has to be managed by the
+    //    caller such that it outlives the verifier. Closing it early fails
+    //    only at the next key refresh, which may be hours later.
+    // 2. If the client is owned then the verifier needs a `close` method to
+    //    close it.
+    // 3. If the client is passed to `verify`, as `Credentials` does, then
+    //    every caller has to supply a client that is rarely used.
+    //
+    // The keys are fetched only when the cache expires, typically every few
+    // hours, so there is little value in trying to maintain a connection.
     FutureOr<http.Client> Function()? clientFactory,
     @visibleForTesting DateTime Function()? clock,
   }) : issuers = issuers == null ? null : Set.unmodifiable(issuers),
