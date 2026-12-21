@@ -22,10 +22,7 @@ export LIBRARIAN_VERSION=$(GOPROXY=direct go list -m -u -f '{{.Version}}' \
 echo $LIBRARIAN_VERSION
 ```
 
-Update the version in both:
-- `LIBRARIAN_VERSION` in
-  [`.github/workflows/dart_checks.yaml`](../.github/workflows/dart_checks.yaml)
-- The top-level `version` field in [`../librarian.yaml`](../librarian.yaml)
+Update the top-level `version` field in [`../librarian.yaml`](../librarian.yaml).
 
 ## 2. Update API sources (optional)
 

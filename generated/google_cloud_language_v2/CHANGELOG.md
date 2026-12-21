@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- feat(generated)!: add support for RPC timeout (#436)
+- chore(generated): require Dart 3.13.3 (#429)
+- feat(generated)!: add retry option (#424)
+- chore: update cloud dependencies
+
 ## 0.5.5
 
 - feat: track library version usage (#330)

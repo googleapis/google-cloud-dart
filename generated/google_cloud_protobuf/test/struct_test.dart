@@ -67,6 +67,58 @@ void main() {
     ]);
   });
 
+  group('cyclic JSON', () {
+    test('a map that contains itself', () {
+      final map = <String, dynamic>{};
+      map['self'] = map;
+      expect(() => WktValue.fromJson(map), throwsFormatException);
+      expect(() => WktStruct.fromJson(map), throwsFormatException);
+    });
+
+    test('a list that contains itself', () {
+      final list = <dynamic>[];
+      list.add(list);
+      expect(() => WktValue.fromJson(list), throwsFormatException);
+      expect(() => WktListValue.fromJson(list), throwsFormatException);
+    });
+
+    test('a cycle through a map and a list', () {
+      final map = <String, dynamic>{};
+      map['list'] = [map];
+      expect(() => WktValue.fromJson(map), throwsFormatException);
+    });
+
+    test('a map used twice without a cycle', () {
+      final shared = {'a': 1};
+      final value = WktValue.fromJson({
+        'x': shared,
+        'y': [shared, shared],
+      });
+      expect(value.toJson(), {
+        'x': {'a': 1.0},
+        'y': [
+          {'a': 1.0},
+          {'a': 1.0},
+        ],
+      });
+    });
+
+    test('a list used twice without a cycle', () {
+      final shared = [1];
+      final value = WktValue.fromJson({
+        'x': shared,
+        'y': [shared, shared],
+      });
+      expect(value.toJson(), {
+        'x': [1.0],
+        'y': [
+          [1.0],
+          [1.0],
+        ],
+      });
+    });
+  });
+
   test('NullValue', () {
     expect(WktValue.fromJson(null).nullValue, isNotNull);
     expect(WktValue.fromJson('foo').nullValue, isNull);
