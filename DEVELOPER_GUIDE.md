@@ -9,7 +9,16 @@
   [`pkgs/README.md`](pkgs/README.md) for package-specific instructions)
 - `tests/`: unit and integration tests for the generated cloud APIs
 
-The dependency graph for the current set of packages:
+The dependency graph for the current set of packages, both
+<img
+  src="https://img.shields.io/badge/%20-handwritten-fed7aa?labelColor=ea580c&style=flat-square"
+  alt="handwritten"
+  align="absmiddle">
+and
+<img
+  src="https://img.shields.io/badge/%20-generated-dbeafe?labelColor=2563eb&style=flat-square"
+  alt="generated"
+  align="absmiddle">:
 
 <!-- DEPS_DIAGRAM_START -->
 ```mermaid
