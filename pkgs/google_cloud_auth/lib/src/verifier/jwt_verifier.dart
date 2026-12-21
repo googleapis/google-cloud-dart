@@ -103,6 +103,30 @@ List<String> _audienceList(Object? audience) => switch (audience) {
 /// A token that is also intended for an audience outside [allowed] must be
 /// rejected, even if it names an allowed audience too. See
 /// [OpenID Connect Core 1.0 §3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation).
+///
+/// As of 2026-12-18, there is no consensus on whether **every** audience
+/// should be required or whether at least one is sufficient (aka **any**).
+/// [RFC 9068 §4](https://datatracker.ietf.org/doc/html/rfc9068#section-4)
+/// specifies the **any** behavior. Some libraries accept only a **single**
+/// audience: `aud` must be a string, and a list never matches (this is
+/// stricter than **every**).
+///
+/// **any**:
+/// - `google-cloud-auth`: `idtoken::verifier`, via `jsonwebtoken` (Rust)
+/// - `googleauth`: `IDTokens::Verifier` (Ruby)
+/// - `google-auth`: `verify_token`, for JWKS via `PyJWT` (Python)
+///
+/// **every**:
+/// - `google-api-client`: `GoogleIdTokenVerifier` (Java)
+/// - `google-oauth-client`: `IdTokenVerifier` (Java)
+/// - `Google.Apis.Auth`: `GoogleJsonWebSignature` (.NET)
+///
+/// **single**:
+/// - `google-auth-library-oauth2-http`: `TokenVerifier` (Java)
+/// - `cloud.google.com/go/auth`: `credentials/idtoken` (Go)
+/// - `google-auth`: `verify_token`, for the default cert URL (Python)
+/// - `google-auth-library`: `OAuth2Client.verifyIdToken` (Node)
+/// - `google/auth`: `AccessToken::verify` (PHP)
 bool _hasOnlyAllowedAudiences(List<String> audience, Set<String> allowed) =>
     audience.isNotEmpty && audience.every(allowed.contains);
 
@@ -226,18 +250,21 @@ final class JwtVerifier {
   /// [jwksUri] may serve a JWKS document or a legacy map from key ID to PEM
   /// certificate.
   ///
-  /// If [issuers] is set, tokens whose `iss` claim is missing or not
-  /// in the set are rejected. If it is `null`, the issuer is not checked.
-  /// Google ID tokens may have either `https://accounts.google.com` or
-  /// `accounts.google.com` as their issuer, so include both.
+  /// If [issuers] is set, tokens whose `iss` claim is missing or not in the
+  /// set are rejected. Google ID tokens may have either
+  /// `https://accounts.google.com` or `accounts.google.com` as their issuer,
+  /// so include both. Passing `null` disables the issuer check and accepts
+  /// tokens with any or no `iss` claim from any issuer sharing the keys at
+  /// [jwksUri]; pass `null` only if the issuer is checked elsewhere.
   ///
   /// If [audiences] is set, a token is accepted only if its `aud` claim
   /// names at least one audience and every audience it names is in the set,
   /// so a token that is also intended for another, untrusted service is
-  /// rejected. Leaving it `null` disables the audience check, which removes an
+  /// rejected. Passing `null` disables the audience check, which removes an
   /// important defense against a token minted for a different service being
-  /// replayed against this one. Set it unless the audience is genuinely
-  /// checked elsewhere.
+  /// replayed against this one (see
+  /// [RFC 8725 §3.9](https://datatracker.ietf.org/doc/html/rfc8725#section-3.9));
+  /// pass `null` only if the audience is genuinely checked elsewhere.
   ///
   /// [clockSkewTolerance] is how far the local clock may disagree with the
   /// token's timestamps: a token is accepted until [clockSkewTolerance] after
@@ -250,9 +277,20 @@ final class JwtVerifier {
   /// a new client on every call.
   JwtVerifier({
     required Uri jwksUri,
-    Set<String>? issuers,
-    Set<String>? audiences,
+    required Set<String>? issuers,
+    required Set<String>? audiences,
     this.clockSkewTolerance = defaultClockSkewTolerance,
+    // We accept an `http.Client` factory rather than an `http.Client` because:
+    // 1. If the client is borrowed then its lifetime has to be managed by the
+    //    caller such that it outlives the verifier. Closing it early fails
+    //    only at the next key refresh, which may be hours later.
+    // 2. If the client is owned then the verifier needs a `close` method to
+    //    close it.
+    // 3. If the client is passed to `verify`, as `Credentials` does, then
+    //    every caller has to supply a client that is rarely used.
+    //
+    // The keys are fetched only when the cache expires, typically every few
+    // hours, so there is little value in trying to maintain a connection.
     FutureOr<http.Client> Function()? clientFactory,
     @visibleForTesting DateTime Function()? clock,
   }) : issuers = issuers == null ? null : Set.unmodifiable(issuers),
