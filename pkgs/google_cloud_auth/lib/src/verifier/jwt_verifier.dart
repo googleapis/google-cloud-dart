@@ -103,6 +103,30 @@ List<String> _audienceList(Object? audience) => switch (audience) {
 /// A token that is also intended for an audience outside [allowed] must be
 /// rejected, even if it names an allowed audience too. See
 /// [OpenID Connect Core 1.0 §3.1.3.7](https://openid.net/specs/openid-connect-core-1_0.html#IDTokenValidation).
+///
+/// As of 2026-12-18, there is no consensus on whether **every** audience
+/// should be required or whether at least one is sufficient (aka **any**).
+/// [RFC 9068 §4](https://datatracker.ietf.org/doc/html/rfc9068#section-4)
+/// specifies the **any** behavior. Some libraries accept only a **single**
+/// audience: `aud` must be a string, and a list never matches (this is
+/// stricter than **every**).
+///
+/// **any**:
+/// - `google-cloud-auth`: `idtoken::verifier`, via `jsonwebtoken` (Rust)
+/// - `googleauth`: `IDTokens::Verifier` (Ruby)
+/// - `google-auth`: `verify_token`, for JWKS via `PyJWT` (Python)
+///
+/// **every**:
+/// - `google-api-client`: `GoogleIdTokenVerifier` (Java)
+/// - `google-oauth-client`: `IdTokenVerifier` (Java)
+/// - `Google.Apis.Auth`: `GoogleJsonWebSignature` (.NET)
+///
+/// **single**:
+/// - `google-auth-library-oauth2-http`: `TokenVerifier` (Java)
+/// - `cloud.google.com/go/auth`: `credentials/idtoken` (Go)
+/// - `google-auth`: `verify_token`, for the default cert URL (Python)
+/// - `google-auth-library`: `OAuth2Client.verifyIdToken` (Node)
+/// - `google/auth`: `AccessToken::verify` (PHP)
 bool _hasOnlyAllowedAudiences(List<String> audience, Set<String> allowed) =>
     audience.isNotEmpty && audience.every(allowed.contains);
 
