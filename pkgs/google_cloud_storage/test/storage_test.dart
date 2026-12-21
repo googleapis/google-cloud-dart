@@ -142,6 +142,36 @@ void main() async {
       );
     });
 
+    test('does not look up the project ID when constructed', () async {
+      var lookups = 0;
+      storage = newStorage(
+        client: MockClient((_) async => http.Response('{}', 200)),
+        defaultProject: () {
+          lookups++;
+          return 'project';
+        },
+      );
+      addTearDown(storage.close);
+      expect(lookups, 0);
+
+      await storage.listBuckets().drain<void>();
+      await storage.listBuckets().drain<void>();
+      expect(lookups, 1);
+    });
+
+    test('failed project ID lookup fails listBuckets', () async {
+      storage = newStorage(
+        client: MockClient((_) async => http.Response('{}', 200)),
+        defaultProject: () async => throw const FormatException('no project'),
+      );
+      addTearDown(storage.close);
+
+      await expectLater(
+        storage.listBuckets(),
+        emitsInOrder([emitsError(isFormatException), emitsDone]),
+      );
+    });
+
     test(
       'useAuthWithCustomEndpoint: false sends no Authorization header',
       testOn: 'vm',
