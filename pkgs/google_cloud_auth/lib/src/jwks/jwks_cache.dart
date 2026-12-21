@@ -19,6 +19,7 @@ import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
 import 'package:webcrypto/webcrypto.dart';
 
+import '../no_redirect_client.dart';
 import '../verifier/jwt_verification_exception.dart';
 import 'x509.dart';
 
@@ -143,7 +144,7 @@ final class JwksCache {
   Future<Map<String, RsassaPkcs1V15PublicKey>> _fetchKeys() async {
     final http.Response response;
     try {
-      final client = await _clientFactory();
+      final client = NoRedirectClient(await _clientFactory());
       try {
         response = await client.get(uri);
       } finally {

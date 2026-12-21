@@ -125,9 +125,14 @@ class ResumableUploadSink implements StreamSink<List<int>> {
           //
           // See https://docs.cloud.google.com/storage/docs/performing-resumable-uploads#status-check
           checkStatus = false;
-          final statusRes = await client.put(
-            sessionUri,
-            headers: {'Content-Range': 'bytes */*', ...?resolvedHeaders},
+          final statusRequest = http.Request('PUT', sessionUri)
+            ..followRedirects = false
+            ..headers.addAll({
+              'Content-Range': 'bytes */*',
+              ...?resolvedHeaders,
+            });
+          final statusRes = await http.Response.fromStream(
+            await client.send(statusRequest),
           );
           if (statusRes.statusCode == 200 || statusRes.statusCode == 201) {
             return statusRes;
@@ -193,7 +198,13 @@ class ResumableUploadSink implements StreamSink<List<int>> {
             ? const <int>[]
             : Uint8List.sublistView(chunk, startOffset);
 
-        final res = await client.put(sessionUri, headers: headers, body: body);
+        final chunkRequest = http.Request('PUT', sessionUri)
+          ..followRedirects = false
+          ..headers.addAll(headers)
+          ..bodyBytes = body;
+        final res = await http.Response.fromStream(
+          await client.send(chunkRequest),
+        );
 
         if (res.statusCode == 308) {
           final parsed = _parseRange(res.headers['range']);
@@ -351,10 +362,15 @@ ResumableUploadSink uploadFileStream(
   final response = startRetry.run(() async {
     final resolvedClient = await client;
     final resolvedHeaders = await headers;
-    final res = await resolvedClient.post(
-      url,
-      body: body,
-      headers: {'Content-Type': 'application/json', ...?resolvedHeaders},
+    final request = http.Request('POST', url)
+      ..followRedirects = false
+      ..headers.addAll({
+        'Content-Type': 'application/json',
+        ...?resolvedHeaders,
+      })
+      ..body = body;
+    final res = await http.Response.fromStream(
+      await resolvedClient.send(request),
     );
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw ServiceException.fromHttpResponse(res, res.body);

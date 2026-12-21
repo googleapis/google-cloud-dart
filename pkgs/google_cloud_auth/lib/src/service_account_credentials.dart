@@ -28,6 +28,7 @@ import 'credential_exception.dart';
 import 'credentials.dart';
 import 'google_credentials.dart';
 import 'json_utils.dart';
+import 'no_redirect_client.dart';
 import 'platform_web.dart' if (dart.library.io) 'platform_io.dart';
 import 'service_account_signer.dart';
 
@@ -299,7 +300,7 @@ final class ServiceAccountCredentials extends GoogleCredentials
     final assertion = await _signJwt({...claims, 'aud': _oauth2TokenAudience});
     return fetchAccessToken(
       source: tokenUri.toString(),
-      send: () => client.post(
+      send: () => NoRedirectClient(client).post(
         tokenUri,
         // See "Request an access token":
         // https://developers.google.com/identity/protocols/oauth2/service-account#makingrequest

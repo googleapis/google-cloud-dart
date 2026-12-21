@@ -87,7 +87,7 @@ Future<ObjectMetadata> uploadFile(
 
   final bodyBytes = multipartBody.takeBytes();
 
-  final request = http.Request('POST', url);
+  final request = http.Request('POST', url)..followRedirects = false;
   if (headers != null) {
     request.headers.addAll(headers);
   }
