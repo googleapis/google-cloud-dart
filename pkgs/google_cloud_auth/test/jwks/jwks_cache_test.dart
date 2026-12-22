@@ -547,21 +547,104 @@ void main() {
       );
     });
 
-    test('refresh discards cached keys', () async {
-      final (:cache, :requests) = buildCache(
-        (_) => http.Response(
-          jsonEncode({
-            'keys': [_jwk],
-          }),
+    test('a successful refresh replaces the cached keys', () async {
+      var fetchCount = 0;
+      final (:cache, :requests) = buildCache((_) {
+        // Serve the original key first, a different key afterwards.
+        fetchCount++;
+        return http.Response(
+          fetchCount == 1
+              ? jsonEncode({
+                  'keys': [_jwk],
+                })
+              : jsonEncode({
+                  'keys': [
+                    {..._jwk, 'kid': 'rotated-key'},
+                  ],
+                }),
           200,
           headers: {'cache-control': 'max-age=3600'},
-        ),
-      );
+        );
+      });
 
       await cache.lookupKey(_keyId);
       await cache.refresh();
 
+      expect(await cache.lookupKey('rotated-key'), isNotNull);
+      expect(await cache.lookupKey(_keyId), isNull);
       expect(requests, hasLength(2));
+    });
+
+    test('a failed refresh keeps the cached keys', () async {
+      var fail = false;
+      final (:cache, :requests) = buildCache(
+        (_) => fail
+            ? http.Response('unavailable', 503)
+            : http.Response(
+                jsonEncode({
+                  'keys': [_jwk],
+                }),
+                200,
+                headers: {'cache-control': 'max-age=3600'},
+              ),
+      );
+
+      await cache.lookupKey(_keyId);
+      fail = true;
+      await expectLater(cache.refresh(), throwsA(isA<JwtKeyFetchException>()));
+
+      expect(await cache.lookupKey(_keyId), isNotNull);
+      expect(requests, hasLength(2));
+    });
+
+    test('a refresh with no usable keys keeps the cached keys', () async {
+      var fetchCount = 0;
+      final (:cache, :requests) = buildCache((_) {
+        // Serve the original key first, an empty key set afterwards.
+        fetchCount++;
+        return http.Response(
+          fetchCount == 1
+              ? jsonEncode({
+                  'keys': [_jwk],
+                })
+              : jsonEncode({'keys': const <Object?>[]}),
+          200,
+          headers: {'cache-control': 'max-age=3600'},
+        );
+      });
+
+      await cache.lookupKey(_keyId);
+      await expectLater(cache.refresh(), throwsA(isA<JwtKeyFetchException>()));
+
+      expect(await cache.lookupKey(_keyId), isNotNull);
+      expect(requests, hasLength(2));
+    });
+
+    test('a failed refresh does not extend the cache lifetime', () async {
+      var fail = false;
+      final (:cache, :requests) = buildCache(
+        (_) => fail
+            ? http.Response('unavailable', 503)
+            : http.Response(
+                jsonEncode({
+                  'keys': [_jwk],
+                }),
+                200,
+                headers: {'cache-control': 'max-age=3600'},
+              ),
+      );
+
+      await cache.lookupKey(_keyId);
+      fail = true;
+      clock.advance(const Duration(minutes: 30));
+      await expectLater(cache.refresh(), throwsA(isA<JwtKeyFetchException>()));
+
+      clock.advance(const Duration(minutes: 30));
+      await expectLater(
+        cache.lookupKey(_keyId),
+        throwsA(isA<JwtKeyFetchException>()),
+      );
+      expect(requests, hasLength(3));
     });
 
     test('refresh throws JwtKeyFetchException on failure', () async {

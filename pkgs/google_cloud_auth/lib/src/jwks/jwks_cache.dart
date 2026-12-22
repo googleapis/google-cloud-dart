@@ -119,12 +119,12 @@ final class JwksCache {
     return _fetch().then((keys) => keys[keyId]);
   }
 
-  /// Discards any cached keys and fetches a new set.
+  /// Fetches a new set of keys and, if the fetch succeeds, replaces any cached
+  /// keys with the new set.
   ///
-  /// Throws [JwtKeyFetchException] if the keys cannot be fetched or parsed.
+  /// Throws [JwtKeyFetchException] if the keys cannot be fetched or parsed, in
+  /// which case any cached keys are unchanged.
   Future<void> refresh() async {
-    keys = null;
-    _expiry = null;
     await _fetch();
   }
 
