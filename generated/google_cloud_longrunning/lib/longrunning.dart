@@ -20,7 +20,7 @@
 ///
 /// [Long-running operations] are a common pattern to handle methods that may take
 /// a significant amount of time to execute. Many Google APIs return an `Operation`
-/// message (defined in this package) that are roughly analogous to a Future. The
+/// message (defined in this package) that are roughly analogous to a future. The
 /// operation will eventually complete, though it may still return an error on
 /// completion. The client libraries provide helpers to simplify polling of these
 /// operations.
@@ -31,5 +31,7 @@ library;
 // ignore_for_file: comment_references
 // ignore_for_file: lines_longer_than_80_chars
 // ignore_for_file: unintended_html_in_doc_comment
+
+export 'package:google_cloud_rpc/exceptions.dart';
 
 export 'src/api.g.dart' hide FakeOperations;

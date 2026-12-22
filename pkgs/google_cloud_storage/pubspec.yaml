@@ -16,11 +16,11 @@ name: google_cloud_storage
 description: >-
   A client for Google Cloud Storage, a managed service for storing, archiving,
   and serving unstructured data of any size.
-version: 0.6.2
+version: 0.7.1-wip
 repository: https://github.com/googleapis/google-cloud-dart/tree/main/pkgs/google_cloud_storage
 
 environment:
-  sdk: ^3.9.0
+  sdk: ^3.13.3
 
 resolution: workspace
 
@@ -31,13 +31,15 @@ dependencies:
   crypto: ^3.0.7
   ffi: ^2.2.0
   google_cloud: '>=0.3.0 <0.6.0'
-  google_cloud_protobuf: ^0.5.0
-  google_cloud_rpc: ^0.5.0
+  google_cloud_protobuf: ^0.6.0
+  google_cloud_rpc: ^0.7.0
   googleapis_auth: ^2.0.0
   http: ^1.6.0
   meta: ^1.17.0
 
 dev_dependencies:
   benchmark_harness: ^2.3.1
+  build_runner: ^2.15.1
+  build_version: ^2.0.0
   test: ^1.24.0
   test_utils: any

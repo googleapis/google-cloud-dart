@@ -217,8 +217,8 @@ void main() {
               contexts: ObjectContexts(
                 custom: {
                   'key1': ObjectCustomContextPayload(
-                    createTime: Timestamp(seconds: 1000, nanos: 0),
-                    updateTime: Timestamp(seconds: 1000, nanos: 0),
+                    createTime: WktTimestamp(seconds: 1000, nanos: 0),
+                    updateTime: WktTimestamp(seconds: 1000, nanos: 0),
                     value: 'val1',
                   ),
                 },
@@ -252,7 +252,7 @@ void main() {
     group('customTime', () {
       test('to json', () {
         final json = objectMetadataToJson(
-          ObjectMetadata(customTime: Timestamp(seconds: 1000, nanos: 0)),
+          ObjectMetadata(customTime: WktTimestamp(seconds: 1000, nanos: 0)),
         );
         expect(json['customTime'], '1970-01-01T00:16:40Z');
       });
@@ -329,7 +329,7 @@ void main() {
     group('hardDeleteTime', () {
       test('to json', () {
         final json = objectMetadataToJson(
-          ObjectMetadata(hardDeleteTime: Timestamp(seconds: 1000, nanos: 0)),
+          ObjectMetadata(hardDeleteTime: WktTimestamp(seconds: 1000, nanos: 0)),
         );
         expect(json['hardDeleteTime'], '1970-01-01T00:16:40Z');
       });
@@ -509,7 +509,7 @@ void main() {
           final json = objectMetadataToJson(
             ObjectMetadata(
               retention: ObjectRetention(
-                retainUntilTime: Timestamp(seconds: 1000, nanos: 0),
+                retainUntilTime: WktTimestamp(seconds: 1000, nanos: 0),
               ),
             ),
           );
@@ -524,7 +524,7 @@ void main() {
       test('to json', () {
         final json = objectMetadataToJson(
           ObjectMetadata(
-            retentionExpirationTime: Timestamp(seconds: 1000, nanos: 0),
+            retentionExpirationTime: WktTimestamp(seconds: 1000, nanos: 0),
           ),
         );
         expect(json['retentionExpirationTime'], '1970-01-01T00:16:40Z');
@@ -568,7 +568,7 @@ void main() {
     group('softDeleteTime', () {
       test('to json', () {
         final json = objectMetadataToJson(
-          ObjectMetadata(softDeleteTime: Timestamp(seconds: 1000, nanos: 0)),
+          ObjectMetadata(softDeleteTime: WktTimestamp(seconds: 1000, nanos: 0)),
         );
         expect(json['softDeleteTime'], '1970-01-01T00:16:40Z');
       });
@@ -607,7 +607,7 @@ void main() {
     group('timeCreated', () {
       test('to json', () {
         final json = objectMetadataToJson(
-          ObjectMetadata(timeCreated: Timestamp(seconds: 1000, nanos: 0)),
+          ObjectMetadata(timeCreated: WktTimestamp(seconds: 1000, nanos: 0)),
         );
         expect(json['timeCreated'], '1970-01-01T00:16:40Z');
       });
@@ -622,7 +622,7 @@ void main() {
     group('timeDeleted', () {
       test('to json', () {
         final json = objectMetadataToJson(
-          ObjectMetadata(timeDeleted: Timestamp(seconds: 1000, nanos: 0)),
+          ObjectMetadata(timeDeleted: WktTimestamp(seconds: 1000, nanos: 0)),
         );
         expect(json['timeDeleted'], '1970-01-01T00:16:40Z');
       });
@@ -638,7 +638,7 @@ void main() {
       test('to json', () {
         final json = objectMetadataToJson(
           ObjectMetadata(
-            timeStorageClassUpdated: Timestamp(seconds: 1000, nanos: 0),
+            timeStorageClassUpdated: WktTimestamp(seconds: 1000, nanos: 0),
           ),
         );
         expect(json['timeStorageClassUpdated'], '1970-01-01T00:16:40Z');
@@ -654,7 +654,7 @@ void main() {
     group('updated', () {
       test('to json', () {
         final json = objectMetadataToJson(
-          ObjectMetadata(updated: Timestamp(seconds: 1000, nanos: 0)),
+          ObjectMetadata(updated: WktTimestamp(seconds: 1000, nanos: 0)),
         );
         expect(json['updated'], '1970-01-01T00:16:40Z');
       });

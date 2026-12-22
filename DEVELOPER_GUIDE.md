@@ -9,47 +9,63 @@
   [`pkgs/README.md`](pkgs/README.md) for package-specific instructions)
 - `tests/`: unit and integration tests for the generated cloud APIs
 
-The dependency graph for the current set of packages:
+The dependency graph for the current set of packages, both
+<img
+  src="https://img.shields.io/badge/%20-handwritten-fed7aa?labelColor=ea580c&style=flat-square"
+  alt="handwritten"
+  align="absmiddle">
+and
+<img
+  src="https://img.shields.io/badge/%20-generated-dbeafe?labelColor=2563eb&style=flat-square"
+  alt="generated"
+  align="absmiddle">:
 
 <!-- DEPS_DIAGRAM_START -->
 ```mermaid
 graph TD
+  classDef generated fill:#dbeafe,stroke:#2563eb,stroke-width:2px,color:#1e3a8a
+  classDef handwritten fill:#fed7aa,stroke:#ea580c,stroke-width:2px,color:#7c2d12
+
   subgraph Tier0 ["Tier 0 (Publish First)"]
-    google_cloud["google_cloud"]
-    google_cloud_protobuf["protobuf"]
+    google_cloud["google_cloud"]:::handwritten
+    google_cloud_auth["auth"]:::handwritten
+    google_cloud_protobuf["protobuf"]:::generated
   end
 
   subgraph Tier1 ["Tier 1"]
-    google_cloud_api["api"]
-    google_cloud_common["common"]
-    google_cloud_logging_type["logging_type"]
-    google_cloud_rpc["rpc"]
-    google_cloud_type["type"]
+    google_cloud_api["api"]:::generated
+    google_cloud_common["common"]:::generated
+    google_cloud_logging_type["logging_type"]:::generated
+    google_cloud_rpc["rpc"]:::generated
+    google_cloud_type["type"]:::generated
   end
 
   subgraph Tier2 ["Tier 2"]
-    google_cloud_iam_v1["iam_v1"]
-    google_cloud_language_v2["language_v2"]
-    google_cloud_location["location"]
-    google_cloud_longrunning["longrunning"]
-    google_cloud_storage["storage"]
+    google_cloud_compute_v1["compute_v1"]:::generated
+    google_cloud_iam_v1["iam_v1"]:::generated
+    google_cloud_language_v2["language_v2"]:::generated
+    google_cloud_location["location"]:::generated
+    google_cloud_longrunning["longrunning"]:::generated
+    google_cloud_pubsub["pubsub"]:::handwritten
+    google_cloud_storage["storage"]:::handwritten
   end
 
   subgraph Tier3 ["Tier 3"]
-    google_cloud_ai_generativelanguage_v1beta["ai_generativelanguage_v1beta"]
-    google_cloud_aiplatform_v1beta1["aiplatform_v1beta1"]
-    google_cloud_firestore_v1["firestore_v1"]
-    google_cloud_functions_v2["functions_v2"]
-    google_cloud_logging_v2["logging_v2"]
-    google_cloud_secretmanager_v1["secretmanager_v1"]
+    google_cloud_ai_generativelanguage_v1beta["ai_generativelanguage_v1beta"]:::generated
+    google_cloud_aiplatform_v1beta1["aiplatform_v1beta1"]:::generated
+    google_cloud_firestore_v1["firestore_v1"]:::generated
+    google_cloud_functions_v2["functions_v2"]:::generated
+    google_cloud_logging_v2["logging_v2"]:::generated
+    google_cloud_secretmanager_v1["secretmanager_v1"]:::generated
+    google_cloud_tasks_v2["tasks_v2"]:::generated
   end
 
   subgraph Tier4 ["Tier 4"]
-    google_cloud_logging["logging"]
+    google_cloud_logging["logging"]:::handwritten
   end
 
   subgraph Tier5 ["Tier 5 (Publish Last)"]
-    google_cloud_shelf["shelf"]
+    google_cloud_shelf["shelf"]:::handwritten
   end
 
   google_cloud_ai_generativelanguage_v1beta --> google_cloud_longrunning
@@ -65,6 +81,8 @@ graph TD
   google_cloud_aiplatform_v1beta1 --> google_cloud_type
   google_cloud_api --> google_cloud_protobuf
   google_cloud_common --> google_cloud_protobuf
+  google_cloud_compute_v1 --> google_cloud_protobuf
+  google_cloud_compute_v1 --> google_cloud_rpc
   google_cloud_firestore_v1 --> google_cloud_longrunning
   google_cloud_firestore_v1 --> google_cloud_protobuf
   google_cloud_firestore_v1 --> google_cloud_rpc
@@ -84,7 +102,6 @@ graph TD
   google_cloud_location --> google_cloud_rpc
   google_cloud_logging --> google_cloud_logging_type
   google_cloud_logging --> google_cloud_logging_v2
-  google_cloud_logging --> google_cloud_protobuf
   google_cloud_logging_type --> google_cloud_protobuf
   google_cloud_logging_v2 --> google_cloud_api
   google_cloud_logging_v2 --> google_cloud_logging_type
@@ -93,6 +110,8 @@ graph TD
   google_cloud_logging_v2 --> google_cloud_rpc
   google_cloud_longrunning --> google_cloud_protobuf
   google_cloud_longrunning --> google_cloud_rpc
+  google_cloud_pubsub --> google_cloud
+  google_cloud_pubsub --> google_cloud_rpc
   google_cloud_rpc --> google_cloud_protobuf
   google_cloud_secretmanager_v1 --> google_cloud_iam_v1
   google_cloud_secretmanager_v1 --> google_cloud_location
@@ -102,7 +121,14 @@ graph TD
   google_cloud_storage --> google_cloud
   google_cloud_storage --> google_cloud_protobuf
   google_cloud_storage --> google_cloud_rpc
+  google_cloud_tasks_v2 --> google_cloud_iam_v1
+  google_cloud_tasks_v2 --> google_cloud_location
+  google_cloud_tasks_v2 --> google_cloud_protobuf
+  google_cloud_tasks_v2 --> google_cloud_rpc
   google_cloud_type --> google_cloud_protobuf
+
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,43,44,45,46,47,48,51,52,53,54,55,56,57 stroke:#3b82f6
+  linkStyle 42,49,50 stroke:#f97316
 ```
 <!-- DEPS_DIAGRAM_END -->
 
@@ -185,7 +211,7 @@ Package publishing is automated using GitHub Actions and the shared
 
 ### Pull Requests (Dry Run)
 When a PR is opened or updated on `main`, the
-[Publish workflow](file:///Users/kevmoo/github/google-cloud-dart/.github/workflows/publish.yaml)
+[Publish workflow](.github/workflows/publish.yaml)
 runs a dry-run check for all packages in the repository. It validates that
 there are no issues that would prevent publishing to `pub.dev`
 (`dart pub publish --dry-run`).
@@ -219,34 +245,62 @@ requests from GitHub Actions via OIDC whenever a matching git tag is pushed.
 
 ### Triggering a Release (Tagging)
 To publish a package to `pub.dev`, a git tag matching the package name and
-version must be created and pushed.
+version must be created and pushed after the release PR merges.
 
-There are two ways to do this:
+#### Prerequisite: Temporary Repository Admin Access
+Creating git tags or GitHub releases in `googleapis/google-cloud-dart` is
+restricted by organization rulesets and requires temporary membership in the
+[`cloud-sdk-repository-admin`][] GitHub team via
+[go/cloud-sdk-googleapis#aod](http://go/cloud-sdk-googleapis#aod).
+
+> [!TIP]
+>
+> Temporary [`cloud-sdk-repository-admin`][] access is valid for 8 hours and is
+> granted to your GitHub account rather than a specific commit SHA. To minimize
+> round-trips:
+> 1. Open the release PR and comment `/gcbrun` to start integration tests.
+> 2. Immediately start the
+>    [go/cloud-sdk-googleapis#aod](http://go/cloud-sdk-googleapis#aod) request
+>    to generate your approval URL.
+> 3. Send your reviewer **both** the **Release PR URL** and the **approval URL**
+>    in a single message so they can approve both in one pass. (If your coding
+>    agent has an internal chat tool configured, it should offer to send this
+>    message directly after your confirmation; otherwise, it should output a
+>    copy-pasteable message with both links.)
+
+Once the release PR is merged and your temporary repository admin access is
+active, there are two ways to create the release tag:
 
 #### Option A: Via the PR Comment UI (Recommended)
 When a PR is created or updated with a version bump, the dry-run workflow
 detects it and posts a summary comment on the PR.
 
-1. In the PR's health/publish summary comment, locate the packages table.
-2. For any package ready to publish, click the pre-constructed **Publish** link
+1. Confirm that the release PR has been merged into `main`.
+2. In the PR's health/publish summary comment, locate the packages table.
+3. For any package ready to publish, click the pre-constructed **Publish** link
    in the table.
-3. This opens GitHub's **Draft a new release** page with the correct tag name
-   (`<package_name>-v<version>`), target branch, and release title already
-   pre-filled.
-4. Click **Publish release** in the GitHub UI to create the tag automatically.
+4. This opens GitHub's **Draft a new release** page with the correct tag name
+   (`<package_name>-v<version>`), target branch (`main`), and release title
+   already pre-filled.
+5. Click **Publish release** in the GitHub UI to create the tag automatically.
 
 This method is highly recommended as it avoids manual terminal execution and
 prevents tag naming typos.
 
 #### Option B: Manual Tagging (CLI)
-Alternatively, you can manually create and push the tag from your terminal:
+Alternatively, you can create and push the release tag from your terminal.
+Because PRs are squash-merged, always resolve the landed merge commit SHA on
+`main` (`mergeCommit.oid`) rather than tagging a local pre-merge branch commit:
 
 - **Tag Format:** `<package_name>-v<version>` (e.g., `google_cloud-v1.0.0` or
   `google_cloud_storage-v0.2.1`).
 - **Publish Command:**
   ```bash
-  git tag google_cloud_storage-v0.2.1
-  git push origin google_cloud_storage-v0.2.1
+  MERGE_SHA=$(gh pr view <PR> --json mergeCommit --jq '.mergeCommit.oid')
+  gh release create google_cloud_storage-v0.2.1 \
+    --target "$MERGE_SHA" \
+    --title "Release package:google_cloud_storage v0.2.1" \
+    --notes "See CHANGELOG.md."
   ```
 
 When this tag is pushed to GitHub, the workflow:
@@ -256,13 +310,24 @@ When this tag is pushed to GitHub, the workflow:
    `pub.dev`.
 
 > [!NOTE]
+>
+> - Do **not** bulk-push more than 3 `pkgs/*` tags in a single `git push`
+>   (e.g., `git push --tags`): GitHub does not create `on: push: tags:` events
+>   at all when more than 3 tags are pushed together, skipping `pub.dev`
+>   publishing for every tag in that push. Use the PR comment **Publish** links
+>   or run `gh release create` per package instead.
 > - Packages with `publish_to: none` in their `pubspec.yaml` are
 >   automatically ignored.
 > - The `generated/` directory is explicitly excluded from publishing in this
 >   repository (`ignore-packages: generated/**` in
->   [publish.yaml](file:///Users/kevmoo/github/google-cloud-dart/.github/workflows/publish.yaml)).
-> - Version numbers ending with `-dev` (e.g., `1.2.3-dev`) are validated but
->   **not** auto-published to `pub.dev`.
+>   [publish.yaml](.github/workflows/publish.yaml)). See
+>   [`generated/RELEASING.md`](generated/RELEASING.md) for releasing generated
+>   packages.
+> - Version numbers ending with `-wip` (e.g., `1.2.3-wip`) are checked for
+>   `CHANGELOG.md` agreement on PRs, but treated as work-in-progress (skipping
+>   `dart pub publish --dry-run` and **Publish** links). Other pre-releases
+>   (e.g., `1.2.3-dev`) are treated as publishable releases and will publish to
+>   `pub.dev` if tagged.
 
 ## Maintainers
 
@@ -279,6 +344,7 @@ tests by commenting `/gcbrun` on the PR.
 [Google Cloud Console]: https://console.cloud.google.com/
 [Conventional Commits]: https://www.conventionalcommits.org/
 [`cloud-sdk-dart-team`]: https://github.com/orgs/googleapis/teams/cloud-sdk-dart-team
-[`dart-sdk-testing`]: https://pantheon.corp.google.com/welcome?project=dart-sdk-testing
+[`cloud-sdk-repository-admin`]: https://github.com/orgs/googleapis/teams/cloud-sdk-repository-admin
+[`dart-sdk-testing`]: https://console.cloud.google.com/welcome?project=dart-sdk-testing
 [Firebase Emulators Suite]: https://firebase.google.com/docs/emulator-suite
 [automated-publishing-docs]: https://dart.dev/tools/pub/automated-publishing#configuring-automated-publishing-from-github-actions-on-pub-dev

@@ -1,0 +1,417 @@
+// Copyright 2026 Google LLC
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     https://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+import 'dart:async';
+import 'dart:math';
+
+import 'package:clock/clock.dart' as clock_lib;
+import 'package:http/http.dart' as http;
+import 'package:meta/meta.dart';
+
+import '../rpc.dart';
+import 'exceptions.dart';
+
+/// An abstract class for running a function with retry logic.
+///
+/// Decides which failures are retried and how long to wait between attempts.
+sealed class RetryRunner {
+  const RetryRunner();
+
+  /// Runs [body], retrying it while it fails with an error that
+  /// [isRetryable] accepts and the retry budget allows.
+  Future<T> run<T>(Future<T> Function() body);
+
+  /// Whether a failure with [error] should be retried.
+  ///
+  /// Failures that aren't [Exception]s, such as [Error]s, are never retried.
+  bool isRetryable(Exception error);
+
+  /// A sequence of wait durations for retries or reconnections.
+  Iterable<Duration> delays();
+}
+
+/// Generates a sequence of delays for exponential backoff.
+///
+/// For example:
+///
+/// ```dart
+/// delaySequence(
+///     maxRetries: 6,
+///     initialDelay: Duration(seconds: 1),
+///     maxDelay: Duration(seconds: 10),
+///     delayMultiplier: 2);
+/// // [
+/// //   Duration(seconds: 1),
+/// //   Duration(seconds: 2),
+/// //   Duration(seconds: 4),
+/// //   Duration(seconds: 8),
+/// //   Duration(seconds: 10),
+/// //   Duration(seconds: 10),
+/// // ]
+/// ```
+///
+/// A non-zero `jitter` randomizes the delays, so that clients that fail at the
+/// same time don't all retry at the same time. Each delay is multiplied by its
+/// own random factor between `1 - jitter` and `1`, so delays never exceed
+/// `maxDelay`. [ExponentialRetry] uses a `jitter` of `1.0` ("full jitter"), so
+/// each delay is chosen uniformly between zero and the computed delay, as in
+/// the Google Cloud client libraries for Python, Go and Java. For example,
+/// with a `jitter` of `0.2`:
+///
+/// ```dart
+/// delaySequence(
+///     maxRetries: 6,
+///     initialDelay: Duration(seconds: 1),
+///     maxDelay: Duration(seconds: 10),
+///     delayMultiplier: 2,
+///     jitter: 0.2);
+/// // [
+/// //   between 0.8 and 1 seconds,
+/// //   between 1.6 and 2 seconds,
+/// //   between 3.2 and 4 seconds,
+/// //   between 6.4 and 8 seconds,
+/// //   between 8 and 10 seconds,
+/// //   between 8 and 10 seconds,
+/// // ]
+/// ```
+///
+/// The random factors are taken from `random`, or from a new [Random] if
+/// `random` is omitted. Passing a seeded [Random] makes the sequence
+/// reproducible.
+///
+/// If `maxRetryInterval` is set then the sequence must be iterated-over in
+/// real time.
+@internal
+@visibleForTesting
+Iterable<Duration> delaySequence({
+  int? maxRetries,
+  Duration? maxRetryInterval,
+  required Duration initialDelay,
+  required Duration maxDelay,
+  required double delayMultiplier,
+  double jitter = 0.0,
+  clock_lib.Clock? clock,
+  Random? random,
+}) {
+  clock ??= clock_lib.clock;
+  final noRetriesAfter = maxRetryInterval == null
+      ? null
+      : clock.fromNowBy(maxRetryInterval);
+  return _delaySequence(
+    maxRetries: maxRetries,
+    noRetriesAfter: noRetriesAfter,
+    initialDelay: initialDelay,
+    maxDelay: maxDelay,
+    delayMultiplier: delayMultiplier,
+    jitter: jitter,
+    clock: clock,
+    random: random,
+  );
+}
+
+Iterable<Duration> _delaySequence({
+  required int? maxRetries,
+  required DateTime? noRetriesAfter,
+  required Duration initialDelay,
+  required Duration maxDelay,
+  required double delayMultiplier,
+  required double jitter,
+  required clock_lib.Clock clock,
+  required Random? random,
+}) sync* {
+  var reachedMax = false;
+  final randomGenerator = jitter == 0.0 ? null : (random ?? Random());
+  for (var i = 0; (maxRetries == null) || (i < maxRetries); i++) {
+    if (noRetriesAfter != null && clock.now().isAfter(noRetriesAfter)) {
+      break;
+    }
+
+    final Duration baseDelay;
+    if (reachedMax) {
+      baseDelay = maxDelay;
+    } else {
+      final multiplier = pow(delayMultiplier, i);
+      if (!multiplier.isFinite ||
+          initialDelay.inMicroseconds * multiplier >= maxDelay.inMicroseconds) {
+        reachedMax = true;
+        baseDelay = maxDelay;
+      } else {
+        final delay = initialDelay * multiplier;
+        if (delay > maxDelay) {
+          reachedMax = true;
+          baseDelay = maxDelay;
+        } else {
+          baseDelay = delay;
+        }
+      }
+    }
+    final Duration delay;
+    if (randomGenerator == null) {
+      delay = baseDelay;
+    } else {
+      final jitterFactor = 1.0 - jitter * randomGenerator.nextDouble();
+      delay = Duration(
+        microseconds: (baseDelay.inMicroseconds * jitterFactor).round(),
+      );
+    }
+    yield delay;
+  }
+}
+
+/// A [RetryRunner] that never retries.
+///
+/// Use the [noRetry] constant rather than creating new instances.
+final class NoRetry extends RetryRunner {
+  const NoRetry();
+
+  @override
+  Future<T> run<T>(Future<T> Function() body) async => body();
+
+  @override
+  bool isRetryable(Exception error) => false;
+
+  @override
+  Iterable<Duration> delays() => const [];
+
+  @override
+  String toString() => 'NoRetry()';
+}
+
+/// A [RetryRunner] that never retries.
+///
+/// Pass this to disable retries, for a single call or for a whole client.
+const noRetry = NoRetry();
+
+@visibleForTesting
+final class NoDelayRetry extends ExponentialRetry {
+  const NoDelayRetry({required super.retryIf, super.maxRetries})
+    : super(initialDelay: Duration.zero, maxDelay: Duration.zero);
+
+  const NoDelayRetry.onCodes(super.retryableCodes, {super.maxRetries})
+    : super.onCodes(initialDelay: Duration.zero, maxDelay: Duration.zero);
+}
+
+/// A retry runner that implements exponential backoff.
+///
+/// When [run] is called, it will attempt to execute the given function. If the
+/// function throws an [Exception] that [isRetryable] accepts, it will retry the
+/// function with increasing wait times between attempts, until the function
+/// succeeds or the retry budget ([maxRetries] and [maxRetryInterval]) is
+/// exhausted.
+///
+/// Before each retry, it waits for a random time between zero and the current
+/// delay ("full jitter"), so that clients that fail at the same time don't all
+/// retry at once. The delay starts at [initialDelay], is multiplied by
+/// [delayMultiplier] after each retry, and never exceeds [maxDelay].
+///
+/// There are two ways to choose which failures are retried:
+///
+/// 1. [ExponentialRetry.onCodes] retries errors with the given status codes.
+///
+///   For example:
+///
+///   ```dart
+///   const retry = ExponentialRetry.onCodes(
+///     [Code.unavailable],
+///     initialDelay: Duration(milliseconds: 100),
+///     delayMultiplier: 1.3,
+///   );
+///   ```
+///
+/// 2. [ExponentialRetry.new] takes a `retryIf` predicate.
+///
+///   For example:
+///
+///   ```dart
+///   final retry = ExponentialRetry(
+///     retryIf: (e) =>
+///         e is ServiceUnavailableException || e is TimeoutException,
+///     maxRetries: 3,
+///   );
+///   ```
+final class ExponentialRetry extends RetryRunner {
+  /// The predicate that decides which failures are retried.
+  ///
+  /// `null` if [_retryableCodes] decides which failures are retried.
+  final bool Function(Exception error)? _retryIf;
+
+  /// The status codes that are retried, if this runner was created with
+  /// [ExponentialRetry.onCodes].
+  ///
+  /// `null` if [_retryIf] decides which errors are retried.
+  final List<Code>? _retryableCodes;
+
+  /// The maximum number of times to retry before failing.
+  ///
+  /// A `null` value indicates that the number of retries is unlimited.
+  final int? maxRetries;
+
+  /// The maximum amount of total time to retry before failing.
+  ///
+  /// A `null` value indicates that the total retry time is unlimited.
+  final Duration? maxRetryInterval;
+
+  /// The delay before the first retry.
+  ///
+  /// The actual wait is a random time between zero and this delay.
+  final Duration initialDelay;
+
+  /// The multiplier for the wait time between retries.
+  final double delayMultiplier;
+
+  /// The maximum amount of time to wait between retries.
+  ///
+  /// If the calculated exponential wait time between retries exceeds this
+  /// value, the wait time will be clamped to this value.
+  final Duration maxDelay;
+
+  /// Creates a retry runner that retries the errors that [retryIf] accepts.
+  ///
+  /// For example, to retry `UNAVAILABLE` errors and timeouts:
+  ///
+  /// ```dart
+  /// final retry = ExponentialRetry(
+  ///   retryIf: (e) =>
+  ///       e is ServiceUnavailableException || e is TimeoutException,
+  /// );
+  /// ```
+  const ExponentialRetry({
+    required bool Function(Exception error) retryIf,
+    this.maxRetries,
+    // The defaults are the same as Python's:
+    // https://github.com/googleapis/google-cloud-python/blob/3c5919af3d6e6af44e06e6981b6430e3d853b20c/packages/google-api-core/google/api_core/retry/retry_base.py#L42-L45
+
+    this.initialDelay = const Duration(seconds: 1),
+    this.delayMultiplier = 2,
+    this.maxDelay = const Duration(seconds: 60),
+    this.maxRetryInterval = const Duration(minutes: 2),
+  }) : _retryIf = retryIf,
+       _retryableCodes = null;
+
+  /// Creates a retry runner that retries errors with one of the status
+  /// [retryableCodes].
+  ///
+  /// An error from a gRPC transport is matched by its gRPC status code. An
+  /// error from a REST transport is matched by the HTTP status code that
+  /// `google.rpc.Code` maps each code to, such as 503 for [Code.unavailable].
+  /// So for REST, codes that share an HTTP status code, such as [Code.aborted]
+  /// and [Code.alreadyExists] (409), can't be told apart.
+  ///
+  /// A failure to communicate with the service ([http.ClientException]) counts
+  /// as [Code.unavailable], and an attempt that timed out ([TimeoutException])
+  /// counts as [Code.deadlineExceeded], which is how gRPC reports them.
+  const ExponentialRetry.onCodes(
+    List<Code> retryableCodes, {
+    this.maxRetries,
+    this.initialDelay = const Duration(seconds: 1),
+    this.delayMultiplier = 2,
+    this.maxDelay = const Duration(seconds: 60),
+    this.maxRetryInterval = const Duration(minutes: 2),
+  }) : _retryableCodes = retryableCodes,
+       _retryIf = null;
+
+  @override
+  bool isRetryable(Exception error) => switch ((_retryableCodes, _retryIf)) {
+    (final codes?, _) => matchesStatusCode(error, codes),
+    (_, final retryIf?) => retryIf(error),
+    _ => false,
+  };
+
+  @override
+  Iterable<Duration> delays() => delaySequence(
+    maxRetries: maxRetries,
+    maxRetryInterval: maxRetryInterval,
+    initialDelay: initialDelay,
+    maxDelay: maxDelay,
+    delayMultiplier: delayMultiplier,
+    jitter: 1.0,
+  );
+
+  @override
+  Future<T> run<T>(Future<T> Function() body) async {
+    final iterator = delays().iterator;
+
+    while (true) {
+      try {
+        return await body();
+      } on Exception catch (e) {
+        if (!isRetryable(e)) rethrow;
+        if (!iterator.moveNext()) rethrow;
+        await Future<void>.delayed(iterator.current);
+      }
+    }
+  }
+
+  @override
+  String toString() {
+    final codes = _retryableCodes?.map((code) => code.value).join(', ');
+    return 'ExponentialRetry('
+        '${codes == null ? '' : 'retryableCodes: [$codes], '}'
+        'maxRetries: $maxRetries, '
+        'maxRetryInterval: $maxRetryInterval, '
+        'initialDelay: $initialDelay, '
+        'delayMultiplier: $delayMultiplier, '
+        'maxDelay: $maxDelay)';
+  }
+}
+
+/// The numeric value and the HTTP status code of each `google.rpc.Code`,
+/// keyed by name.
+///
+/// See [`google/rpc/code.proto`](https://github.com/googleapis/googleapis/blob/master/google/rpc/code.proto).
+const _statusCodes = <String, (int, int)>{
+  'CANCELLED': (1, 499),
+  'UNKNOWN': (2, 500),
+  'INVALID_ARGUMENT': (3, 400),
+  'DEADLINE_EXCEEDED': (4, 504),
+  'NOT_FOUND': (5, 404),
+  'ALREADY_EXISTS': (6, 409),
+  'PERMISSION_DENIED': (7, 403),
+  'RESOURCE_EXHAUSTED': (8, 429),
+  'FAILED_PRECONDITION': (9, 400),
+  'ABORTED': (10, 409),
+  'OUT_OF_RANGE': (11, 400),
+  'UNIMPLEMENTED': (12, 501),
+  'INTERNAL': (13, 500),
+  'UNAVAILABLE': (14, 503),
+  'DATA_LOSS': (15, 500),
+  'UNAUTHENTICATED': (16, 401),
+};
+
+/// Whether [error] reports one of the canonical status [codes].
+///
+/// This is how [ExponentialRetry.onCodes] decides which errors to retry. See
+/// its documentation for how errors are matched.
+@internal
+@visibleForTesting
+bool matchesStatusCode(Object error, Iterable<Code> codes) {
+  switch (error) {
+    case TimeoutException():
+      return codes.contains(Code.deadlineExceeded);
+    case http.ClientException():
+      return codes.contains(Code.unavailable);
+    case ServiceException(:final status, :final statusCode):
+      final grpcCode = status?.code;
+      // A REST error's `status` carries the HTTP status code instead.
+      final isGrpc = grpcCode != null && grpcCode > 0 && grpcCode <= 16;
+      return codes.any((code) {
+        if (_statusCodes[code.value] case (final number, final httpStatus)) {
+          return isGrpc ? grpcCode == number : statusCode == httpStatus;
+        }
+        return false;
+      });
+    default:
+      return false;
+  }
+}

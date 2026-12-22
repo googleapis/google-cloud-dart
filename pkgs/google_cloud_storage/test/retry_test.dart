@@ -12,142 +12,45 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import 'package:clock/clock.dart';
-import 'package:google_cloud_rpc/exceptions.dart';
-import 'package:google_cloud_storage/src/retry.dart';
+import 'package:google_cloud_storage/google_cloud_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:test/test.dart';
 
 void main() {
-  group('delaySequence', () {
-    test('calculates exponential backoff correctly', () {
-      final delays = delaySequence(
-        maxRetries: 5,
-        initialDelay: const Duration(seconds: 1),
-        delayMultiplier: 2.5,
-        maxDelay: const Duration(seconds: 100),
-      ).toList();
-
-      expect(delays, [
-        const Duration(seconds: 1),
-        const Duration(seconds: 2, milliseconds: 500),
-        const Duration(seconds: 6, milliseconds: 250),
-        const Duration(seconds: 15, milliseconds: 625),
-        const Duration(seconds: 39, milliseconds: 62, microseconds: 500),
-      ]);
-    });
-
-    test('respects maxDelay', () {
-      final delays = delaySequence(
-        maxRetries: 5,
-        initialDelay: const Duration(seconds: 1),
-        delayMultiplier: 2.5,
-        maxDelay: const Duration(seconds: 16),
-      ).toList();
-
-      expect(delays, [
-        const Duration(seconds: 1),
-        const Duration(seconds: 2, milliseconds: 500),
-        const Duration(seconds: 6, milliseconds: 250),
-        const Duration(seconds: 15, milliseconds: 625),
-        const Duration(seconds: 16),
-      ]);
-    });
-
-    test('respects maxRetryInterval', () {
-      var time = DateTime.now();
-      final clock = Clock(() => time);
-      final delays = delaySequence(
-        initialDelay: const Duration(seconds: 1),
-        delayMultiplier: 2,
-        maxDelay: const Duration(seconds: 10),
-        maxRetryInterval: const Duration(seconds: 3),
-        clock: clock,
-      ).iterator;
-
-      expect(delays.moveNext(), isTrue);
-      expect(delays.current, const Duration(seconds: 1));
-      time = time.add(delays.current);
-
-      expect(delays.moveNext(), isTrue);
-      expect(delays.current, const Duration(seconds: 2));
-      time = time.add(delays.current);
-
-      expect(delays.moveNext(), isTrue);
-      expect(delays.current, const Duration(seconds: 4));
-      time = time.add(delays.current);
-
-      expect(delays.moveNext(), isFalse);
-    });
-  });
-
-  group('ExponentialRetry', () {
-    test('first try succeeds', () async {
+  group('isTransientError', () {
+    test('retryable exceptions', () {
+      expect(isTransientError(TooManyRequestsException('429')), isTrue);
+      expect(isTransientError(InternalServerErrorException('500')), isTrue);
+      expect(isTransientError(NotImplementedException('501')), isTrue);
+      expect(isTransientError(BadGatewayException('502')), isTrue);
+      expect(isTransientError(ServiceUnavailableException('503')), isTrue);
+      expect(isTransientError(GatewayTimeoutException('504')), isTrue);
       expect(
-        await const ExponentialRetry().run(() async => 5, isIdempotent: true),
-        5,
+        isTransientError(ServiceException('599', statusCode: 599)),
+        isTrue,
+      );
+      expect(isTransientError(RequestTimeoutException('408')), isTrue);
+      expect(isTransientError(http.ClientException('network')), isTrue);
+      expect(
+        isTransientError(ChecksumValidationException('bad checksum')),
+        isTrue,
       );
     });
 
-    test('first try fails, unretryable failure', () async {
+    test('non-retryable exceptions', () {
+      expect(isTransientError(BadRequestException('400')), isFalse);
+      expect(isTransientError(NotFoundException('404')), isFalse);
+      expect(isTransientError(ConflictException('409')), isFalse);
+      expect(isTransientError(CancelledException('499')), isFalse);
       expect(
-        () => const ExponentialRetry().run<int>(
-          () => throw BadRequestException(
-            'bad request',
-            response: http.Response('bad request', 400),
-            responseBody: '',
-          ),
-          isIdempotent: true,
-        ),
-        throwsA(isA<BadRequestException>()),
+        isTransientError(ServiceException('600', statusCode: 600)),
+        isFalse,
       );
+      expect(isTransientError(const FormatException('bad json')), isFalse);
     });
 
-    test('first try fails, non-idempotent', () async {
-      var count = 0;
-      expect(
-        () => const ExponentialRetry(maxRetries: 5).run(() async {
-          ++count;
-          if (count == 1) {
-            throw http.ClientException('transport failure');
-          } else {
-            fail('unexpected retry: $count');
-          }
-        }, isIdempotent: false),
-        throwsA(isA<http.ClientException>()),
-      );
-    });
-
-    test('first try fails, no retries', () async {
-      var count = 0;
-      expect(
-        () => const ExponentialRetry(maxRetries: 0).run(() async {
-          ++count;
-          if (count == 1) {
-            throw http.ClientException('transport failure');
-          } else {
-            fail('unexpected retry: $count');
-          }
-        }, isIdempotent: true),
-        throwsA(isA<http.ClientException>()),
-      );
-    });
-
-    test('second try succeeds', () async {
-      var count = 0;
-      expect(
-        await const ExponentialRetry(initialDelay: Duration()).run(() async {
-          ++count;
-          if (count == 1) {
-            throw http.ClientException('transport failure');
-          } else if (count == 2) {
-            return 5;
-          } else {
-            fail('unexpected retry: $count');
-          }
-        }, isIdempotent: true),
-        5,
-      );
+    test('does not retry errors', () {
+      expect(isTransientError(StateError('bug')), isFalse);
     });
   });
 }

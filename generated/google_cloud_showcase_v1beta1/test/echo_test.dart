@@ -16,10 +16,13 @@
 /// - [go](https://github.com/googleapis/gapic-showcase/blob/main/server/services/echo_service_test.go)
 /// - [rust](https://github.com/googleapis/google-cloud-rust/blob/main/src/integration-tests/src/showcase/echo.rs)
 @TestOn('vm')
+// `setUpAll` builds and installs the Showcase server with `go install`, which
+// can take much longer than the default 30s timeout when the Go build cache is
+// cold.
+@Timeout(Duration(minutes: 5))
 library;
 
-import 'package:google_cloud_protobuf/protobuf.dart' as protobuf;
-import 'package:google_cloud_rpc/exceptions.dart';
+import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_showcase_v1beta1/showcase.dart';
 import 'package:http/http.dart' as http;
@@ -29,8 +32,8 @@ import 'package:test_utils/matchers.dart';
 
 import 'showcase_server.dart';
 
-Matcher anyTypeName(dynamic matcher) => const TypeMatcher<protobuf.Any>()
-    .having((a) => a.typeName, 'typeName', matcher);
+Matcher anyTypeName(dynamic matcher) =>
+    const TypeMatcher<WktAny>().having((a) => a.typeName, 'typeName', matcher);
 
 void main() async {
   late Echo echoService;
@@ -68,17 +71,13 @@ void main() async {
       );
     });
 
-    test(
-      'request_id unset',
-      () async {
-        final response = await echoService.echo(
-          EchoRequest(content: 'request_id unset'),
-        );
-        expect(response.requestId, isNotEmpty);
-        expect(response.otherRequestId, isNotEmpty);
-      },
-      skip: 'https://github.com/googleapis/google-cloud-dart/issues/80',
-    );
+    test('request_id unset', () async {
+      final response = await echoService.echo(
+        EchoRequest(content: 'request_id unset'),
+      );
+      expect(response.requestId, isNotEmpty);
+      expect(response.otherRequestId, isNotEmpty);
+    }, skip: 'https://github.com/googleapis/google-cloud-dart/issues/80');
 
     test('request_id custom', () async {
       const requestId = '92500ce6-fba2-4fc5-92ad-b7250282c2fc';
@@ -124,7 +123,7 @@ void main() async {
               .having((e) => e.status?.details, 'status.details', [
                 anyTypeName('google.rpc.ErrorInfo'),
                 anyTypeName('google.rpc.LocalizedMessage'),
-                wrapMatcher((protobuf.Any x) {
+                wrapMatcher((WktAny x) {
                   final poetryError = x.unpackFrom(PoetryError.fromJson);
                   return poetryError.poem == text;
                 }),

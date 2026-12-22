@@ -12,9 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+/// @docImport 'retry.dart';
+library;
+
 import 'dart:typed_data';
 
 import 'package:google_cloud_rpc/exceptions.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:meta/meta.dart';
 
 import 'bucket.dart';
@@ -22,7 +26,6 @@ import 'bucket_metadata.dart';
 import 'client.dart';
 import 'object_metadata.dart';
 import 'object_metadata_patch_builder.dart';
-import 'retry.dart';
 
 @internal
 StorageObject newObject(Storage storage, String bucketName, String name) =>
@@ -45,6 +48,8 @@ final class StorageObject {
   /// This operation is idempotent if `generation` or `ifGenerationMatch` is
   /// set.
   ///
+  /// {@macro storage_retry_sometimes_idempotent}
+  ///
   /// Throws [NotFoundException] if the object does not exist.
   ///
   /// If set, `generation` selects a specific revision of this object (as
@@ -65,7 +70,7 @@ final class StorageObject {
     BigInt? generation,
     BigInt? ifGenerationMatch,
     BigInt? ifMetagenerationMatch,
-    RetryRunner retry = defaultRetry,
+    RetryRunner? retry,
   }) => storage.deleteObject(
     bucketName,
     name,
@@ -78,6 +83,8 @@ final class StorageObject {
   /// Download the content of this [Google Cloud Storage object][] as bytes.
   ///
   /// This operation is read-only and always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
   ///
   /// If non-null, [generation] downloads a specific version of the object
   /// instead of the latest version.
@@ -104,7 +111,7 @@ final class StorageObject {
     BigInt? ifGenerationMatch,
     BigInt? ifMetagenerationMatch,
     String? userProject,
-    RetryRunner retry = defaultRetry,
+    RetryRunner? retry,
   }) => storage.downloadObject(
     bucketName,
     name,
@@ -120,18 +127,22 @@ final class StorageObject {
   ///
   /// This operation is not idempotent.
   ///
+  /// {@macro storage_retry_not_idempotent}
+  ///
   /// If the bucket has uniform bucket-level access enabled, this operation
   /// will fail with [BadRequestException].
   ///
   /// Throws [NotFoundException] if the object does not exist.
   ///
   /// [Google Cloud Storage object]: https://docs.cloud.google.com/storage/docs/objects
-  Future<void> makePublic({RetryRunner retry = defaultRetry}) =>
+  Future<void> makePublic({RetryRunner? retry}) =>
       storage.makeObjectPublic(bucketName, name, retry: retry);
 
   /// Updates the metadata associated with this [Google Cloud Storage object][].
   ///
   /// This operation is idempotent if [ifMetagenerationMatch] is set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
   ///
   /// If set, [generation] selects a specific revision of this object (as
   /// opposed to the latest version) to patch.
@@ -168,7 +179,7 @@ final class StorageObject {
     String? predefinedAcl,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
+    RetryRunner? retry,
   }) => storage.patchObject(
     bucketName,
     name,
@@ -185,6 +196,8 @@ final class StorageObject {
   /// Information about this [Google Cloud Storage object][].
   ///
   /// This operation is read-only and always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
   ///
   /// Throws [NotFoundException] if the object does not exist.
   ///
@@ -218,7 +231,7 @@ final class StorageObject {
     BigInt? ifMetagenerationMatch,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
+    RetryRunner? retry,
   }) => storage.objectMetadata(
     bucketName,
     name,
@@ -235,6 +248,8 @@ final class StorageObject {
   /// This operation is atomic and idempotent if [ifSourceGenerationMatch] or
   /// [ifGenerationMatch] is set (using both is recommended for maximum safety).
   /// https://docs.cloud.google.com/storage/docs/retry-strategy#idempotency-operations
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
   ///
   /// Throws [NotFoundException] if the object does not exist.
   ///
@@ -263,7 +278,7 @@ final class StorageObject {
     BigInt? ifGenerationMatch,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
+    RetryRunner? retry,
   }) => storage.moveObject(
     bucketName,
     name,
@@ -275,9 +290,90 @@ final class StorageObject {
     retry: retry,
   );
 
+  /// Rewrites this [Google Cloud Storage object][] to a [destinationObject] in
+  /// the [destinationBucket].
+  ///
+  /// If [destinationBucket] is not specified, the object is rewritten within
+  /// the same bucket.
+  ///
+  /// This operation is executed entirely on Google Cloud Storage servers and
+  /// can handle objects of any size by automatically rewriting them in chunks
+  /// if necessary.
+  ///
+  /// This operation is idempotent if [ifGenerationMatch] is set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
+  ///
+  /// Throws [NotFoundException] if the source object does not exist.
+  ///
+  /// If set, [metadata] will be applied to the destination object, overriding
+  /// any metadata copied from the source object.
+  ///
+  /// If set, [sourceGeneration] selects a specific revision of this object
+  /// to rewrite.
+  ///
+  /// If set, [ifSourceGenerationMatch] makes the operation conditional on
+  /// whether the source object's current generation matches the given value.
+  /// If the generation does not match, a [PreconditionFailedException] is
+  /// thrown.
+  ///
+  /// If set, [ifGenerationMatch] makes the operation conditional on whether
+  /// the destination object's current generation matches the given value.
+  /// A value of [BigInt.zero] indicates that the destination object must not
+  /// already exist. If the generation does not match, a
+  /// [PreconditionFailedException] is thrown.
+  ///
+  /// [destinationPredefinedAcl] applies a predefined set of access controls
+  /// to the destination object, such as `"publicRead"`.
+  ///
+  /// [projection] controls the level of detail returned in the response. A
+  /// value of `"full"` returns all object properties, while a value of
+  /// `"noAcl"` (the default) omits the `owner` and `acl` properties.
+  ///
+  /// If set, [userProject] is the project to be billed for this request. This
+  /// argument must be set for [Requester Pays] buckets.
+  ///
+  /// If set, [maxBytesRewrittenPerCall] limits the number of bytes rewritten
+  /// in a single call. If specified the value must be an integral multiple of
+  /// 1 MiB (`1048576`).
+  ///
+  /// See [API reference docs](https://cloud.google.com/storage/docs/json_api/v1/objects/rewrite).
+  ///
+  /// [Google Cloud Storage object]: https://docs.cloud.google.com/storage/docs/json_api/v1/objects
+  /// [Requester Pays]: https://docs.cloud.google.com/storage/docs/requester-pays
+  Future<ObjectMetadata> rewrite(
+    String destinationObject, {
+    String? destinationBucket,
+    ObjectMetadata? metadata,
+    BigInt? sourceGeneration,
+    BigInt? ifSourceGenerationMatch,
+    BigInt? ifGenerationMatch,
+    String? destinationPredefinedAcl,
+    String? projection,
+    String? userProject,
+    BigInt? maxBytesRewrittenPerCall,
+    RetryRunner? retry,
+  }) => storage.rewriteObject(
+    bucketName,
+    name,
+    destinationBucket ?? bucketName,
+    destinationObject,
+    metadata: metadata,
+    sourceGeneration: sourceGeneration,
+    ifSourceGenerationMatch: ifSourceGenerationMatch,
+    ifGenerationMatch: ifGenerationMatch,
+    destinationPredefinedAcl: destinationPredefinedAcl,
+    projection: projection,
+    userProject: userProject,
+    maxBytesRewrittenPerCall: maxBytesRewrittenPerCall,
+    retry: retry,
+  );
+
   /// Creates or updates the content of this [Google Cloud Storage object][].
   ///
   /// This operation is idempotent if `ifGenerationMatch` is set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
   ///
   /// If [metadata] is non-null, it will be used as the object's metadata. If
   /// `metadata.name` does not match [name], a [BadRequestException] is thrown.
@@ -310,7 +406,7 @@ final class StorageObject {
     String? predefinedAcl,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
+    RetryRunner? retry,
   }) => storage.uploadObject(
     bucketName,
     name,
@@ -326,6 +422,8 @@ final class StorageObject {
   /// Creates or updates the content of a [Google Cloud Storage object][].
   ///
   /// This operation is idempotent if `ifGenerationMatch` is set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
   ///
   /// If [metadata] is non-null, it will be used as the object's metadata. If
   /// [metadata] is `null` or `metadata.contentType` is `null`, the content type
@@ -360,7 +458,7 @@ final class StorageObject {
     String? predefinedAcl,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
+    RetryRunner? retry,
   }) => storage.uploadObjectFromString(
     bucketName,
     name,

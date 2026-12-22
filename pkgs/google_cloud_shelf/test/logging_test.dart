@@ -216,42 +216,116 @@ Details:
     await Future<void>.delayed(const Duration(milliseconds: 10));
   });
 
-  group('logging server', tags: 'google-cloud', () {
-    late CloudRunner runner;
+  group(
+    'logging server',
+    tags: 'google-cloud',
+    timeout: const Timeout(Duration(minutes: 2)),
+    () {
+      late CloudRunner runner;
 
-    setUpAll(() async {
-      runner = await CloudRunner.start(
-        'pkgs/google_cloud_shelf/test/logging_server.dart',
-      );
-    });
+      setUpAll(() async {
+        runner = await CloudRunner.start(
+          'pkgs/google_cloud_shelf/test/logging_server.dart',
+        );
+      });
 
-    tearDownAll(() async {
-      await runner.stop();
-    });
+      tearDownAll(() async {
+        await runner.stop();
+      });
 
-    test('print', () async {
-      final uniqueId = 'Hello World: ${randomAlphaNumString(20)}';
+      test('print', () async {
+        final uniqueId = 'print: ${randomAlphaNumString(20)}';
 
-      // Trigger a print.
-      final response = await http.get(
-        runner.serverUri.replace(
-          path: '/print',
-          queryParameters: {'msg': uniqueId},
-        ),
-        headers: await runner.headers(),
-      );
-      expect(response.statusCode, 200);
+        final response = await http.get(
+          runner.serverUri.replace(
+            path: '/print',
+            queryParameters: {'msg': uniqueId},
+          ),
+          headers: await runner.headers(),
+        );
+        expect(response.statusCode, 200);
+        final entries = await waitForLogs('textPayload:"$uniqueId"');
 
-      final entries = await waitForLogs('textPayload:"$uniqueId"');
+        expect(entries, isNotEmpty);
+        final entry = entries.first;
+        expect(entry.textPayload, uniqueId);
+        expect(entry.severity, LogSeverity.info);
+        expect(entry.trace, startsWith('projects/$projectId/traces/'));
+        expect(entry.spanId, isNotEmpty);
+      });
 
-      expect(entries, isNotEmpty);
-      final entry = entries.first;
-      expect(entry.textPayload, uniqueId);
-      expect(entry.severity, LogSeverity.info);
-      expect(entry.trace, startsWith('projects/$projectId/traces/'));
-      expect(entry.spanId, isNotEmpty);
-    });
-  });
+      test('throw', () async {
+        final uniqueId = 'throw: ${randomAlphaNumString(20)}';
+
+        final response = await http.get(
+          runner.serverUri.replace(
+            path: '/throw',
+            queryParameters: {'msg': uniqueId},
+          ),
+          headers: await runner.headers(),
+        );
+        expect(response.statusCode, 500);
+        final entries = await waitForLogs(
+          'jsonPayload.message:"Exception: $uniqueId"',
+        );
+
+        expect(entries, isNotEmpty);
+        final entry = entries.first;
+        expect(entry.jsonPayload?.toJson(), {
+          'message': 'Exception: $uniqueId',
+          'stack_trace': contains('logging_server.dart'),
+        });
+        expect(entry.severity, LogSeverity.error);
+        expect(entry.trace, startsWith('projects/$projectId/traces/'));
+        expect(entry.spanId, isNotEmpty);
+      });
+
+      test('logging', () async {
+        final uniqueId = 'log: ${randomAlphaNumString(20)}';
+
+        final response = await http.get(
+          runner.serverUri.replace(
+            path: '/logging',
+            queryParameters: {'msg': uniqueId},
+          ),
+          headers: await runner.headers(),
+        );
+        expect(response.statusCode, 200);
+        final entries = await waitForLogs('jsonPayload.message:"$uniqueId"');
+
+        expect(entries, isNotEmpty);
+        final entry = entries.first;
+        expect(entry.jsonPayload?.toJson(), {
+          'loggerName': 'MyClass',
+          'message': uniqueId,
+        });
+        expect(entry.severity, LogSeverity.error);
+        expect(entry.trace, startsWith('projects/$projectId/traces/'));
+        expect(entry.spanId, isNotEmpty);
+      });
+
+      test('structured logging', () async {
+        final uniqueId = 'structured: ${randomAlphaNumString(20)}';
+
+        final response = await http.get(
+          runner.serverUri.replace(
+            path: '/structured',
+            queryParameters: {'msg': uniqueId},
+          ),
+          headers: await runner.headers(),
+        );
+        expect(response.statusCode, 200);
+        final entries = await waitForLogs('textPayload:"$uniqueId"');
+
+        expect(entries, isNotEmpty);
+        final entry = entries.first;
+        expect(entry.textPayload, uniqueId);
+        expect(entry.severity, LogSeverity.emergency);
+        expect(entry.trace, startsWith('projects/$projectId/traces/'));
+        expect(entry.spanId, isNotEmpty);
+      });
+    },
+  );
 }
 
 enum _ResponseScenarios {
@@ -288,7 +362,8 @@ enum _ResponseType {
     headers: {
       'content-type': contentType,
       if (includeTraceContext)
-        'x-cloud-trace-context': '0123456789abcdef0123456789abcdef/123;o=1',
+        'traceparent':
+            '00-0123456789abcdef0123456789abcdef-000000000000007b-01',
     },
   );
 }
@@ -438,32 +513,8 @@ TypeMatcher<Response> _responseScenarioFactory(
       'parsed JSON lines',
       [
         {
-          'message': 'trace me',
-          'severity': 'INFO',
-          'logging.googleapis.com/trace':
-              'projects/project-id/traces/0123456789abcdef0123456789abcdef',
-          'logging.googleapis.com/spanId': '000000000000007b',
-          'logging.googleapis.com/trace_sampled': true,
-        },
-        {
           'message': 'print me',
           'severity': 'INFO',
-          'logging.googleapis.com/trace':
-              'projects/project-id/traces/0123456789abcdef0123456789abcdef',
-          'logging.googleapis.com/spanId': '000000000000007b',
-          'logging.googleapis.com/trace_sampled': true,
-        },
-        {
-          'message': 'default me',
-          'severity': 'DEFAULT',
-          'logging.googleapis.com/trace':
-              'projects/project-id/traces/0123456789abcdef0123456789abcdef',
-          'logging.googleapis.com/spanId': '000000000000007b',
-          'logging.googleapis.com/trace_sampled': true,
-        },
-        {
-          'message': 'warning me',
-          'severity': 'WARNING',
           'logging.googleapis.com/trace':
               'projects/project-id/traces/0123456789abcdef0123456789abcdef',
           'logging.googleapis.com/spanId': '000000000000007b',
@@ -474,13 +525,7 @@ TypeMatcher<Response> _responseScenarioFactory(
     stderr: isEmpty,
   ),
   (_ResponseScenarios.successfulWithLogs, _Environment.normal) => (
-    stdout: allOf([
-      contains('trace me'),
-      contains('print me'),
-      contains('default me'),
-      contains('WARNING: warning me'),
-      endsWith('[200] /'),
-    ]),
+    stdout: allOf([contains('print me'), endsWith('[200] /')]),
     stderr: isEmpty,
   ),
 };
@@ -500,7 +545,9 @@ Matcher _jsonStringMatcher(Object expected) => isA<String>().having(
   expected,
 );
 
-final _stackTraceMatcher = matches(RegExp(r'test/logging_test.dart \d+:\d+'));
+final _stackTraceMatcher = matches(
+  RegExp(r'test[/\\]logging_test\.dart \d+:\d+'),
+);
 
 Future<Response> _throwHttpResponseMinimal(_) =>
     throw HttpResponseException(400, 'minimal');
@@ -529,11 +576,7 @@ Future<Response> _throwNonHttpResponseError(_) =>
     throw Exception('non http error');
 
 Future<Response> _respondSuccessfullyWithLogs(_) async {
-  currentLogger.info('trace me');
   print('print me');
-  currentLogger
-    ..log('default me', LogSeverity.$default)
-    ..warning('warning me');
   return Response.ok('done', headers: {'content-type': 'text/plain'});
 }
 

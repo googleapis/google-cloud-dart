@@ -18,9 +18,11 @@
 ///
 /// Accesses the NoSQL document database built for automatic scaling, high
 /// performance, and ease of application development.
+///
+/// @docImport 'dart:async';
+/// @docImport 'package:google_cloud_rpc/exceptions.dart';
 library;
 
-// ignore_for_file: avoid_unused_constructor_parameters
 // ignore_for_file: camel_case_types
 // ignore_for_file: comment_references
 // ignore_for_file: constant_identifier_names
@@ -28,16 +30,17 @@ library;
 // ignore_for_file: lines_longer_than_80_chars
 // ignore_for_file: non_constant_identifier_names
 // ignore_for_file: unintended_html_in_doc_comment
-// ignore_for_file: use_null_aware_elements
 
 import 'package:google_cloud_longrunning/longrunning.dart';
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
-import 'package:google_cloud_rpc/exceptions.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:google_cloud_type/type.dart';
 import 'package:http/http.dart' as http;
+
+import 'version.dart';
 
 const _apiKeys = ['GOOGLE_API_KEY'];
 
@@ -65,8 +68,16 @@ final class Firestore {
   /// used for all API requests. For example, `Uri.http('127.0.0.1:8080')`
   /// could be used to force the `Firestore` service to communicate with the
   /// local emulator.
-  Firestore({required http.Client client, Uri? endPoint})
-    : _client = ServiceClient(client: client),
+  ///
+  /// If [gcclVersion] is set then `gccl/<version>` will be included in the
+  /// `x-google-api-client` header. This argument is only meant for use by
+  /// hand-written official Google Cloud API clients.
+  Firestore({required http.Client client, Uri? endPoint, String? gcclVersion})
+    : _client = ServiceClient(
+        client: client,
+        gapicVersion: packageVersion,
+        gcclVersion: gcclVersion,
+      ),
       _endPoint = endPoint == null
           ? Uri.https(_defaultHost, '')
           : Uri(
@@ -95,7 +106,23 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Document> getDocument(GetDocumentRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Document> getDocument(
+    GetDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}',
       queryParameters: {
@@ -103,9 +130,16 @@ final class Firestore {
           'mask.fieldPaths': $1,
         if (request.transaction case final $1?) 'transaction': encodeBytes($1)!,
         if (request.readTime case final $1?) 'readTime': $1.toJson(),
+        if (request.requestOptions?.requestTags case final $1?
+            when $1.isNotDefault)
+          'requestOptions.requestTags': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Document.fromJson(response);
   }
 
@@ -114,9 +148,23 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListDocumentsResponse> listDocuments(
-    ListDocumentsRequest request,
-  ) async {
+    ListDocumentsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/${request.collectionId}',
       queryParameters: {
@@ -131,9 +179,16 @@ final class Firestore {
         if (request.readTime case final $1?) 'readTime': $1.toJson(),
         if (request.showMissing case final $1 when $1.isNotDefault)
           'showMissing': '${$1}',
+        if (request.requestOptions?.requestTags case final $1?
+            when $1.isNotDefault)
+          'requestOptions.requestTags': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListDocumentsResponse.fromJson(response);
   }
 
@@ -142,7 +197,23 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Document> updateDocument(UpdateDocumentRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Document> updateDocument(
+    UpdateDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.document!.name}',
       queryParameters: {
@@ -154,9 +225,17 @@ final class Firestore {
           'currentDocument.exists': '${$1}',
         if (request.currentDocument?.updateTime case final $1?)
           'currentDocument.updateTime': $1.toJson(),
+        if (request.requestOptions?.requestTags case final $1?
+            when $1.isNotDefault)
+          'requestOptions.requestTags': $1,
       },
     );
-    final response = await _client.patch(url, body: request.document);
+    final response = await _client.patch(
+      url,
+      body: request.document,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Document.fromJson(response);
   }
 
@@ -165,7 +244,23 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteDocument(DeleteDocumentRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> deleteDocument(
+    DeleteDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}',
       queryParameters: {
@@ -173,9 +268,12 @@ final class Firestore {
           'currentDocument.exists': '${$1}',
         if (request.currentDocument?.updateTime case final $1?)
           'currentDocument.updateTime': $1.toJson(),
+        if (request.requestOptions?.requestTags case final $1?
+            when $1.isNotDefault)
+          'requestOptions.requestTags': $1,
       },
     );
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Gets multiple documents.
@@ -186,14 +284,41 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [BatchGetDocumentsResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [BatchGetDocumentsResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   Stream<BatchGetDocumentsResponse> batchGetDocuments(
-    BatchGetDocumentsRequest request,
-  ) {
+    BatchGetDocumentsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  }) {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:batchGet',
     );
     return _client
-        .postStreaming(url, body: request, enableSse: false)
+        .postStreaming(
+          url,
+          body: request,
+          enableSse: false,
+          retry: retry ?? noRetry,
+          timeout: timeout,
+          streamWaitTimeout: streamWaitTimeout,
+        )
         .map(BatchGetDocumentsResponse.fromJson);
   }
 
@@ -202,13 +327,32 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<BeginTransactionResponse> beginTransaction(
-    BeginTransactionRequest request,
-  ) async {
+    BeginTransactionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:beginTransaction',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return BeginTransactionResponse.fromJson(response);
   }
 
@@ -217,11 +361,32 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<CommitResponse> commit(CommitRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<CommitResponse> commit(
+    CommitRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:commit',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return CommitResponse.fromJson(response);
   }
 
@@ -230,11 +395,32 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> rollback(RollbackRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> rollback(
+    RollbackRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:rollback',
     );
-    await _client.post(url, body: request);
+    await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
   }
 
   /// Runs a query.
@@ -242,10 +428,39 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Stream<RunQueryResponse> runQuery(RunQueryRequest request) {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [RunQueryResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [RunQueryResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
+  Stream<RunQueryResponse> runQuery(
+    RunQueryRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  }) {
     final url = _endPoint.replace(path: '/v1/${request.parent}:runQuery');
     return _client
-        .postStreaming(url, body: request, enableSse: false)
+        .postStreaming(
+          url,
+          body: request,
+          enableSse: false,
+          retry: retry ?? noRetry,
+          timeout: timeout,
+          streamWaitTimeout: streamWaitTimeout,
+        )
         .map(RunQueryResponse.fromJson);
   }
 
@@ -254,14 +469,41 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [ExecutePipelineResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [ExecutePipelineResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   Stream<ExecutePipelineResponse> executePipeline(
-    ExecutePipelineRequest request,
-  ) {
+    ExecutePipelineRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  }) {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:executePipeline',
     );
     return _client
-        .postStreaming(url, body: request, enableSse: false)
+        .postStreaming(
+          url,
+          body: request,
+          enableSse: false,
+          retry: retry ?? noRetry,
+          timeout: timeout,
+          streamWaitTimeout: streamWaitTimeout,
+        )
         .map(ExecutePipelineResponse.fromJson);
   }
 
@@ -282,14 +524,41 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [RunAggregationQueryResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [RunAggregationQueryResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   Stream<RunAggregationQueryResponse> runAggregationQuery(
-    RunAggregationQueryRequest request,
-  ) {
+    RunAggregationQueryRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  }) {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}:runAggregationQuery',
     );
     return _client
-        .postStreaming(url, body: request, enableSse: false)
+        .postStreaming(
+          url,
+          body: request,
+          enableSse: false,
+          retry: retry ?? noRetry,
+          timeout: timeout,
+          streamWaitTimeout: streamWaitTimeout,
+        )
         .map(RunAggregationQueryResponse.fromJson);
   }
 
@@ -300,11 +569,30 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<PartitionQueryResponse> partitionQuery(
-    PartitionQueryRequest request,
-  ) async {
+    PartitionQueryRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.parent}:partitionQuery');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return PartitionQueryResponse.fromJson(response);
   }
 
@@ -313,13 +601,32 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListCollectionIdsResponse> listCollectionIds(
-    ListCollectionIdsRequest request,
-  ) async {
+    ListCollectionIdsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}:listCollectionIds',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListCollectionIdsResponse.fromJson(response);
   }
 
@@ -337,11 +644,32 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<BatchWriteResponse> batchWrite(BatchWriteRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<BatchWriteResponse> batchWrite(
+    BatchWriteRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.database}/documents:batchWrite',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return BatchWriteResponse.fromJson(response);
   }
 
@@ -350,7 +678,23 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Document> createDocument(CreateDocumentRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Document> createDocument(
+    CreateDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/${request.collectionId}',
       queryParameters: {
@@ -358,9 +702,17 @@ final class Firestore {
           'documentId': $1,
         if (request.mask?.fieldPaths case final $1? when $1.isNotDefault)
           'mask.fieldPaths': $1,
+        if (request.requestOptions?.requestTags case final $1?
+            when $1.isNotDefault)
+          'requestOptions.requestTags': $1,
       },
     );
-    final response = await _client.post(url, body: request.document);
+    final response = await _client.post(
+      url,
+      body: request.document,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Document.fromJson(response);
   }
 
@@ -369,9 +721,23 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}/operations',
       queryParameters: {
@@ -384,7 +750,11 @@ final class Firestore {
           'returnPartialSuccess': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListOperationsResponse.fromJson(response);
   }
 
@@ -394,14 +764,30 @@ final class Firestore {
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
   ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  ///
   /// This method can be used to get the current status of a long-running
   /// operation.
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Operation.fromJson(response, request.operationHelper);
   }
 
@@ -410,9 +796,25 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteOperation(DeleteOperationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> deleteOperation(
+    DeleteOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Provides the `Operations` service functionality in this service.
@@ -420,9 +822,30 @@ final class Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:cancel');
-    await _client.post(url, body: request);
+    await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
   }
 
   /// Closes the client and cleans up any resources associated with it.
@@ -433,50 +856,123 @@ final class Firestore {
 
 /// Testing fake for [Firestore].
 base class FakeFirestore implements Firestore {
-  final Future<Document> Function(GetDocumentRequest request)? _getDocument;
-  final Future<ListDocumentsResponse> Function(ListDocumentsRequest request)?
+  final Future<Document> Function(
+    GetDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _getDocument;
+  final Future<ListDocumentsResponse> Function(
+    ListDocumentsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listDocuments;
-  final Future<Document> Function(UpdateDocumentRequest request)?
+  final Future<Document> Function(
+    UpdateDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _updateDocument;
-  final Future<void> Function(DeleteDocumentRequest request)? _deleteDocument;
+  final Future<void> Function(
+    DeleteDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _deleteDocument;
   final Stream<BatchGetDocumentsResponse> Function(
-    BatchGetDocumentsRequest request,
-  )?
+    BatchGetDocumentsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  })?
   _batchGetDocuments;
   final Future<BeginTransactionResponse> Function(
-    BeginTransactionRequest request,
-  )?
+    BeginTransactionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _beginTransaction;
-  final Future<CommitResponse> Function(CommitRequest request)? _commit;
-  final Future<void> Function(RollbackRequest request)? _rollback;
-  final Stream<RunQueryResponse> Function(RunQueryRequest request)? _runQuery;
+  final Future<CommitResponse> Function(
+    CommitRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _commit;
+  final Future<void> Function(
+    RollbackRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _rollback;
+  final Stream<RunQueryResponse> Function(
+    RunQueryRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  })?
+  _runQuery;
   final Stream<ExecutePipelineResponse> Function(
-    ExecutePipelineRequest request,
-  )?
+    ExecutePipelineRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  })?
   _executePipeline;
   final Stream<RunAggregationQueryResponse> Function(
-    RunAggregationQueryRequest request,
-  )?
+    RunAggregationQueryRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  })?
   _runAggregationQuery;
-  final Future<PartitionQueryResponse> Function(PartitionQueryRequest request)?
+  final Future<PartitionQueryResponse> Function(
+    PartitionQueryRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _partitionQuery;
   final Future<ListCollectionIdsResponse> Function(
-    ListCollectionIdsRequest request,
-  )?
+    ListCollectionIdsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listCollectionIds;
-  final Future<BatchWriteResponse> Function(BatchWriteRequest request)?
+  final Future<BatchWriteResponse> Function(
+    BatchWriteRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _batchWrite;
-  final Future<Document> Function(CreateDocumentRequest request)?
+  final Future<Document> Function(
+    CreateDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _createDocument;
-  final Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+  final Future<ListOperationsResponse> Function(
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listOperations;
   final Future<Operation<T, S>> Function<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request)?
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
   _getOperation;
-  final Future<void> Function(DeleteOperationRequest request)? _deleteOperation;
-  final Future<void> Function(CancelOperationRequest request)? _cancelOperation;
+  final Future<void> Function(
+    DeleteOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _deleteOperation;
+  final Future<void> Function(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _cancelOperation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -486,43 +982,123 @@ base class FakeFirestore implements Firestore {
   bool isClosed = false;
 
   FakeFirestore({
-    Future<Document> Function(GetDocumentRequest request)? getDocument,
-    Future<ListDocumentsResponse> Function(ListDocumentsRequest request)?
+    Future<Document> Function(
+      GetDocumentRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getDocument,
+    Future<ListDocumentsResponse> Function(
+      ListDocumentsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listDocuments,
-    Future<Document> Function(UpdateDocumentRequest request)? updateDocument,
-    Future<void> Function(DeleteDocumentRequest request)? deleteDocument,
+    Future<Document> Function(
+      UpdateDocumentRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    updateDocument,
+    Future<void> Function(
+      DeleteDocumentRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    deleteDocument,
     Stream<BatchGetDocumentsResponse> Function(
-      BatchGetDocumentsRequest request,
-    )?
+      BatchGetDocumentsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+      Duration? streamWaitTimeout,
+    })?
     batchGetDocuments,
-    Future<BeginTransactionResponse> Function(BeginTransactionRequest request)?
+    Future<BeginTransactionResponse> Function(
+      BeginTransactionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     beginTransaction,
-    Future<CommitResponse> Function(CommitRequest request)? commit,
-    Future<void> Function(RollbackRequest request)? rollback,
-    Stream<RunQueryResponse> Function(RunQueryRequest request)? runQuery,
-    Stream<ExecutePipelineResponse> Function(ExecutePipelineRequest request)?
+    Future<CommitResponse> Function(
+      CommitRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    commit,
+    Future<void> Function(
+      RollbackRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    rollback,
+    Stream<RunQueryResponse> Function(
+      RunQueryRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+      Duration? streamWaitTimeout,
+    })?
+    runQuery,
+    Stream<ExecutePipelineResponse> Function(
+      ExecutePipelineRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+      Duration? streamWaitTimeout,
+    })?
     executePipeline,
     Stream<RunAggregationQueryResponse> Function(
-      RunAggregationQueryRequest request,
-    )?
+      RunAggregationQueryRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+      Duration? streamWaitTimeout,
+    })?
     runAggregationQuery,
-    Future<PartitionQueryResponse> Function(PartitionQueryRequest request)?
+    Future<PartitionQueryResponse> Function(
+      PartitionQueryRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     partitionQuery,
     Future<ListCollectionIdsResponse> Function(
-      ListCollectionIdsRequest request,
-    )?
+      ListCollectionIdsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listCollectionIds,
-    Future<BatchWriteResponse> Function(BatchWriteRequest request)? batchWrite,
-    Future<Document> Function(CreateDocumentRequest request)? createDocument,
-    Future<ListOperationsResponse> Function(ListOperationsRequest request)?
+    Future<BatchWriteResponse> Function(
+      BatchWriteRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    batchWrite,
+    Future<Document> Function(
+      CreateDocumentRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    createDocument,
+    Future<ListOperationsResponse> Function(
+      ListOperationsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listOperations,
     Future<Operation<T, S>> Function<
       T extends ProtoMessage,
       S extends ProtoMessage
-    >(Operation<T, S> request)?
+    >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout})?
     getOperation,
-    Future<void> Function(DeleteOperationRequest request)? deleteOperation,
-    Future<void> Function(CancelOperationRequest request)? cancelOperation,
+    Future<void> Function(
+      DeleteOperationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    deleteOperation,
+    Future<void> Function(
+      CancelOperationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    cancelOperation,
   }) : _getDocument = getDocument,
        _listDocuments = listDocuments,
        _updateDocument = updateDocument,
@@ -548,12 +1124,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Document> getDocument(GetDocumentRequest request) async {
+  Future<Document> getDocument(
+    GetDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getDocument case final getDocument?) {
-      return getDocument(request);
+      return getDocument(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getDocument');
   }
@@ -563,14 +1155,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListDocumentsResponse> listDocuments(
-    ListDocumentsRequest request,
-  ) async {
+    ListDocumentsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listDocuments case final listDocuments?) {
-      return listDocuments(request);
+      return listDocuments(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listDocuments');
   }
@@ -580,12 +1186,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Document> updateDocument(UpdateDocumentRequest request) async {
+  Future<Document> updateDocument(
+    UpdateDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateDocument case final updateDocument?) {
-      return updateDocument(request);
+      return updateDocument(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateDocument');
   }
@@ -595,12 +1217,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> deleteDocument(DeleteDocumentRequest request) async {
+  Future<void> deleteDocument(
+    DeleteDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteDocument case final deleteDocument?) {
-      return deleteDocument(request);
+      return deleteDocument(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteDocument');
   }
@@ -613,13 +1251,38 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [BatchGetDocumentsResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [BatchGetDocumentsResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   @override
   Stream<BatchGetDocumentsResponse> batchGetDocuments(
-    BatchGetDocumentsRequest request,
-  ) {
+    BatchGetDocumentsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  }) {
     if (isClosed) throw StateError('Service is closed');
     if (_batchGetDocuments case final batchGetDocuments?) {
-      return batchGetDocuments(request);
+      return batchGetDocuments(
+        request,
+        retry: retry,
+        timeout: timeout,
+        streamWaitTimeout: streamWaitTimeout,
+      );
     }
     throw UnsupportedError('batchGetDocuments');
   }
@@ -629,14 +1292,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<BeginTransactionResponse> beginTransaction(
-    BeginTransactionRequest request,
-  ) async {
+    BeginTransactionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_beginTransaction case final beginTransaction?) {
-      return beginTransaction(request);
+      return beginTransaction(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('beginTransaction');
   }
@@ -646,12 +1323,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<CommitResponse> commit(CommitRequest request) async {
+  Future<CommitResponse> commit(
+    CommitRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_commit case final commit?) {
-      return commit(request);
+      return commit(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('commit');
   }
@@ -661,12 +1354,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> rollback(RollbackRequest request) async {
+  Future<void> rollback(
+    RollbackRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_rollback case final rollback?) {
-      return rollback(request);
+      return rollback(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('rollback');
   }
@@ -676,11 +1385,38 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [RunQueryResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [RunQueryResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   @override
-  Stream<RunQueryResponse> runQuery(RunQueryRequest request) {
+  Stream<RunQueryResponse> runQuery(
+    RunQueryRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  }) {
     if (isClosed) throw StateError('Service is closed');
     if (_runQuery case final runQuery?) {
-      return runQuery(request);
+      return runQuery(
+        request,
+        retry: retry,
+        timeout: timeout,
+        streamWaitTimeout: streamWaitTimeout,
+      );
     }
     throw UnsupportedError('runQuery');
   }
@@ -690,13 +1426,38 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [ExecutePipelineResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [ExecutePipelineResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   @override
   Stream<ExecutePipelineResponse> executePipeline(
-    ExecutePipelineRequest request,
-  ) {
+    ExecutePipelineRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  }) {
     if (isClosed) throw StateError('Service is closed');
     if (_executePipeline case final executePipeline?) {
-      return executePipeline(request);
+      return executePipeline(
+        request,
+        retry: retry,
+        timeout: timeout,
+        streamWaitTimeout: streamWaitTimeout,
+      );
     }
     throw UnsupportedError('executePipeline');
   }
@@ -718,13 +1479,38 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// The request will not be retried after the first
+  /// [RunAggregationQueryResponse] has been received.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If [streamWaitTimeout] is set, the response must start and produce each
+  /// subsequent [RunAggregationQueryResponse] within [streamWaitTimeout]
+  /// (excluding paused time) or the returned stream will emit a
+  /// [TimeoutException].
   @override
   Stream<RunAggregationQueryResponse> runAggregationQuery(
-    RunAggregationQueryRequest request,
-  ) {
+    RunAggregationQueryRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+    Duration? streamWaitTimeout,
+  }) {
     if (isClosed) throw StateError('Service is closed');
     if (_runAggregationQuery case final runAggregationQuery?) {
-      return runAggregationQuery(request);
+      return runAggregationQuery(
+        request,
+        retry: retry,
+        timeout: timeout,
+        streamWaitTimeout: streamWaitTimeout,
+      );
     }
     throw UnsupportedError('runAggregationQuery');
   }
@@ -736,14 +1522,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<PartitionQueryResponse> partitionQuery(
-    PartitionQueryRequest request,
-  ) async {
+    PartitionQueryRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_partitionQuery case final partitionQuery?) {
-      return partitionQuery(request);
+      return partitionQuery(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('partitionQuery');
   }
@@ -753,14 +1553,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListCollectionIdsResponse> listCollectionIds(
-    ListCollectionIdsRequest request,
-  ) async {
+    ListCollectionIdsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listCollectionIds case final listCollectionIds?) {
-      return listCollectionIds(request);
+      return listCollectionIds(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listCollectionIds');
   }
@@ -779,12 +1593,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<BatchWriteResponse> batchWrite(BatchWriteRequest request) async {
+  Future<BatchWriteResponse> batchWrite(
+    BatchWriteRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_batchWrite case final batchWrite?) {
-      return batchWrite(request);
+      return batchWrite(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('batchWrite');
   }
@@ -794,12 +1624,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Document> createDocument(CreateDocumentRequest request) async {
+  Future<Document> createDocument(
+    CreateDocumentRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createDocument case final createDocument?) {
-      return createDocument(request);
+      return createDocument(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createDocument');
   }
@@ -809,14 +1655,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListOperationsResponse> listOperations(
-    ListOperationsRequest request,
-  ) async {
+    ListOperationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listOperations case final listOperations?) {
-      return listOperations(request);
+      return listOperations(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listOperations');
   }
@@ -826,15 +1686,27 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<Operation<T, S>> getOperation<
     T extends ProtoMessage,
     S extends ProtoMessage
-  >(Operation<T, S> request) async {
+  >(Operation<T, S> request, {RetryRunner? retry, Duration? timeout}) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getOperation case final getOperation?) {
-      return getOperation(request);
+      return getOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getOperation');
   }
@@ -844,12 +1716,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> deleteOperation(DeleteOperationRequest request) async {
+  Future<void> deleteOperation(
+    DeleteOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteOperation case final deleteOperation?) {
-      return deleteOperation(request);
+      return deleteOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteOperation');
   }
@@ -859,12 +1747,28 @@ base class FakeFirestore implements Firestore {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> cancelOperation(CancelOperationRequest request) async {
+  Future<void> cancelOperation(
+    CancelOperationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_cancelOperation case final cancelOperation?) {
-      return cancelOperation(request);
+      return cancelOperation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('cancelOperation');
   }
@@ -1019,7 +1923,7 @@ final class BloomFilter extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (bits case final bits?) 'bits': bits.toJson(),
+    'bits': ?bits?.toJson(),
     if (hashCount.isNotDefault) 'hashCount': hashCount,
   };
 
@@ -1074,7 +1978,7 @@ final class Precondition extends ProtoMessage {
 
   /// When set, the target document must exist and have been last updated at
   /// that time. Timestamp must be microsecond aligned.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   Precondition({this.exists, this.updateTime}) : super(fullyQualifiedName);
 
@@ -1087,16 +1991,13 @@ final class Precondition extends ProtoMessage {
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
 
   @override
-  Object toJson() => {
-    if (exists case final exists?) 'exists': exists,
-    if (updateTime case final updateTime?) 'updateTime': updateTime.toJson(),
-  };
+  Object toJson() => {'exists': ?exists, 'updateTime': ?updateTime?.toJson()};
 
   @override
   String toString() {
@@ -1135,8 +2036,8 @@ final class TransactionOptions extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (readOnly case final readOnly?) 'readOnly': readOnly.toJson(),
-    if (readWrite case final readWrite?) 'readWrite': readWrite.toJson(),
+    'readOnly': ?readOnly?.toJson(),
+    'readWrite': ?readWrite?.toJson(),
   };
 
   @override
@@ -1144,9 +2045,6 @@ final class TransactionOptions extends ProtoMessage {
 }
 
 /// Options for a transaction that can be used to read and write documents.
-///
-/// Firestore does not allow 3rd party auth requests to create read-write.
-/// transactions.
 final class TransactionOptions_ReadWrite extends ProtoMessage {
   static const String fullyQualifiedName =
       'google.firestore.v1.TransactionOptions.ReadWrite';
@@ -1154,9 +2052,21 @@ final class TransactionOptions_ReadWrite extends ProtoMessage {
   /// An optional transaction to retry.
   final Uint8List retryTransaction;
 
-  TransactionOptions_ReadWrite({Uint8List? retryTransaction})
-    : retryTransaction = retryTransaction ?? Uint8List(0),
-      super(fullyQualifiedName);
+  /// Optional. The concurrency control mode to use for this transaction.
+  ///
+  /// A database is able to use different concurrency modes for different
+  /// transactions simultaneously.
+  ///
+  /// 3rd party auth requests are only allowed to create optimistic
+  /// read-write transactions and must specify that here even if the
+  /// database-level setting is already configured to optimistic.
+  final TransactionOptions_ConcurrencyMode concurrencyMode;
+
+  TransactionOptions_ReadWrite({
+    Uint8List? retryTransaction,
+    this.concurrencyMode = TransactionOptions_ConcurrencyMode.$default,
+  }) : retryTransaction = retryTransaction ?? Uint8List(0),
+       super(fullyQualifiedName);
 
   factory TransactionOptions_ReadWrite.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
@@ -1165,6 +2075,10 @@ final class TransactionOptions_ReadWrite extends ProtoMessage {
         null => Uint8List(0),
         Object $1 => decodeBytes($1),
       },
+      concurrencyMode: switch (json['concurrencyMode']) {
+        null => TransactionOptions_ConcurrencyMode.$default,
+        Object $1 => TransactionOptions_ConcurrencyMode.fromJson($1),
+      },
     );
   }
 
@@ -1172,11 +2086,16 @@ final class TransactionOptions_ReadWrite extends ProtoMessage {
   Object toJson() => {
     if (retryTransaction.isNotDefault)
       'retryTransaction': encodeBytes(retryTransaction),
+    if (concurrencyMode.isNotDefault)
+      'concurrencyMode': concurrencyMode.toJson(),
   };
 
   @override
   String toString() {
-    final $contents = ['retryTransaction=$retryTransaction'].join(',');
+    final $contents = [
+      'retryTransaction=$retryTransaction',
+      'concurrencyMode=$concurrencyMode',
+    ].join(',');
     return 'ReadWrite(${$contents})';
   }
 }
@@ -1191,7 +2110,7 @@ final class TransactionOptions_ReadOnly extends ProtoMessage {
   /// This must be a microsecond precision timestamp within the past one
   /// hour, or if Point-in-Time Recovery is enabled, can additionally be a
   /// whole minute timestamp within the past 7 days.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   TransactionOptions_ReadOnly({this.readTime}) : super(fullyQualifiedName);
 
@@ -1200,18 +2119,70 @@ final class TransactionOptions_ReadOnly extends ProtoMessage {
     return TransactionOptions_ReadOnly(
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
 
   @override
-  Object toJson() => {
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
-  };
+  Object toJson() => {'readTime': ?readTime?.toJson()};
 
   @override
   String toString() => 'ReadOnly()';
+}
+
+/// The type of concurrency control mode for transactions.
+final class TransactionOptions_ConcurrencyMode extends ProtoEnum {
+  /// Start the transaction with the database-level default concurrency mode.
+  static const concurrencyModeUnspecified = TransactionOptions_ConcurrencyMode(
+    'CONCURRENCY_MODE_UNSPECIFIED',
+  );
+
+  /// Use optimistic concurrency control for the new transaction.
+  static const optimistic = TransactionOptions_ConcurrencyMode('OPTIMISTIC');
+
+  /// Use pessimistic concurrency control for the new transaction.
+  static const pessimistic = TransactionOptions_ConcurrencyMode('PESSIMISTIC');
+
+  /// The default value for [TransactionOptions_ConcurrencyMode].
+  static const $default = concurrencyModeUnspecified;
+
+  const TransactionOptions_ConcurrencyMode(super.value);
+
+  factory TransactionOptions_ConcurrencyMode.fromJson(Object? json) =>
+      TransactionOptions_ConcurrencyMode(json as String);
+
+  bool get isNotDefault => this != $default;
+
+  @override
+  String toString() => 'ConcurrencyMode.$value';
+}
+
+/// Options for a server request.
+final class RequestOptions extends ProtoMessage {
+  static const String fullyQualifiedName = 'google.firestore.v1.RequestOptions';
+
+  /// The request tags for the request.
+  final List<String> requestTags;
+
+  RequestOptions({this.requestTags = const []}) : super(fullyQualifiedName);
+
+  factory RequestOptions.fromJson(Object? j) {
+    final json = j as Map<String, Object?>;
+    return RequestOptions(
+      requestTags: switch (json['requestTags']) {
+        null => [],
+        List<Object?> $1 => [for (final i in $1) decodeString(i)],
+        _ => throw const FormatException('"requestTags" is not a list'),
+      },
+    );
+  }
+
+  @override
+  Object toJson() => {if (requestTags.isNotDefault) 'requestTags': requestTags};
+
+  @override
+  String toString() => 'RequestOptions()';
 }
 
 /// A Firestore document.
@@ -1255,14 +2226,14 @@ final class Document extends ProtoMessage {
   /// This value increases monotonically when a document is deleted then
   /// recreated. It can also be compared to values from other documents and
   /// the `read_time` of a query.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The time at which the document was last changed.
   ///
   /// This value is initially set to the `create_time` then increases
   /// monotonically with each change to the document. It can also be
   /// compared to values from other documents and the `read_time` of a query.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   Document({
     this.name = '',
@@ -1288,11 +2259,11 @@ final class Document extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -1302,8 +2273,8 @@ final class Document extends ProtoMessage {
     if (name.isNotDefault) 'name': name,
     if (fields.isNotDefault)
       'fields': {for (final e in fields.entries) e.key: e.value.toJson()},
-    if (createTime case final createTime?) 'createTime': createTime.toJson(),
-    if (updateTime case final updateTime?) 'updateTime': updateTime.toJson(),
+    'createTime': ?createTime?.toJson(),
+    'updateTime': ?updateTime?.toJson(),
   };
 
   @override
@@ -1318,7 +2289,7 @@ final class Value extends ProtoMessage {
   static const String fullyQualifiedName = 'google.firestore.v1.Value';
 
   /// A null value.
-  final NullValue? nullValue;
+  final WktNullValue? nullValue;
 
   /// A boolean value.
   final bool? booleanValue;
@@ -1333,7 +2304,7 @@ final class Value extends ProtoMessage {
   ///
   /// Precise only to microseconds. When stored, any additional precision is
   /// rounded down.
-  final Timestamp? timestampValue;
+  final WktTimestamp? timestampValue;
 
   /// A string value.
   ///
@@ -1420,7 +2391,7 @@ final class Value extends ProtoMessage {
     return Value(
       nullValue: switch ((json.containsKey('nullValue'), json['nullValue'])) {
         (false, _) => null,
-        (true, Object? $1) => NullValue.fromJson($1),
+        (true, Object? $1) => WktNullValue.fromJson($1),
       },
       booleanValue: switch (json['booleanValue']) {
         null => null,
@@ -1436,7 +2407,7 @@ final class Value extends ProtoMessage {
       },
       timestampValue: switch (json['timestampValue']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       stringValue: switch (json['stringValue']) {
         null => null,
@@ -1483,31 +2454,21 @@ final class Value extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (nullValue case final nullValue?) 'nullValue': nullValue.toJson(),
-    if (booleanValue case final booleanValue?) 'booleanValue': booleanValue,
-    if (integerValue case final integerValue?)
-      'integerValue': integerValue.toString(),
-    if (doubleValue case final doubleValue?)
-      'doubleValue': encodeDouble(doubleValue),
-    if (timestampValue case final timestampValue?)
-      'timestampValue': timestampValue.toJson(),
-    if (stringValue case final stringValue?) 'stringValue': stringValue,
-    if (bytesValue case final bytesValue?)
-      'bytesValue': encodeBytes(bytesValue),
-    if (referenceValue case final referenceValue?)
-      'referenceValue': referenceValue,
-    if (geoPointValue case final geoPointValue?)
-      'geoPointValue': geoPointValue.toJson(),
-    if (arrayValue case final arrayValue?) 'arrayValue': arrayValue.toJson(),
-    if (mapValue case final mapValue?) 'mapValue': mapValue.toJson(),
-    if (fieldReferenceValue case final fieldReferenceValue?)
-      'fieldReferenceValue': fieldReferenceValue,
-    if (variableReferenceValue case final variableReferenceValue?)
-      'variableReferenceValue': variableReferenceValue,
-    if (functionValue case final functionValue?)
-      'functionValue': functionValue.toJson(),
-    if (pipelineValue case final pipelineValue?)
-      'pipelineValue': pipelineValue.toJson(),
+    if (nullValue case final $1?) 'nullValue': $1.toJson(),
+    'booleanValue': ?booleanValue,
+    'integerValue': ?integerValue?.toString(),
+    if (doubleValue case final $1?) 'doubleValue': encodeDouble($1),
+    'timestampValue': ?timestampValue?.toJson(),
+    'stringValue': ?stringValue,
+    if (bytesValue case final $1?) 'bytesValue': encodeBytes($1),
+    'referenceValue': ?referenceValue,
+    'geoPointValue': ?geoPointValue?.toJson(),
+    'arrayValue': ?arrayValue?.toJson(),
+    'mapValue': ?mapValue?.toJson(),
+    'fieldReferenceValue': ?fieldReferenceValue,
+    'variableReferenceValue': ?variableReferenceValue,
+    'functionValue': ?functionValue?.toJson(),
+    'pipelineValue': ?pipelineValue?.toJson(),
   };
 
   @override
@@ -1781,7 +2742,7 @@ final class ExplainStats extends ProtoMessage {
   ///
   /// Currently there are two supported options: `TEXT` and `JSON`.
   /// Both supply a `google.protobuf.StringValue`.
-  final Any? data;
+  final WktAny? data;
 
   ExplainStats({this.data}) : super(fullyQualifiedName);
 
@@ -1790,13 +2751,13 @@ final class ExplainStats extends ProtoMessage {
     return ExplainStats(
       data: switch (json['data']) {
         null => null,
-        Object $1 => Any.fromJson($1),
+        Object $1 => WktAny.fromJson($1),
       },
     );
   }
 
   @override
-  Object toJson() => {if (data case final data?) 'data': data.toJson()};
+  Object toJson() => {'data': ?data?.toJson()};
 
   @override
   String toString() => 'ExplainStats()';
@@ -1826,13 +2787,17 @@ final class GetDocumentRequest extends ProtoMessage {
   /// This must be a microsecond precision timestamp within the past one hour,
   /// or if Point-in-Time Recovery is enabled, can additionally be a whole
   /// minute timestamp within the past 7 days.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
+
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
 
   GetDocumentRequest({
     required this.name,
     this.mask,
     this.transaction,
     this.readTime,
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory GetDocumentRequest.fromJson(Object? j) {
@@ -1852,7 +2817,11 @@ final class GetDocumentRequest extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
+      },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
       },
     );
   }
@@ -1860,10 +2829,10 @@ final class GetDocumentRequest extends ProtoMessage {
   @override
   Object toJson() => {
     'name': name,
-    if (mask case final mask?) 'mask': mask.toJson(),
-    if (transaction case final transaction?)
-      'transaction': encodeBytes(transaction),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'mask': ?mask?.toJson(),
+    if (transaction case final $1?) 'transaction': encodeBytes($1),
+    'readTime': ?readTime?.toJson(),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -1934,7 +2903,7 @@ final class ListDocumentsRequest extends ProtoMessage {
   /// This must be a microsecond precision timestamp within the past one hour,
   /// or if Point-in-Time Recovery is enabled, can additionally be a whole
   /// minute timestamp within the past 7 days.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   /// If the list should show missing documents.
   ///
@@ -1947,6 +2916,9 @@ final class ListDocumentsRequest extends ProtoMessage {
   /// Requests with `show_missing` may not specify `where` or `order_by`.
   final bool showMissing;
 
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
+
   ListDocumentsRequest({
     required this.parent,
     this.collectionId = '',
@@ -1957,6 +2929,7 @@ final class ListDocumentsRequest extends ProtoMessage {
     this.transaction,
     this.readTime,
     this.showMissing = false,
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory ListDocumentsRequest.fromJson(Object? j) {
@@ -1992,11 +2965,15 @@ final class ListDocumentsRequest extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       showMissing: switch (json['showMissing']) {
         null => false,
         Object $1 => decodeBool($1),
+      },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
       },
     );
   }
@@ -2008,11 +2985,11 @@ final class ListDocumentsRequest extends ProtoMessage {
     if (pageSize.isNotDefault) 'pageSize': pageSize,
     if (pageToken.isNotDefault) 'pageToken': pageToken,
     if (orderBy.isNotDefault) 'orderBy': orderBy,
-    if (mask case final mask?) 'mask': mask.toJson(),
-    if (transaction case final transaction?)
-      'transaction': encodeBytes(transaction),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'mask': ?mask?.toJson(),
+    if (transaction case final $1?) 'transaction': encodeBytes($1),
+    'readTime': ?readTime?.toJson(),
     if (showMissing.isNotDefault) 'showMissing': showMissing,
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -2105,12 +3082,16 @@ final class CreateDocumentRequest extends ProtoMessage {
   /// will not be returned in the response.
   final DocumentMask? mask;
 
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
+
   CreateDocumentRequest({
     required this.parent,
     required this.collectionId,
     this.documentId = '',
     required this.document,
     this.mask,
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory CreateDocumentRequest.fromJson(Object? j) {
@@ -2136,6 +3117,10 @@ final class CreateDocumentRequest extends ProtoMessage {
         null => null,
         Object $1 => DocumentMask.fromJson($1),
       },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
+      },
     );
   }
 
@@ -2144,8 +3129,9 @@ final class CreateDocumentRequest extends ProtoMessage {
     'parent': parent,
     'collectionId': collectionId,
     if (documentId.isNotDefault) 'documentId': documentId,
-    if (document case final document?) 'document': document.toJson(),
-    if (mask case final mask?) 'mask': mask.toJson(),
+    'document': ?document?.toJson(),
+    'mask': ?mask?.toJson(),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -2188,11 +3174,15 @@ final class UpdateDocumentRequest extends ProtoMessage {
   /// The request will fail if this is set and not met by the target document.
   final Precondition? currentDocument;
 
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
+
   UpdateDocumentRequest({
     required this.document,
     this.updateMask,
     this.mask,
     this.currentDocument,
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory UpdateDocumentRequest.fromJson(Object? j) {
@@ -2214,16 +3204,20 @@ final class UpdateDocumentRequest extends ProtoMessage {
         null => null,
         Object $1 => Precondition.fromJson($1),
       },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
+      },
     );
   }
 
   @override
   Object toJson() => {
-    if (document case final document?) 'document': document.toJson(),
-    if (updateMask case final updateMask?) 'updateMask': updateMask.toJson(),
-    if (mask case final mask?) 'mask': mask.toJson(),
-    if (currentDocument case final currentDocument?)
-      'currentDocument': currentDocument.toJson(),
+    'document': ?document?.toJson(),
+    'updateMask': ?updateMask?.toJson(),
+    'mask': ?mask?.toJson(),
+    'currentDocument': ?currentDocument?.toJson(),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -2244,8 +3238,14 @@ final class DeleteDocumentRequest extends ProtoMessage {
   /// The request will fail if this is set and not met by the target document.
   final Precondition? currentDocument;
 
-  DeleteDocumentRequest({required this.name, this.currentDocument})
-    : super(fullyQualifiedName);
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
+
+  DeleteDocumentRequest({
+    required this.name,
+    this.currentDocument,
+    this.requestOptions,
+  }) : super(fullyQualifiedName);
 
   factory DeleteDocumentRequest.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
@@ -2258,14 +3258,18 @@ final class DeleteDocumentRequest extends ProtoMessage {
         null => null,
         Object $1 => Precondition.fromJson($1),
       },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
+      },
     );
   }
 
   @override
   Object toJson() => {
     'name': name,
-    if (currentDocument case final currentDocument?)
-      'currentDocument': currentDocument.toJson(),
+    'currentDocument': ?currentDocument?.toJson(),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -2311,7 +3315,10 @@ final class BatchGetDocumentsRequest extends ProtoMessage {
   /// This must be a microsecond precision timestamp within the past one hour,
   /// or if Point-in-Time Recovery is enabled, can additionally be a whole
   /// minute timestamp within the past 7 days.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
+
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
 
   BatchGetDocumentsRequest({
     required this.database,
@@ -2320,6 +3327,7 @@ final class BatchGetDocumentsRequest extends ProtoMessage {
     this.transaction,
     this.newTransaction,
     this.readTime,
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory BatchGetDocumentsRequest.fromJson(Object? j) {
@@ -2348,7 +3356,11 @@ final class BatchGetDocumentsRequest extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
+      },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
       },
     );
   }
@@ -2357,12 +3369,11 @@ final class BatchGetDocumentsRequest extends ProtoMessage {
   Object toJson() => {
     'database': database,
     if (documents.isNotDefault) 'documents': documents,
-    if (mask case final mask?) 'mask': mask.toJson(),
-    if (transaction case final transaction?)
-      'transaction': encodeBytes(transaction),
-    if (newTransaction case final newTransaction?)
-      'newTransaction': newTransaction.toJson(),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'mask': ?mask?.toJson(),
+    if (transaction case final $1?) 'transaction': encodeBytes($1),
+    'newTransaction': ?newTransaction?.toJson(),
+    'readTime': ?readTime?.toJson(),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -2398,7 +3409,7 @@ final class BatchGetDocumentsResponse extends ProtoMessage {
   /// This may be monotically increasing, in this case the previous documents in
   /// the result stream are guaranteed not to have changed between their
   /// read_time and this one.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   BatchGetDocumentsResponse({
     this.found,
@@ -2425,17 +3436,17 @@ final class BatchGetDocumentsResponse extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
 
   @override
   Object toJson() => {
-    if (found case final found?) 'found': found.toJson(),
-    if (missing case final missing?) 'missing': missing,
+    'found': ?found?.toJson(),
+    'missing': ?missing,
     if (transaction.isNotDefault) 'transaction': encodeBytes(transaction),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'readTime': ?readTime?.toJson(),
   };
 
   @override
@@ -2462,8 +3473,14 @@ final class BeginTransactionRequest extends ProtoMessage {
   /// Defaults to a read-write transaction.
   final TransactionOptions? options;
 
-  BeginTransactionRequest({required this.database, this.options})
-    : super(fullyQualifiedName);
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
+
+  BeginTransactionRequest({
+    required this.database,
+    this.options,
+    this.requestOptions,
+  }) : super(fullyQualifiedName);
 
   factory BeginTransactionRequest.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
@@ -2476,13 +3493,18 @@ final class BeginTransactionRequest extends ProtoMessage {
         null => null,
         Object $1 => TransactionOptions.fromJson($1),
       },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
+      },
     );
   }
 
   @override
   Object toJson() => {
     'database': database,
-    if (options case final options?) 'options': options.toJson(),
+    'options': ?options?.toJson(),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -2543,10 +3565,14 @@ final class CommitRequest extends ProtoMessage {
   /// If set, applies all writes in this transaction, and commits it.
   final Uint8List transaction;
 
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
+
   CommitRequest({
     required this.database,
     this.writes = const [],
     Uint8List? transaction,
+    this.requestOptions,
   }) : transaction = transaction ?? Uint8List(0),
        super(fullyQualifiedName);
 
@@ -2566,6 +3592,10 @@ final class CommitRequest extends ProtoMessage {
         null => Uint8List(0),
         Object $1 => decodeBytes($1),
       },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
+      },
     );
   }
 
@@ -2574,6 +3604,7 @@ final class CommitRequest extends ProtoMessage {
     'database': database,
     if (writes.isNotDefault) 'writes': [for (final i in writes) i.toJson()],
     if (transaction.isNotDefault) 'transaction': encodeBytes(transaction),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -2598,7 +3629,7 @@ final class CommitResponse extends ProtoMessage {
 
   /// The time at which the commit occurred. Any read with an equal or greater
   /// `read_time` is guaranteed to see the effects of the commit.
-  final Timestamp? commitTime;
+  final WktTimestamp? commitTime;
 
   CommitResponse({this.writeResults = const [], this.commitTime})
     : super(fullyQualifiedName);
@@ -2613,7 +3644,7 @@ final class CommitResponse extends ProtoMessage {
       },
       commitTime: switch (json['commitTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -2622,7 +3653,7 @@ final class CommitResponse extends ProtoMessage {
   Object toJson() => {
     if (writeResults.isNotDefault)
       'writeResults': [for (final i in writeResults) i.toJson()],
-    if (commitTime case final commitTime?) 'commitTime': commitTime.toJson(),
+    'commitTime': ?commitTime?.toJson(),
   };
 
   @override
@@ -2641,8 +3672,14 @@ final class RollbackRequest extends ProtoMessage {
   /// Required. The transaction to roll back.
   final Uint8List transaction;
 
-  RollbackRequest({required this.database, required this.transaction})
-    : super(fullyQualifiedName);
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
+
+  RollbackRequest({
+    required this.database,
+    required this.transaction,
+    this.requestOptions,
+  }) : super(fullyQualifiedName);
 
   factory RollbackRequest.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
@@ -2655,6 +3692,10 @@ final class RollbackRequest extends ProtoMessage {
         null => Uint8List(0),
         Object $1 => decodeBytes($1),
       },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
+      },
     );
   }
 
@@ -2662,6 +3703,7 @@ final class RollbackRequest extends ProtoMessage {
   Object toJson() => {
     'database': database,
     'transaction': encodeBytes(transaction),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -2706,11 +3748,14 @@ final class RunQueryRequest extends ProtoMessage {
   /// This must be a microsecond precision timestamp within the past one hour,
   /// or if Point-in-Time Recovery is enabled, can additionally be a whole
   /// minute timestamp within the past 7 days.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   /// Optional. Explain options for the query. If set, additional query
   /// statistics will be returned. If not, only query results will be returned.
   final ExplainOptions? explainOptions;
+
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
 
   RunQueryRequest({
     required this.parent,
@@ -2719,6 +3764,7 @@ final class RunQueryRequest extends ProtoMessage {
     this.newTransaction,
     this.readTime,
     this.explainOptions,
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory RunQueryRequest.fromJson(Object? j) {
@@ -2742,11 +3788,15 @@ final class RunQueryRequest extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       explainOptions: switch (json['explainOptions']) {
         null => null,
         Object $1 => ExplainOptions.fromJson($1),
+      },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
       },
     );
   }
@@ -2754,15 +3804,12 @@ final class RunQueryRequest extends ProtoMessage {
   @override
   Object toJson() => {
     'parent': parent,
-    if (structuredQuery case final structuredQuery?)
-      'structuredQuery': structuredQuery.toJson(),
-    if (transaction case final transaction?)
-      'transaction': encodeBytes(transaction),
-    if (newTransaction case final newTransaction?)
-      'newTransaction': newTransaction.toJson(),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
-    if (explainOptions case final explainOptions?)
-      'explainOptions': explainOptions.toJson(),
+    'structuredQuery': ?structuredQuery?.toJson(),
+    if (transaction case final $1?) 'transaction': encodeBytes($1),
+    'newTransaction': ?newTransaction?.toJson(),
+    'readTime': ?readTime?.toJson(),
+    'explainOptions': ?explainOptions?.toJson(),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -2798,7 +3845,7 @@ final class RunQueryResponse extends ProtoMessage {
   /// If the query returns no results, a response with `read_time` and no
   /// `document` will be sent, and this represents the time at which the query
   /// was run.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   /// The number of results that have been skipped due to an offset between
   /// the last response and the current response.
@@ -2836,7 +3883,7 @@ final class RunQueryResponse extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       skippedResults: switch (json['skippedResults']) {
         null => 0,
@@ -2856,12 +3903,11 @@ final class RunQueryResponse extends ProtoMessage {
   @override
   Object toJson() => {
     if (transaction.isNotDefault) 'transaction': encodeBytes(transaction),
-    if (document case final document?) 'document': document.toJson(),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'document': ?document?.toJson(),
+    'readTime': ?readTime?.toJson(),
     if (skippedResults.isNotDefault) 'skippedResults': skippedResults,
-    if (done case final done?) 'done': done,
-    if (explainMetrics case final explainMetrics?)
-      'explainMetrics': explainMetrics.toJson(),
+    'done': ?done,
+    'explainMetrics': ?explainMetrics?.toJson(),
   };
 
   @override
@@ -2904,7 +3950,15 @@ final class ExecutePipelineRequest extends ProtoMessage {
   /// This must be a microsecond precision timestamp within the past one hour,
   /// or if Point-in-Time Recovery is enabled, can additionally be a whole
   /// minute timestamp within the past 7 days.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
+
+  /// Optional. Automatically commits the transaction after the pipeline has been
+  /// executed. Only permitted in combination with `transaction` or
+  /// `new_transaction`.
+  final bool autoCommitTransaction;
+
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
 
   ExecutePipelineRequest({
     required this.database,
@@ -2912,6 +3966,8 @@ final class ExecutePipelineRequest extends ProtoMessage {
     this.transaction,
     this.newTransaction,
     this.readTime,
+    this.autoCommitTransaction = false,
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory ExecutePipelineRequest.fromJson(Object? j) {
@@ -2935,7 +3991,15 @@ final class ExecutePipelineRequest extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
+      },
+      autoCommitTransaction: switch (json['autoCommitTransaction']) {
+        null => false,
+        Object $1 => decodeBool($1),
+      },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
       },
     );
   }
@@ -2943,13 +4007,13 @@ final class ExecutePipelineRequest extends ProtoMessage {
   @override
   Object toJson() => {
     'database': database,
-    if (structuredPipeline case final structuredPipeline?)
-      'structuredPipeline': structuredPipeline.toJson(),
-    if (transaction case final transaction?)
-      'transaction': encodeBytes(transaction),
-    if (newTransaction case final newTransaction?)
-      'newTransaction': newTransaction.toJson(),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'structuredPipeline': ?structuredPipeline?.toJson(),
+    if (transaction case final $1?) 'transaction': encodeBytes($1),
+    'newTransaction': ?newTransaction?.toJson(),
+    'readTime': ?readTime?.toJson(),
+    if (autoCommitTransaction.isNotDefault)
+      'autoCommitTransaction': autoCommitTransaction,
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -2957,6 +4021,7 @@ final class ExecutePipelineRequest extends ProtoMessage {
     final $contents = [
       'database=$database',
       if (transaction != null) 'transaction=$transaction',
+      'autoCommitTransaction=$autoCommitTransaction',
     ].join(',');
     return 'ExecutePipelineRequest(${$contents})';
   }
@@ -2999,7 +4064,7 @@ final class ExecutePipelineResponse extends ProtoMessage {
   /// If the query returns no results, a response with `execution_time` and no
   /// `results` will be sent, and this represents the time at which the operation
   /// was run.
-  final Timestamp? executionTime;
+  final WktTimestamp? executionTime;
 
   /// Query explain stats.
   ///
@@ -3031,7 +4096,7 @@ final class ExecutePipelineResponse extends ProtoMessage {
       },
       executionTime: switch (json['executionTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       explainStats: switch (json['explainStats']) {
         null => null,
@@ -3044,10 +4109,8 @@ final class ExecutePipelineResponse extends ProtoMessage {
   Object toJson() => {
     if (transaction.isNotDefault) 'transaction': encodeBytes(transaction),
     if (results.isNotDefault) 'results': [for (final i in results) i.toJson()],
-    if (executionTime case final executionTime?)
-      'executionTime': executionTime.toJson(),
-    if (explainStats case final explainStats?)
-      'explainStats': explainStats.toJson(),
+    'executionTime': ?executionTime?.toJson(),
+    'explainStats': ?explainStats?.toJson(),
   };
 
   @override
@@ -3090,11 +4153,14 @@ final class RunAggregationQueryRequest extends ProtoMessage {
   /// This must be a microsecond precision timestamp within the past one hour,
   /// or if Point-in-Time Recovery is enabled, can additionally be a whole
   /// minute timestamp within the past 7 days.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   /// Optional. Explain options for the query. If set, additional query
   /// statistics will be returned. If not, only query results will be returned.
   final ExplainOptions? explainOptions;
+
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
 
   RunAggregationQueryRequest({
     required this.parent,
@@ -3103,6 +4169,7 @@ final class RunAggregationQueryRequest extends ProtoMessage {
     this.newTransaction,
     this.readTime,
     this.explainOptions,
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory RunAggregationQueryRequest.fromJson(Object? j) {
@@ -3126,11 +4193,15 @@ final class RunAggregationQueryRequest extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       explainOptions: switch (json['explainOptions']) {
         null => null,
         Object $1 => ExplainOptions.fromJson($1),
+      },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
       },
     );
   }
@@ -3138,15 +4209,12 @@ final class RunAggregationQueryRequest extends ProtoMessage {
   @override
   Object toJson() => {
     'parent': parent,
-    if (structuredAggregationQuery case final structuredAggregationQuery?)
-      'structuredAggregationQuery': structuredAggregationQuery.toJson(),
-    if (transaction case final transaction?)
-      'transaction': encodeBytes(transaction),
-    if (newTransaction case final newTransaction?)
-      'newTransaction': newTransaction.toJson(),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
-    if (explainOptions case final explainOptions?)
-      'explainOptions': explainOptions.toJson(),
+    'structuredAggregationQuery': ?structuredAggregationQuery?.toJson(),
+    if (transaction case final $1?) 'transaction': encodeBytes($1),
+    'newTransaction': ?newTransaction?.toJson(),
+    'readTime': ?readTime?.toJson(),
+    'explainOptions': ?explainOptions?.toJson(),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -3184,7 +4252,7 @@ final class RunAggregationQueryResponse extends ProtoMessage {
   /// If the query returns no results, a response with `read_time` and no
   /// `result` will be sent, and this represents the time at which the query
   /// was run.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   /// Query explain metrics. This is only present when the
   /// `RunAggregationQueryRequest.explain_options`
@@ -3212,7 +4280,7 @@ final class RunAggregationQueryResponse extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       explainMetrics: switch (json['explainMetrics']) {
         null => null,
@@ -3223,11 +4291,10 @@ final class RunAggregationQueryResponse extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (result case final result?) 'result': result.toJson(),
+    'result': ?result?.toJson(),
     if (transaction.isNotDefault) 'transaction': encodeBytes(transaction),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
-    if (explainMetrics case final explainMetrics?)
-      'explainMetrics': explainMetrics.toJson(),
+    'readTime': ?readTime?.toJson(),
+    'explainMetrics': ?explainMetrics?.toJson(),
   };
 
   @override
@@ -3294,7 +4361,10 @@ final class PartitionQueryRequest extends ProtoMessage {
   /// This must be a microsecond precision timestamp within the past one hour,
   /// or if Point-in-Time Recovery is enabled, can additionally be a whole
   /// minute timestamp within the past 7 days.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
+
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
 
   PartitionQueryRequest({
     required this.parent,
@@ -3303,6 +4373,7 @@ final class PartitionQueryRequest extends ProtoMessage {
     this.pageToken = '',
     this.pageSize = 0,
     this.readTime,
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory PartitionQueryRequest.fromJson(Object? j) {
@@ -3330,7 +4401,11 @@ final class PartitionQueryRequest extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
+      },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
       },
     );
   }
@@ -3338,13 +4413,13 @@ final class PartitionQueryRequest extends ProtoMessage {
   @override
   Object toJson() => {
     'parent': parent,
-    if (structuredQuery case final structuredQuery?)
-      'structuredQuery': structuredQuery.toJson(),
+    'structuredQuery': ?structuredQuery?.toJson(),
     if (partitionCount.isNotDefault)
       'partitionCount': partitionCount.toString(),
     if (pageToken.isNotDefault) 'pageToken': pageToken,
     if (pageSize.isNotDefault) 'pageSize': pageSize,
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'readTime': ?readTime?.toJson(),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -3471,12 +4546,16 @@ final class WriteRequest extends ProtoMessage {
   /// Labels associated with this write request.
   final Map<String, String> labels;
 
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
+
   WriteRequest({
     required this.database,
     this.streamId = '',
     this.writes = const [],
     Uint8List? streamToken,
     this.labels = const {},
+    this.requestOptions,
   }) : streamToken = streamToken ?? Uint8List(0),
        super(fullyQualifiedName);
 
@@ -3508,6 +4587,10 @@ final class WriteRequest extends ProtoMessage {
         },
         _ => throw const FormatException('"labels" is not an object'),
       },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
+      },
     );
   }
 
@@ -3518,6 +4601,7 @@ final class WriteRequest extends ProtoMessage {
     if (writes.isNotDefault) 'writes': [for (final i in writes) i.toJson()],
     if (streamToken.isNotDefault) 'streamToken': encodeBytes(streamToken),
     if (labels.isNotDefault) 'labels': labels,
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -3553,7 +4637,7 @@ final class WriteResponse extends ProtoMessage {
 
   /// The time at which the commit occurred. Any read with an equal or greater
   /// `read_time` is guaranteed to see the effects of the write.
-  final Timestamp? commitTime;
+  final WktTimestamp? commitTime;
 
   WriteResponse({
     this.streamId = '',
@@ -3581,7 +4665,7 @@ final class WriteResponse extends ProtoMessage {
       },
       commitTime: switch (json['commitTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -3592,7 +4676,7 @@ final class WriteResponse extends ProtoMessage {
     if (streamToken.isNotDefault) 'streamToken': encodeBytes(streamToken),
     if (writeResults.isNotDefault)
       'writeResults': [for (final i in writeResults) i.toJson()],
-    if (commitTime case final commitTime?) 'commitTime': commitTime.toJson(),
+    'commitTime': ?commitTime?.toJson(),
   };
 
   @override
@@ -3622,11 +4706,15 @@ final class ListenRequest extends ProtoMessage {
   /// Labels associated with this target change.
   final Map<String, String> labels;
 
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
+
   ListenRequest({
     required this.database,
     this.addTarget,
     this.removeTarget,
     this.labels = const {},
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory ListenRequest.fromJson(Object? j) {
@@ -3652,15 +4740,20 @@ final class ListenRequest extends ProtoMessage {
         },
         _ => throw const FormatException('"labels" is not an object'),
       },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
+      },
     );
   }
 
   @override
   Object toJson() => {
     'database': database,
-    if (addTarget case final addTarget?) 'addTarget': addTarget.toJson(),
-    if (removeTarget case final removeTarget?) 'removeTarget': removeTarget,
+    'addTarget': ?addTarget?.toJson(),
+    'removeTarget': ?removeTarget,
     if (labels.isNotDefault) 'labels': labels,
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -3733,15 +4826,11 @@ final class ListenResponse extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (targetChange case final targetChange?)
-      'targetChange': targetChange.toJson(),
-    if (documentChange case final documentChange?)
-      'documentChange': documentChange.toJson(),
-    if (documentDelete case final documentDelete?)
-      'documentDelete': documentDelete.toJson(),
-    if (documentRemove case final documentRemove?)
-      'documentRemove': documentRemove.toJson(),
-    if (filter case final filter?) 'filter': filter.toJson(),
+    'targetChange': ?targetChange?.toJson(),
+    'documentChange': ?documentChange?.toJson(),
+    'documentDelete': ?documentDelete?.toJson(),
+    'documentRemove': ?documentRemove?.toJson(),
+    'filter': ?filter?.toJson(),
   };
 
   @override
@@ -3767,7 +4856,7 @@ final class Target extends ProtoMessage {
   /// Start listening after a specific `read_time`.
   ///
   /// The client must know the state of matching documents at this time.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   /// The target ID that identifies the target on the stream. Must be a positive
   /// number and non-zero.
@@ -3797,7 +4886,7 @@ final class Target extends ProtoMessage {
   /// This value is only relevant when a `resume_type` is provided. This value
   /// being present and greater than zero signals that the client wants
   /// `ExistenceFilter.unchanged_names` to be included in the response.
-  final Int32Value? expectedCount;
+  final WktInt32Value? expectedCount;
 
   Target({
     this.query,
@@ -3826,7 +4915,7 @@ final class Target extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       targetId: switch (json['targetId']) {
         null => 0,
@@ -3838,22 +4927,20 @@ final class Target extends ProtoMessage {
       },
       expectedCount: switch (json['expectedCount']) {
         null => null,
-        Object $1 => Int32Value.fromJson($1),
+        Object $1 => WktInt32Value.fromJson($1),
       },
     );
   }
 
   @override
   Object toJson() => {
-    if (query case final query?) 'query': query.toJson(),
-    if (documents case final documents?) 'documents': documents.toJson(),
-    if (resumeToken case final resumeToken?)
-      'resumeToken': encodeBytes(resumeToken),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'query': ?query?.toJson(),
+    'documents': ?documents?.toJson(),
+    if (resumeToken case final $1?) 'resumeToken': encodeBytes($1),
+    'readTime': ?readTime?.toJson(),
     if (targetId.isNotDefault) 'targetId': targetId,
     if (once.isNotDefault) 'once': once,
-    if (expectedCount case final expectedCount?)
-      'expectedCount': expectedCount.toJson(),
+    'expectedCount': ?expectedCount?.toJson(),
   };
 
   @override
@@ -3935,8 +5022,7 @@ final class Target_QueryTarget extends ProtoMessage {
   @override
   Object toJson() => {
     if (parent.isNotDefault) 'parent': parent,
-    if (structuredQuery case final structuredQuery?)
-      'structuredQuery': structuredQuery.toJson(),
+    'structuredQuery': ?structuredQuery?.toJson(),
   };
 
   @override
@@ -3979,7 +5065,7 @@ final class TargetChange extends ProtoMessage {
   ///
   /// For a given stream, `read_time` is guaranteed to be monotonically
   /// increasing.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   TargetChange({
     this.targetChangeType = TargetChange_TargetChangeType.$default,
@@ -4012,7 +5098,7 @@ final class TargetChange extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -4022,9 +5108,9 @@ final class TargetChange extends ProtoMessage {
     if (targetChangeType.isNotDefault)
       'targetChangeType': targetChangeType.toJson(),
     if (targetIds.isNotDefault) 'targetIds': targetIds,
-    if (cause case final cause?) 'cause': cause.toJson(),
+    'cause': ?cause?.toJson(),
     if (resumeToken.isNotDefault) 'resumeToken': encodeBytes(resumeToken),
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'readTime': ?readTime?.toJson(),
   };
 
   @override
@@ -4089,6 +5175,9 @@ final class ListCollectionIdsRequest extends ProtoMessage {
   /// `projects/{project_id}/databases/{database_id}/documents/{document_path}`.
   /// For example:
   /// `projects/my-project/databases/my-database/documents/chatrooms/my-chatroom`
+  ///
+  /// Use `projects/{project_id}/databases/{database_id}/documents` to list
+  /// top-level collections.
   final String parent;
 
   /// The maximum number of results to return.
@@ -4103,13 +5192,17 @@ final class ListCollectionIdsRequest extends ProtoMessage {
   /// This must be a microsecond precision timestamp within the past one hour,
   /// or if Point-in-Time Recovery is enabled, can additionally be a whole
   /// minute timestamp within the past 7 days.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
+
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
 
   ListCollectionIdsRequest({
     required this.parent,
     this.pageSize = 0,
     this.pageToken = '',
     this.readTime,
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory ListCollectionIdsRequest.fromJson(Object? j) {
@@ -4129,7 +5222,11 @@ final class ListCollectionIdsRequest extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
+      },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
       },
     );
   }
@@ -4139,7 +5236,8 @@ final class ListCollectionIdsRequest extends ProtoMessage {
     'parent': parent,
     if (pageSize.isNotDefault) 'pageSize': pageSize,
     if (pageToken.isNotDefault) 'pageToken': pageToken,
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'readTime': ?readTime?.toJson(),
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -4218,10 +5316,14 @@ final class BatchWriteRequest extends ProtoMessage {
   /// Labels associated with this batch write.
   final Map<String, String> labels;
 
+  /// Optional. Any additional options for the request.
+  final RequestOptions? requestOptions;
+
   BatchWriteRequest({
     required this.database,
     this.writes = const [],
     this.labels = const {},
+    this.requestOptions,
   }) : super(fullyQualifiedName);
 
   factory BatchWriteRequest.fromJson(Object? j) {
@@ -4244,6 +5346,10 @@ final class BatchWriteRequest extends ProtoMessage {
         },
         _ => throw const FormatException('"labels" is not an object'),
       },
+      requestOptions: switch (json['requestOptions']) {
+        null => null,
+        Object $1 => RequestOptions.fromJson($1),
+      },
     );
   }
 
@@ -4252,6 +5358,7 @@ final class BatchWriteRequest extends ProtoMessage {
     'database': database,
     if (writes.isNotDefault) 'writes': [for (final i in writes) i.toJson()],
     if (labels.isNotDefault) 'labels': labels,
+    'requestOptions': ?requestOptions?.toJson(),
   };
 
   @override
@@ -4347,7 +5454,7 @@ final class StructuredPipeline extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (pipeline case final pipeline?) 'pipeline': pipeline.toJson(),
+    'pipeline': ?pipeline?.toJson(),
     if (options.isNotDefault)
       'options': {for (final e in options.entries) e.key: e.value.toJson()},
   };
@@ -4385,9 +5492,12 @@ final class StructuredQuery extends ProtoMessage {
 
   /// The order to apply to the query results.
   ///
-  /// Firestore allows callers to provide a full ordering, a partial ordering, or
-  /// no ordering at all. In all cases, Firestore guarantees a stable ordering
-  /// through the following rules:
+  /// Callers can provide a full ordering, a partial ordering, or no ordering at
+  /// all. While Firestore will always respect the provided order, the behavior
+  /// for queries without a full ordering is different per database edition:
+  ///
+  /// In Standard edition, Firestore guarantees a stable ordering through the
+  /// following rules:
   ///
   ///  * The `order_by` is required to reference all fields used with an
   ///    inequality filter.
@@ -4403,6 +5513,13 @@ final class StructuredQuery extends ProtoMessage {
   ///  * `WHERE a > 1` becomes `WHERE a > 1 ORDER BY a ASC, __name__ ASC`
   ///  * `WHERE __name__ > ... AND a > 1` becomes
   ///     `WHERE __name__ > ... AND a > 1 ORDER BY a ASC, __name__ ASC`
+  ///
+  /// In Enterprise edition, Firestore does not guarantee a stable ordering.
+  /// Instead it will pick the most efficient ordering based on the indexes
+  /// available at the time of query execution. This will result in a different
+  /// ordering for queries that are otherwise identical. To ensure a stable
+  /// ordering, always include a unique field in the `order_by` clause, such as
+  /// `__name__`.
   final List<StructuredQuery_Order> orderBy;
 
   /// A potential prefix of a position in the result set to start the query at.
@@ -4466,7 +5583,7 @@ final class StructuredQuery extends ProtoMessage {
   /// Requires:
   ///
   /// * The value must be greater than or equal to zero if specified.
-  final Int32Value? limit;
+  final WktInt32Value? limit;
 
   /// Optional. A potential nearest neighbors search.
   ///
@@ -4526,7 +5643,7 @@ final class StructuredQuery extends ProtoMessage {
       },
       limit: switch (json['limit']) {
         null => null,
-        Object $1 => Int32Value.fromJson($1),
+        Object $1 => WktInt32Value.fromJson($1),
       },
       findNearest: switch (json['findNearest']) {
         null => null,
@@ -4537,16 +5654,15 @@ final class StructuredQuery extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (select case final select?) 'select': select.toJson(),
+    'select': ?select?.toJson(),
     if (from.isNotDefault) 'from': [for (final i in from) i.toJson()],
-    if (where case final where?) 'where': where.toJson(),
+    'where': ?where?.toJson(),
     if (orderBy.isNotDefault) 'orderBy': [for (final i in orderBy) i.toJson()],
-    if (startAt case final startAt?) 'startAt': startAt.toJson(),
-    if (endAt case final endAt?) 'endAt': endAt.toJson(),
+    'startAt': ?startAt?.toJson(),
+    'endAt': ?endAt?.toJson(),
     if (offset.isNotDefault) 'offset': offset,
-    if (limit case final limit?) 'limit': limit.toJson(),
-    if (findNearest case final findNearest?)
-      'findNearest': findNearest.toJson(),
+    'limit': ?limit?.toJson(),
+    'findNearest': ?findNearest?.toJson(),
   };
 
   @override
@@ -4645,12 +5761,9 @@ final class StructuredQuery_Filter extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (compositeFilter case final compositeFilter?)
-      'compositeFilter': compositeFilter.toJson(),
-    if (fieldFilter case final fieldFilter?)
-      'fieldFilter': fieldFilter.toJson(),
-    if (unaryFilter case final unaryFilter?)
-      'unaryFilter': unaryFilter.toJson(),
+    'compositeFilter': ?compositeFilter?.toJson(),
+    'fieldFilter': ?fieldFilter?.toJson(),
+    'unaryFilter': ?unaryFilter?.toJson(),
   };
 
   @override
@@ -4774,9 +5887,9 @@ final class StructuredQuery_FieldFilter extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (field case final field?) 'field': field.toJson(),
+    'field': ?field?.toJson(),
     if (op.isNotDefault) 'op': op.toJson(),
-    if (value case final value?) 'value': value.toJson(),
+    'value': ?value?.toJson(),
   };
 
   @override
@@ -4922,7 +6035,7 @@ final class StructuredQuery_UnaryFilter extends ProtoMessage {
   @override
   Object toJson() => {
     if (op.isNotDefault) 'op': op.toJson(),
-    if (field case final field?) 'field': field.toJson(),
+    'field': ?field?.toJson(),
   };
 
   @override
@@ -5007,7 +6120,7 @@ final class StructuredQuery_Order extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (field case final field?) 'field': field.toJson(),
+    'field': ?field?.toJson(),
     if (direction.isNotDefault) 'direction': direction.toJson(),
   };
 
@@ -5113,7 +6226,7 @@ final class StructuredQuery_FindNearest extends ProtoMessage {
 
   /// Required. The number of nearest neighbors to return. Must be a positive
   /// integer of no more than 1000.
-  final Int32Value? limit;
+  final WktInt32Value? limit;
 
   /// Optional. Optional name of the field to output the result of the vector
   /// distance calculation. Must conform to [document field
@@ -5128,7 +6241,7 @@ final class StructuredQuery_FindNearest extends ProtoMessage {
   ///
   /// * For EUCLIDEAN, COSINE: `WHERE distance <= distance_threshold`
   /// * For DOT_PRODUCT:       `WHERE distance >= distance_threshold`
-  final DoubleValue? distanceThreshold;
+  final WktDoubleValue? distanceThreshold;
 
   StructuredQuery_FindNearest({
     required this.vectorField,
@@ -5156,7 +6269,7 @@ final class StructuredQuery_FindNearest extends ProtoMessage {
       },
       limit: switch (json['limit']) {
         null => null,
-        Object $1 => Int32Value.fromJson($1),
+        Object $1 => WktInt32Value.fromJson($1),
       },
       distanceResultField: switch (json['distanceResultField']) {
         null => '',
@@ -5164,23 +6277,20 @@ final class StructuredQuery_FindNearest extends ProtoMessage {
       },
       distanceThreshold: switch (json['distanceThreshold']) {
         null => null,
-        Object $1 => DoubleValue.fromJson($1),
+        Object $1 => WktDoubleValue.fromJson($1),
       },
     );
   }
 
   @override
   Object toJson() => {
-    if (vectorField case final vectorField?)
-      'vectorField': vectorField.toJson(),
-    if (queryVector case final queryVector?)
-      'queryVector': queryVector.toJson(),
+    'vectorField': ?vectorField?.toJson(),
+    'queryVector': ?queryVector?.toJson(),
     'distanceMeasure': distanceMeasure.toJson(),
-    if (limit case final limit?) 'limit': limit.toJson(),
+    'limit': ?limit?.toJson(),
     if (distanceResultField.isNotDefault)
       'distanceResultField': distanceResultField,
-    if (distanceThreshold case final distanceThreshold?)
-      'distanceThreshold': distanceThreshold.toJson(),
+    'distanceThreshold': ?distanceThreshold?.toJson(),
   };
 
   @override
@@ -5309,8 +6419,7 @@ final class StructuredAggregationQuery extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (structuredQuery case final structuredQuery?)
-      'structuredQuery': structuredQuery.toJson(),
+    'structuredQuery': ?structuredQuery?.toJson(),
     if (aggregations.isNotDefault)
       'aggregations': [for (final i in aggregations) i.toJson()],
   };
@@ -5401,9 +6510,9 @@ final class StructuredAggregationQuery_Aggregation extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (count case final count?) 'count': count.toJson(),
-    if (sum case final sum?) 'sum': sum.toJson(),
-    if (avg case final avg?) 'avg': avg.toJson(),
+    'count': ?count?.toJson(),
+    'sum': ?sum?.toJson(),
+    'avg': ?avg?.toJson(),
     if (alias.isNotDefault) 'alias': alias,
   };
 
@@ -5439,7 +6548,7 @@ final class StructuredAggregationQuery_Aggregation_Count extends ProtoMessage {
   /// Requires:
   ///
   /// * Must be greater than zero when present.
-  final Int64Value? upTo;
+  final WktInt64Value? upTo;
 
   StructuredAggregationQuery_Aggregation_Count({this.upTo})
     : super(fullyQualifiedName);
@@ -5449,13 +6558,13 @@ final class StructuredAggregationQuery_Aggregation_Count extends ProtoMessage {
     return StructuredAggregationQuery_Aggregation_Count(
       upTo: switch (json['upTo']) {
         null => null,
-        Object $1 => Int64Value.fromJson($1),
+        Object $1 => WktInt64Value.fromJson($1),
       },
     );
   }
 
   @override
-  Object toJson() => {if (upTo case final upTo?) 'upTo': upTo.toJson()};
+  Object toJson() => {'upTo': ?upTo?.toJson()};
 
   @override
   String toString() => 'Count()';
@@ -5503,7 +6612,7 @@ final class StructuredAggregationQuery_Aggregation_Sum extends ProtoMessage {
   }
 
   @override
-  Object toJson() => {if (field case final field?) 'field': field.toJson()};
+  Object toJson() => {'field': ?field?.toJson()};
 
   @override
   String toString() => 'Sum()';
@@ -5541,7 +6650,7 @@ final class StructuredAggregationQuery_Aggregation_Avg extends ProtoMessage {
   }
 
   @override
-  Object toJson() => {if (field case final field?) 'field': field.toJson()};
+  Object toJson() => {'field': ?field?.toJson()};
 
   @override
   String toString() => 'Avg()';
@@ -5658,10 +6767,8 @@ final class ExplainMetrics extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (planSummary case final planSummary?)
-      'planSummary': planSummary.toJson(),
-    if (executionStats case final executionStats?)
-      'executionStats': executionStats.toJson(),
+    'planSummary': ?planSummary?.toJson(),
+    'executionStats': ?executionStats?.toJson(),
   };
 
   @override
@@ -5677,7 +6784,7 @@ final class PlanSummary extends ProtoMessage {
   ///    {"query_scope": "Collection", "properties": "(foo ASC, __name__ ASC)"},
   ///    {"query_scope": "Collection", "properties": "(bar ASC, __name__ ASC)"}
   ///  ]
-  final List<Struct> indexesUsed;
+  final List<WktStruct> indexesUsed;
 
   PlanSummary({this.indexesUsed = const []}) : super(fullyQualifiedName);
 
@@ -5686,7 +6793,7 @@ final class PlanSummary extends ProtoMessage {
     return PlanSummary(
       indexesUsed: switch (json['indexesUsed']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Struct.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktStruct.fromJson(i)],
         _ => throw const FormatException('"indexesUsed" is not a list'),
       },
     );
@@ -5711,7 +6818,7 @@ final class ExecutionStats extends ProtoMessage {
   final int resultsReturned;
 
   /// Total time to execute the query in the backend.
-  final Duration? executionDuration;
+  final WktDuration? executionDuration;
 
   /// Total billable read operations.
   final int readOperations;
@@ -5728,7 +6835,7 @@ final class ExecutionStats extends ProtoMessage {
   ///       "min_query_cost": "0"
   ///    }
   ///  }
-  final Struct? debugStats;
+  final WktStruct? debugStats;
 
   ExecutionStats({
     this.resultsReturned = 0,
@@ -5746,7 +6853,7 @@ final class ExecutionStats extends ProtoMessage {
       },
       executionDuration: switch (json['executionDuration']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       readOperations: switch (json['readOperations']) {
         null => 0,
@@ -5754,7 +6861,7 @@ final class ExecutionStats extends ProtoMessage {
       },
       debugStats: switch (json['debugStats']) {
         null => null,
-        Object $1 => Struct.fromJson($1),
+        Object $1 => WktStruct.fromJson($1),
       },
     );
   }
@@ -5763,11 +6870,10 @@ final class ExecutionStats extends ProtoMessage {
   Object toJson() => {
     if (resultsReturned.isNotDefault)
       'resultsReturned': resultsReturned.toString(),
-    if (executionDuration case final executionDuration?)
-      'executionDuration': executionDuration.toJson(),
+    'executionDuration': ?executionDuration?.toJson(),
     if (readOperations.isNotDefault)
       'readOperations': readOperations.toString(),
-    if (debugStats case final debugStats?) 'debugStats': debugStats.toJson(),
+    'debugStats': ?debugStats?.toJson(),
   };
 
   @override
@@ -5862,14 +6968,13 @@ final class Write extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (update case final update?) 'update': update.toJson(),
-    if (delete case final delete?) 'delete': delete,
-    if (transform case final transform?) 'transform': transform.toJson(),
-    if (updateMask case final updateMask?) 'updateMask': updateMask.toJson(),
+    'update': ?update?.toJson(),
+    'delete': ?delete,
+    'transform': ?transform?.toJson(),
+    'updateMask': ?updateMask?.toJson(),
     if (updateTransforms.isNotDefault)
       'updateTransforms': [for (final i in updateTransforms) i.toJson()],
-    if (currentDocument case final currentDocument?)
-      'currentDocument': currentDocument.toJson(),
+    'currentDocument': ?currentDocument?.toJson(),
   };
 
   @override
@@ -6052,15 +7157,12 @@ final class DocumentTransform_FieldTransform extends ProtoMessage {
   @override
   Object toJson() => {
     if (fieldPath.isNotDefault) 'fieldPath': fieldPath,
-    if (setToServerValue case final setToServerValue?)
-      'setToServerValue': setToServerValue.toJson(),
-    if (increment case final increment?) 'increment': increment.toJson(),
-    if (maximum case final maximum?) 'maximum': maximum.toJson(),
-    if (minimum case final minimum?) 'minimum': minimum.toJson(),
-    if (appendMissingElements case final appendMissingElements?)
-      'appendMissingElements': appendMissingElements.toJson(),
-    if (removeAllFromArray case final removeAllFromArray?)
-      'removeAllFromArray': removeAllFromArray.toJson(),
+    'setToServerValue': ?setToServerValue?.toJson(),
+    'increment': ?increment?.toJson(),
+    'maximum': ?maximum?.toJson(),
+    'minimum': ?minimum?.toJson(),
+    'appendMissingElements': ?appendMissingElements?.toJson(),
+    'removeAllFromArray': ?removeAllFromArray?.toJson(),
   };
 
   @override
@@ -6109,7 +7211,7 @@ final class WriteResult extends ProtoMessage {
   ///
   /// If the write did not actually change the document, this will be the
   /// previous update_time.
-  final Timestamp? updateTime;
+  final WktTimestamp? updateTime;
 
   /// The results of applying each
   /// `DocumentTransform.FieldTransform`,
@@ -6124,7 +7226,7 @@ final class WriteResult extends ProtoMessage {
     return WriteResult(
       updateTime: switch (json['updateTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       transformResults: switch (json['transformResults']) {
         null => [],
@@ -6136,7 +7238,7 @@ final class WriteResult extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (updateTime case final updateTime?) 'updateTime': updateTime.toJson(),
+    'updateTime': ?updateTime?.toJson(),
     if (transformResults.isNotDefault)
       'transformResults': [for (final i in transformResults) i.toJson()],
   };
@@ -6195,7 +7297,7 @@ final class DocumentChange extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (document case final document?) 'document': document.toJson(),
+    'document': ?document?.toJson(),
     if (targetIds.isNotDefault) 'targetIds': targetIds,
     if (removedTargetIds.isNotDefault) 'removedTargetIds': removedTargetIds,
   };
@@ -6225,7 +7327,7 @@ final class DocumentDelete extends ProtoMessage {
   /// The read timestamp at which the delete was observed.
   ///
   /// Greater or equal to the `commit_time` of the delete.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   DocumentDelete({
     this.document = '',
@@ -6247,7 +7349,7 @@ final class DocumentDelete extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -6256,7 +7358,7 @@ final class DocumentDelete extends ProtoMessage {
   Object toJson() => {
     if (document.isNotDefault) 'document': document,
     if (removedTargetIds.isNotDefault) 'removedTargetIds': removedTargetIds,
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'readTime': ?readTime?.toJson(),
   };
 
   @override
@@ -6289,7 +7391,7 @@ final class DocumentRemove extends ProtoMessage {
   /// The read timestamp at which the remove was observed.
   ///
   /// Greater or equal to the `commit_time` of the change/delete/remove.
-  final Timestamp? readTime;
+  final WktTimestamp? readTime;
 
   DocumentRemove({
     this.document = '',
@@ -6311,7 +7413,7 @@ final class DocumentRemove extends ProtoMessage {
       },
       readTime: switch (json['readTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
     );
   }
@@ -6320,7 +7422,7 @@ final class DocumentRemove extends ProtoMessage {
   Object toJson() => {
     if (document.isNotDefault) 'document': document,
     if (removedTargetIds.isNotDefault) 'removedTargetIds': removedTargetIds,
-    if (readTime case final readTime?) 'readTime': readTime.toJson(),
+    'readTime': ?readTime?.toJson(),
   };
 
   @override
@@ -6388,8 +7490,7 @@ final class ExistenceFilter extends ProtoMessage {
   Object toJson() => {
     if (targetId.isNotDefault) 'targetId': targetId,
     if (count.isNotDefault) 'count': count,
-    if (unchangedNames case final unchangedNames?)
-      'unchangedNames': unchangedNames.toJson(),
+    'unchangedNames': ?unchangedNames?.toJson(),
   };
 
   @override

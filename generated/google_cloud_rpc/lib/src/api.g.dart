@@ -19,7 +19,6 @@
 /// Defines RPC types.
 library;
 
-// ignore_for_file: avoid_unused_constructor_parameters
 // ignore_for_file: camel_case_types
 // ignore_for_file: comment_references
 // ignore_for_file: constant_identifier_names
@@ -27,7 +26,6 @@ library;
 // ignore_for_file: lines_longer_than_80_chars
 // ignore_for_file: non_constant_identifier_names
 // ignore_for_file: unintended_html_in_doc_comment
-// ignore_for_file: use_null_aware_elements
 
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
@@ -143,7 +141,7 @@ final class RetryInfo extends ProtoMessage {
   static const String fullyQualifiedName = 'google.rpc.RetryInfo';
 
   /// Clients should wait at least this long between retrying the same request.
-  final Duration? retryDelay;
+  final WktDuration? retryDelay;
 
   RetryInfo({this.retryDelay}) : super(fullyQualifiedName);
 
@@ -152,15 +150,13 @@ final class RetryInfo extends ProtoMessage {
     return RetryInfo(
       retryDelay: switch (json['retryDelay']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
     );
   }
 
   @override
-  Object toJson() => {
-    if (retryDelay case final retryDelay?) 'retryDelay': retryDelay.toJson(),
-  };
+  Object toJson() => {'retryDelay': ?retryDelay?.toJson()};
 
   @override
   String toString() => 'RetryInfo()';
@@ -395,8 +391,7 @@ final class QuotaFailure_Violation extends ProtoMessage {
     if (quotaId.isNotDefault) 'quotaId': quotaId,
     if (quotaDimensions.isNotDefault) 'quotaDimensions': quotaDimensions,
     if (quotaValue.isNotDefault) 'quotaValue': quotaValue.toString(),
-    if (futureQuotaValue case final futureQuotaValue?)
-      'futureQuotaValue': futureQuotaValue.toString(),
+    'futureQuotaValue': ?futureQuotaValue?.toString(),
   };
 
   @override
@@ -576,17 +571,17 @@ final class BadRequest_FieldViolation extends ProtoMessage {
   /// In this example, in proto `field` could take one of the following values:
   ///
   /// * `full_name` for a violation in the `full_name` value
-  /// * `email_addresses[1].email` for a violation in the `email` field of the
+  /// * `email_addresses[0].email` for a violation in the `email` field of the
   ///   first `email_addresses` message
-  /// * `email_addresses[3].type[2]` for a violation in the second `type`
+  /// * `email_addresses[2].type[1]` for a violation in the second `type`
   ///   value in the third `email_addresses` message.
   ///
   /// In JSON, the same values are represented as:
   ///
   /// * `fullName` for a violation in the `fullName` value
-  /// * `emailAddresses[1].email` for a violation in the `email` field of the
+  /// * `emailAddresses[0].email` for a violation in the `email` field of the
   ///   first `emailAddresses` message
-  /// * `emailAddresses[3].type[2]` for a violation in the second `type`
+  /// * `emailAddresses[2].type[1]` for a violation in the second `type`
   ///   value in the third `emailAddresses` message.
   final String field;
 
@@ -639,8 +634,7 @@ final class BadRequest_FieldViolation extends ProtoMessage {
     if (field.isNotDefault) 'field': field,
     if (description.isNotDefault) 'description': description,
     if (reason.isNotDefault) 'reason': reason,
-    if (localizedMessage case final localizedMessage?)
-      'localizedMessage': localizedMessage.toJson(),
+    'localizedMessage': ?localizedMessage?.toJson(),
   };
 
   @override
@@ -1080,7 +1074,7 @@ final class Status extends ProtoMessage {
 
   /// A list of messages that carry the error details.  There is a common set of
   /// message types for APIs to use.
-  final List<Any> details;
+  final List<WktAny> details;
 
   Status({this.code = 0, this.message = '', this.details = const []})
     : super(fullyQualifiedName);
@@ -1098,7 +1092,7 @@ final class Status extends ProtoMessage {
       },
       details: switch (json['details']) {
         null => [],
-        List<Object?> $1 => [for (final i in $1) Any.fromJson(i)],
+        List<Object?> $1 => [for (final i in $1) WktAny.fromJson(i)],
         _ => throw const FormatException('"details" is not a list'),
       },
     );

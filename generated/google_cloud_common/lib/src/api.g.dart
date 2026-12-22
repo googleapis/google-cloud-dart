@@ -16,10 +16,9 @@
 
 /// The Google Cloud client for the Common Operation Metadata type.
 ///
-/// Additional metadata for operations.
+/// Provides common protobuf definitions for APIs.
 library;
 
-// ignore_for_file: avoid_unused_constructor_parameters
 // ignore_for_file: camel_case_types
 // ignore_for_file: comment_references
 // ignore_for_file: constant_identifier_names
@@ -27,7 +26,6 @@ library;
 // ignore_for_file: lines_longer_than_80_chars
 // ignore_for_file: non_constant_identifier_names
 // ignore_for_file: unintended_html_in_doc_comment
-// ignore_for_file: use_null_aware_elements
 
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
@@ -38,10 +36,10 @@ final class OperationMetadata extends ProtoMessage {
       'google.cloud.common.OperationMetadata';
 
   /// Output only. The time the operation was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The time the operation finished running.
-  final Timestamp? endTime;
+  final WktTimestamp? endTime;
 
   /// Output only. Server-defined resource path for the target of the operation.
   final String target;
@@ -76,11 +74,11 @@ final class OperationMetadata extends ProtoMessage {
     return OperationMetadata(
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       endTime: switch (json['endTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       target: switch (json['target']) {
         null => '',
@@ -107,8 +105,8 @@ final class OperationMetadata extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (createTime case final createTime?) 'createTime': createTime.toJson(),
-    if (endTime case final endTime?) 'endTime': endTime.toJson(),
+    'createTime': ?createTime?.toJson(),
+    'endTime': ?endTime?.toJson(),
     if (target.isNotDefault) 'target': target,
     if (verb.isNotDefault) 'verb': verb,
     if (statusDetail.isNotDefault) 'statusDetail': statusDetail,

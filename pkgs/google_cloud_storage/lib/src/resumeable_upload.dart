@@ -19,13 +19,13 @@ import 'dart:typed_data';
 import 'package:convert/convert.dart';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:google_cloud_rpc/exceptions.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:http/http.dart' as http;
 import 'package:meta/meta.dart';
 
 import 'crc32c.dart';
 import 'object_metadata.dart';
 import 'object_metadata_json.dart';
-import 'retry.dart';
 
 // Upload chunk sizes must be a multiple of 256KiB.
 //
@@ -59,6 +59,7 @@ class ResumableUploadSink implements StreamSink<List<int>> {
   final _closedCompleter = Completer<ObjectMetadata>();
   final FutureOr<http.Client> _client;
   final RetryRunner _retry;
+  final FutureOr<Map<String, String>>? _headers;
 
   /// The metadata of the uploaded object.
   ///
@@ -106,6 +107,7 @@ class ResumableUploadSink implements StreamSink<List<int>> {
   ) async {
     final sessionUri = await _sessionUri;
     final client = await _client;
+    final resolvedHeaders = await _headers;
 
     var loopExpectedByte = _nextExpectedByte;
     var needsStatusCheck = false;
@@ -125,7 +127,7 @@ class ResumableUploadSink implements StreamSink<List<int>> {
           checkStatus = false;
           final statusRes = await client.put(
             sessionUri,
-            headers: {'Content-Range': 'bytes */*'},
+            headers: {'Content-Range': 'bytes */*', ...?resolvedHeaders},
           );
           if (statusRes.statusCode == 200 || statusRes.statusCode == 201) {
             return statusRes;
@@ -178,11 +180,14 @@ class ResumableUploadSink implements StreamSink<List<int>> {
         final size = isLast ? '$newEnd' : '*';
         final contentRange = 'bytes $range/$size';
 
-        final headers = {'Content-Range': contentRange};
         if (hashHeader != null) {
           assert(isLast);
-          headers['x-goog-hash'] = hashHeader;
         }
+        final headers = {
+          'Content-Range': contentRange,
+          'x-goog-hash': ?hashHeader,
+          ...?resolvedHeaders,
+        };
 
         final body = remainingBytes == 0
             ? const <int>[]
@@ -216,7 +221,7 @@ class ResumableUploadSink implements StreamSink<List<int>> {
           throw ServiceException.fromHttpResponse(res, res.body);
         }
       }
-    }, isIdempotent: true);
+    });
   }
 
   Future<void> _flush() async {
@@ -232,7 +237,12 @@ class ResumableUploadSink implements StreamSink<List<int>> {
     _nextExpectedByte += flushPoint;
   }
 
-  ResumableUploadSink._(this._client, this._locationResponse, this._retry);
+  ResumableUploadSink._(
+    this._client,
+    this._locationResponse,
+    this._retry, {
+    FutureOr<Map<String, String>>? headers,
+  }) : _headers = headers;
 
   @override
   void add(List<int> event) {
@@ -311,15 +321,20 @@ class ResumableUploadSink implements StreamSink<List<int>> {
 
 /// Upload an object using a [Sink].
 ///
-/// [isIdempotent] indicates whether the upload is idempotent (i.e. if
-/// `ifGenerationMatch` is set). Only idempotent uploads can be retried.
+/// [startRetry] retries the request that starts the upload session. Retrying
+/// it is only safe if the upload is idempotent (i.e. if `ifGenerationMatch`
+/// is set), so callers should pass [noRetry] otherwise.
+///
+/// [chunkRetry] retries uploading the data. That is always safe, because the
+/// upload resumes from the last byte that the server acknowledged.
 @internal
 ResumableUploadSink uploadFileStream(
   FutureOr<http.Client> client,
   Uri url, {
   ObjectMetadata? metadata,
-  required bool isIdempotent,
-  required RetryRunner retry,
+  FutureOr<Map<String, String>>? headers,
+  required RetryRunner startRetry,
+  required RetryRunner chunkRetry,
 }) {
   final md = switch (metadata) {
     ObjectMetadata(contentType: _?) => metadata,
@@ -333,18 +348,19 @@ ResumableUploadSink uploadFileStream(
 
   final body = jsonEncode(metadataJson);
 
-  final response = retry.run(() async {
+  final response = startRetry.run(() async {
     final resolvedClient = await client;
+    final resolvedHeaders = await headers;
     final res = await resolvedClient.post(
       url,
       body: body,
-      headers: {'Content-Type': 'application/json'},
+      headers: {'Content-Type': 'application/json', ...?resolvedHeaders},
     );
     if (res.statusCode < 200 || res.statusCode >= 300) {
       throw ServiceException.fromHttpResponse(res, res.body);
     }
     return res;
-  }, isIdempotent: isIdempotent);
+  });
 
-  return ResumableUploadSink._(client, response, retry);
+  return ResumableUploadSink._(client, response, chunkRetry, headers: headers);
 }

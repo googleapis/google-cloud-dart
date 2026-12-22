@@ -38,10 +38,10 @@ final class BucketAutoclass {
   final String? terminalStorageClass;
 
   /// The time at which the terminal storage class was updated.
-  final Timestamp? terminalStorageClassUpdateTime;
+  final WktTimestamp? terminalStorageClassUpdateTime;
 
   /// The time at which Autoclass was last enabled or disabled.
-  final Timestamp? toggleTime;
+  final WktTimestamp? toggleTime;
 
   BucketAutoclass({
     this.enabled,
@@ -60,8 +60,8 @@ final class BucketAutoclass {
   BucketAutoclass copyWith({
     bool? enabled,
     String? terminalStorageClass,
-    Timestamp? terminalStorageClassUpdateTime,
-    Timestamp? toggleTime,
+    WktTimestamp? terminalStorageClassUpdateTime,
+    WktTimestamp? toggleTime,
   }) => BucketAutoclass(
     enabled: enabled ?? this.enabled,
     terminalStorageClass: terminalStorageClass ?? this.terminalStorageClass,
@@ -476,7 +476,7 @@ final class UniformBucketLevelAccess {
   /// `false`.
   ///
   /// If the current time is after this deadline, the field is immutable.
-  final Timestamp? lockedTime;
+  final WktTimestamp? lockedTime;
 
   UniformBucketLevelAccess({this.enabled, this.lockedTime});
 
@@ -484,11 +484,13 @@ final class UniformBucketLevelAccess {
   String toString() =>
       'UniformBucketLevelAccess(enabled: $enabled, lockedTime: $lockedTime)';
 
-  UniformBucketLevelAccess copyWith({bool? enabled, Timestamp? lockedTime}) =>
-      UniformBucketLevelAccess(
-        enabled: enabled ?? this.enabled,
-        lockedTime: lockedTime ?? this.lockedTime,
-      );
+  UniformBucketLevelAccess copyWith({
+    bool? enabled,
+    WktTimestamp? lockedTime,
+  }) => UniformBucketLevelAccess(
+    enabled: enabled ?? this.enabled,
+    lockedTime: lockedTime ?? this.lockedTime,
+  );
 
   UniformBucketLevelAccess copyWithout({
     bool enabled = false,
@@ -936,7 +938,7 @@ final class BucketOwner {
 /// deleted or replaced.
 final class BucketRetentionPolicy {
   /// The time from which the retention policy was effective.
-  final Timestamp? effectiveTime;
+  final WktTimestamp? effectiveTime;
 
   /// Whether the retention policy is locked.
   ///
@@ -963,7 +965,7 @@ final class BucketRetentionPolicy {
       'isLocked: $isLocked, retentionPeriod: $retentionPeriod)';
 
   BucketRetentionPolicy copyWith({
-    Timestamp? effectiveTime,
+    WktTimestamp? effectiveTime,
     bool? isLocked,
     int? retentionPeriod,
   }) => BucketRetentionPolicy(
@@ -996,7 +998,7 @@ final class BucketSoftDeletePolicy {
   ///
   /// [effectiveTime] is updated whenever [retentionDurationSeconds] is
   /// increased.
-  final Timestamp? effectiveTime;
+  final WktTimestamp? effectiveTime;
 
   /// The period of time during which a soft-deleted object is retained and
   /// cannot be permanently deleted, in seconds.
@@ -1014,7 +1016,7 @@ final class BucketSoftDeletePolicy {
       'retentionDurationSeconds: $retentionDurationSeconds)';
 
   BucketSoftDeletePolicy copyWith({
-    Timestamp? effectiveTime,
+    WktTimestamp? effectiveTime,
     int? retentionDurationSeconds,
   }) => BucketSoftDeletePolicy(
     effectiveTime: effectiveTime ?? this.effectiveTime,
@@ -1173,7 +1175,7 @@ final class BucketMetadata {
   ///
   /// This time is always equal to or later than the latest `hardDeleteTime` of
   /// any soft-deleted object within the bucket.
-  final Timestamp? hardDeleteTime;
+  final WktTimestamp? hardDeleteTime;
 
   /// The kind of item this is. For buckets, this is always `storage#bucket`.
   final String? kind;
@@ -1246,7 +1248,7 @@ final class BucketMetadata {
   /// The time at which the bucket became [soft-deleted][].
   ///
   /// [soft-deleted]: https://docs.cloud.google.com/storage/docs/soft-delete
-  final Timestamp? softDeleteTime;
+  final WktTimestamp? softDeleteTime;
 
   /// The URI of this bucket.
   final Uri? selfLink;
@@ -1260,10 +1262,10 @@ final class BucketMetadata {
   final String? storageClass;
 
   /// The creation time of the bucket.
-  final Timestamp? timeCreated;
+  final WktTimestamp? timeCreated;
 
   /// The time at which the bucket's metadata or IAM policy was last updated
-  final Timestamp? updated;
+  final WktTimestamp? updated;
 
   /// The bucket's versioning configuration.
   final BucketVersioning? versioning;
@@ -1342,7 +1344,7 @@ final class BucketMetadata {
     BucketEncryption? encryption,
     String? etag,
     BigInt? generation,
-    Timestamp? hardDeleteTime,
+    WktTimestamp? hardDeleteTime,
     BucketHierarchicalNamespace? hierarchicalNamespace,
     BucketIamConfiguration? iamConfiguration,
     String? id,
@@ -1361,11 +1363,11 @@ final class BucketMetadata {
     BucketRetentionPolicy? retentionPolicy,
     String? rpo,
     BucketSoftDeletePolicy? softDeletePolicy,
-    Timestamp? softDeleteTime,
+    WktTimestamp? softDeleteTime,
     String? storageClass,
     Uri? selfLink,
-    Timestamp? timeCreated,
-    Timestamp? updated,
+    WktTimestamp? timeCreated,
+    WktTimestamp? updated,
     BucketVersioning? versioning,
     BucketWebsiteConfiguration? website,
   }) => BucketMetadata(

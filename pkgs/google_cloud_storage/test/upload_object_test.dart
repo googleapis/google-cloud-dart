@@ -14,8 +14,9 @@
 
 import 'dart:convert';
 
-import 'package:google_cloud_protobuf/protobuf.dart' as protobuf;
+import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_storage/google_cloud_storage.dart';
+import 'package:google_cloud_storage/src/version.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:test/test.dart';
@@ -287,6 +288,36 @@ void main() async {
           throwsA(isA<PreconditionFailedException>()),
         );
       });
+
+      test(
+        'ifMetagenerationNotMatch throws when the metageneration matches',
+        () async {
+          final bucketName = await createBucketWithTearDown(
+            storage,
+            'ul_obj_imnm',
+          );
+
+          final created = await storage.uploadObject(
+            bucketName,
+            'object1',
+            utf8.encode('Hello World!'),
+          );
+
+          await expectLater(
+            storage.uploadObject(
+              bucketName,
+              'object1',
+              utf8.encode('Goodbye World!'),
+              ifMetagenerationNotMatch: created.metageneration,
+            ),
+            throwsA(isA<NotModifiedException>()),
+          );
+
+          // The object content must be left unchanged.
+          final content = await storage.downloadObject(bucketName, 'object1');
+          expect(utf8.decode(content), 'Hello World!');
+        },
+      );
     });
 
     test('idempotent transport failure', () async {
@@ -369,6 +400,33 @@ void main() async {
         throwsA(isA<http.ClientException>()),
       );
       expect(responses, isEmpty);
+    });
+
+    test('sends client headers', () async {
+      late http.Request actualRequest;
+      final mockClient = MockClient((request) async {
+        actualRequest = request;
+        return http.Response(
+          '{"name": "test-obj", "bucket": "test-bucket"}',
+          200,
+        );
+      });
+
+      final storage = Storage(client: mockClient, projectId: 'test-project');
+      addTearDown(storage.close);
+
+      await storage.uploadObject('test-bucket', 'test-obj', [1, 2, 3]);
+
+      expect(
+        actualRequest.headers['x-goog-api-client'],
+        contains('gccl/$packageVersion'),
+      );
+      expect(
+        actualRequest.headers['user-agent'],
+        const bool.fromEnvironment('dart.library.io')
+            ? 'gcloud-dart/$packageVersion'
+            : null,
+      );
     });
   });
 }

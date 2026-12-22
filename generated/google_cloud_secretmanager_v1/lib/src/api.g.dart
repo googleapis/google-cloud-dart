@@ -18,9 +18,11 @@
 ///
 /// Stores sensitive data such as API keys, passwords, and certificates.
 /// Provides convenience while improving security.
+///
+/// @docImport 'dart:async';
+/// @docImport 'package:google_cloud_rpc/exceptions.dart';
 library;
 
-// ignore_for_file: avoid_unused_constructor_parameters
 // ignore_for_file: camel_case_types
 // ignore_for_file: comment_references
 // ignore_for_file: constant_identifier_names
@@ -28,15 +30,17 @@ library;
 // ignore_for_file: lines_longer_than_80_chars
 // ignore_for_file: non_constant_identifier_names
 // ignore_for_file: unintended_html_in_doc_comment
-// ignore_for_file: use_null_aware_elements
 
 import 'package:google_cloud_iam_v1/iam.dart';
 import 'package:google_cloud_location/location.dart';
 import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_protobuf/src/encoding.dart';
-import 'package:google_cloud_rpc/exceptions.dart';
+import 'package:google_cloud_rpc/retry.dart';
+import 'package:google_cloud_rpc/rpc.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:http/http.dart' as http;
+
+import 'version.dart';
 
 const _apiKeys = ['GOOGLE_API_KEY'];
 
@@ -63,15 +67,26 @@ final class SecretManagerService {
   /// used for all API requests. For example, `Uri.http('127.0.0.1:8080')`
   /// could be used to force the `Firestore` service to communicate with the
   /// local emulator.
-  SecretManagerService({required http.Client client, Uri? endPoint})
-    : _client = ServiceClient(client: client),
-      _endPoint = endPoint == null
-          ? Uri.https(_defaultHost, '')
-          : Uri(
-              scheme: endPoint.scheme,
-              host: endPoint.host,
-              port: endPoint.port,
-            );
+  ///
+  /// If [gcclVersion] is set then `gccl/<version>` will be included in the
+  /// `x-google-api-client` header. This argument is only meant for use by
+  /// hand-written official Google Cloud API clients.
+  SecretManagerService({
+    required http.Client client,
+    Uri? endPoint,
+    String? gcclVersion,
+  }) : _client = ServiceClient(
+         client: client,
+         gapicVersion: packageVersion,
+         gcclVersion: gcclVersion,
+       ),
+       _endPoint = endPoint == null
+           ? Uri.https(_defaultHost, '')
+           : Uri(
+               scheme: endPoint.scheme,
+               host: endPoint.host,
+               port: endPoint.port,
+             );
 
   /// Creates a `SecretManagerService` that does authentication through an API key.
   ///
@@ -93,7 +108,23 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<ListSecretsResponse> listSecrets(ListSecretsRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<ListSecretsResponse> listSecrets(
+    ListSecretsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/secrets',
       queryParameters: {
@@ -104,7 +135,11 @@ final class SecretManagerService {
         if (request.filter case final $1 when $1.isNotDefault) 'filter': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListSecretsResponse.fromJson(response);
   }
 
@@ -114,14 +149,35 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Secret> createSecret(CreateSecretRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Secret> createSecret(
+    CreateSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/secrets',
       queryParameters: {
         if (request.secretId case final $1 when $1.isNotDefault) 'secretId': $1,
       },
     );
-    final response = await _client.post(url, body: request.secret);
+    final response = await _client.post(
+      url,
+      body: request.secret,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Secret.fromJson(response);
   }
 
@@ -132,11 +188,30 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<SecretVersion> addSecretVersion(
-    AddSecretVersionRequest request,
-  ) async {
+    AddSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.parent}:addVersion');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -145,9 +220,29 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Secret> getSecret(GetSecretRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Secret> getSecret(
+    GetSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Secret.fromJson(response);
   }
 
@@ -157,14 +252,35 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Secret> updateSecret(UpdateSecretRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Secret> updateSecret(
+    UpdateSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.secret!.name}',
       queryParameters: {
         if (request.updateMask case final $1?) 'updateMask': $1.toJson(),
       },
     );
-    final response = await _client.patch(url, body: request.secret);
+    final response = await _client.patch(
+      url,
+      body: request.secret,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Secret.fromJson(response);
   }
 
@@ -173,14 +289,30 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<void> deleteSecret(DeleteSecretRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<void> deleteSecret(
+    DeleteSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}',
       queryParameters: {
         if (request.etag case final $1 when $1.isNotDefault) 'etag': $1,
       },
     );
-    await _client.delete(url);
+    await _client.delete(url, retry: retry ?? noRetry, timeout: timeout);
   }
 
   /// Lists `SecretVersions`. This
@@ -189,9 +321,23 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListSecretVersionsResponse> listSecretVersions(
-    ListSecretVersionsRequest request,
-  ) async {
+    ListSecretVersionsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.parent}/versions',
       queryParameters: {
@@ -202,7 +348,11 @@ final class SecretManagerService {
         if (request.filter case final $1 when $1.isNotDefault) 'filter': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListSecretVersionsResponse.fromJson(response);
   }
 
@@ -215,11 +365,29 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<SecretVersion> getSecretVersion(
-    GetSecretVersionRequest request,
-  ) async {
+    GetSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -232,11 +400,29 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<AccessSecretVersionResponse> accessSecretVersion(
-    AccessSecretVersionRequest request,
-  ) async {
+    AccessSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:access');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return AccessSecretVersionResponse.fromJson(response);
   }
 
@@ -249,11 +435,30 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<SecretVersion> disableSecretVersion(
-    DisableSecretVersionRequest request,
-  ) async {
+    DisableSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:disable');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -266,11 +471,30 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<SecretVersion> enableSecretVersion(
-    EnableSecretVersionRequest request,
-  ) async {
+    EnableSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:enable');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -284,11 +508,30 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<SecretVersion> destroySecretVersion(
-    DestroySecretVersionRequest request,
-  ) async {
+    DestroySecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}:destroy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return SecretVersion.fromJson(response);
   }
 
@@ -303,9 +546,30 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Policy> setIamPolicy(SetIamPolicyRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Policy> setIamPolicy(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.resource}:setIamPolicy');
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Policy.fromJson(response);
   }
 
@@ -315,7 +579,23 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Policy> getIamPolicy(GetIamPolicyRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Policy> getIamPolicy(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.resource}:getIamPolicy',
       queryParameters: {
@@ -324,7 +604,11 @@ final class SecretManagerService {
           'options.requestedPolicyVersion': '${$1}',
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Policy.fromJson(response);
   }
 
@@ -339,14 +623,105 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<TestIamPermissionsResponse> testIamPermissions(
-    TestIamPermissionsRequest request,
-  ) async {
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.resource}:testIamPermissions',
     );
-    final response = await _client.post(url, body: request);
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return TestIamPermissionsResponse.fromJson(response);
+  }
+
+  /// Enables the managed rotation feature for a
+  /// `Secret`. This method can only be
+  /// triggered once for a secret. In order to do further rotations, RotateSecret
+  /// should be used. This method will add a secret version and update the
+  /// password in Cloud SQL.
+  ///
+  /// Throws a [http.ClientException] if there were problems communicating with
+  /// the API service. Throws a [ServiceException] if the API method failed for
+  /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<SecretVersion> enableManagedRotation(
+    EnableManagedRotationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
+    final url = _endPoint.replace(
+      path: '/v1/${request.parent}:enableManagedRotation',
+    );
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
+    return SecretVersion.fromJson(response);
+  }
+
+  /// Do a managed rotation for a `Secret`.
+  /// This can only be triggered after Managed rotation has been enabled.
+  /// This method will add a secret version and update the password in Cloud SQL.
+  ///
+  /// Throws a [http.ClientException] if there were problems communicating with
+  /// the API service. Throws a [ServiceException] if the API method failed for
+  /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<SecretVersion> rotateSecret(
+    RotateSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
+    final url = _endPoint.replace(path: '/v1/${request.parent}:rotateSecret');
+    final response = await _client.post(
+      url,
+      body: request,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
+    return SecretVersion.fromJson(response);
   }
 
   /// Lists information about the supported locations for this service.
@@ -354,9 +729,23 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   Future<ListLocationsResponse> listLocations(
-    ListLocationsRequest request,
-  ) async {
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(
       path: '/v1/${request.name}/locations',
       queryParameters: {
@@ -367,7 +756,11 @@ final class SecretManagerService {
           'pageToken': $1,
       },
     );
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return ListLocationsResponse.fromJson(response);
   }
 
@@ -376,9 +769,29 @@ final class SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
-  Future<Location> getLocation(GetLocationRequest request) async {
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  Future<Location> getLocation(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     final url = _endPoint.replace(path: '/v1/${request.name}');
-    final response = await _client.get(url);
+    final response = await _client.get(
+      url,
+      retry: retry ?? noRetry,
+      timeout: timeout,
+    );
     return Location.fromJson(response);
   }
 
@@ -390,39 +803,120 @@ final class SecretManagerService {
 
 /// Testing fake for [SecretManagerService].
 base class FakeSecretManagerService implements SecretManagerService {
-  final Future<ListSecretsResponse> Function(ListSecretsRequest request)?
+  final Future<ListSecretsResponse> Function(
+    ListSecretsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listSecrets;
-  final Future<Secret> Function(CreateSecretRequest request)? _createSecret;
-  final Future<SecretVersion> Function(AddSecretVersionRequest request)?
+  final Future<Secret> Function(
+    CreateSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _createSecret;
+  final Future<SecretVersion> Function(
+    AddSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _addSecretVersion;
-  final Future<Secret> Function(GetSecretRequest request)? _getSecret;
-  final Future<Secret> Function(UpdateSecretRequest request)? _updateSecret;
-  final Future<void> Function(DeleteSecretRequest request)? _deleteSecret;
+  final Future<Secret> Function(
+    GetSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _getSecret;
+  final Future<Secret> Function(
+    UpdateSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _updateSecret;
+  final Future<void> Function(
+    DeleteSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _deleteSecret;
   final Future<ListSecretVersionsResponse> Function(
-    ListSecretVersionsRequest request,
-  )?
+    ListSecretVersionsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listSecretVersions;
-  final Future<SecretVersion> Function(GetSecretVersionRequest request)?
+  final Future<SecretVersion> Function(
+    GetSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _getSecretVersion;
   final Future<AccessSecretVersionResponse> Function(
-    AccessSecretVersionRequest request,
-  )?
+    AccessSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _accessSecretVersion;
-  final Future<SecretVersion> Function(DisableSecretVersionRequest request)?
+  final Future<SecretVersion> Function(
+    DisableSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _disableSecretVersion;
-  final Future<SecretVersion> Function(EnableSecretVersionRequest request)?
+  final Future<SecretVersion> Function(
+    EnableSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _enableSecretVersion;
-  final Future<SecretVersion> Function(DestroySecretVersionRequest request)?
+  final Future<SecretVersion> Function(
+    DestroySecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _destroySecretVersion;
-  final Future<Policy> Function(SetIamPolicyRequest request)? _setIamPolicy;
-  final Future<Policy> Function(GetIamPolicyRequest request)? _getIamPolicy;
+  final Future<Policy> Function(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _setIamPolicy;
+  final Future<Policy> Function(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _getIamPolicy;
   final Future<TestIamPermissionsResponse> Function(
-    TestIamPermissionsRequest request,
-  )?
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _testIamPermissions;
-  final Future<ListLocationsResponse> Function(ListLocationsRequest request)?
+  final Future<SecretVersion> Function(
+    EnableManagedRotationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _enableManagedRotation;
+  final Future<SecretVersion> Function(
+    RotateSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _rotateSecret;
+  final Future<ListLocationsResponse> Function(
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
   _listLocations;
-  final Future<Location> Function(GetLocationRequest request)? _getLocation;
+  final Future<Location> Function(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  })?
+  _getLocation;
 
   @override
   Uri get _endPoint => throw UnsupportedError('_endPoint');
@@ -432,39 +926,120 @@ base class FakeSecretManagerService implements SecretManagerService {
   bool isClosed = false;
 
   FakeSecretManagerService({
-    Future<ListSecretsResponse> Function(ListSecretsRequest request)?
+    Future<ListSecretsResponse> Function(
+      ListSecretsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listSecrets,
-    Future<Secret> Function(CreateSecretRequest request)? createSecret,
-    Future<SecretVersion> Function(AddSecretVersionRequest request)?
+    Future<Secret> Function(
+      CreateSecretRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    createSecret,
+    Future<SecretVersion> Function(
+      AddSecretVersionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     addSecretVersion,
-    Future<Secret> Function(GetSecretRequest request)? getSecret,
-    Future<Secret> Function(UpdateSecretRequest request)? updateSecret,
-    Future<void> Function(DeleteSecretRequest request)? deleteSecret,
+    Future<Secret> Function(
+      GetSecretRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getSecret,
+    Future<Secret> Function(
+      UpdateSecretRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    updateSecret,
+    Future<void> Function(
+      DeleteSecretRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    deleteSecret,
     Future<ListSecretVersionsResponse> Function(
-      ListSecretVersionsRequest request,
-    )?
+      ListSecretVersionsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listSecretVersions,
-    Future<SecretVersion> Function(GetSecretVersionRequest request)?
+    Future<SecretVersion> Function(
+      GetSecretVersionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     getSecretVersion,
     Future<AccessSecretVersionResponse> Function(
-      AccessSecretVersionRequest request,
-    )?
+      AccessSecretVersionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     accessSecretVersion,
-    Future<SecretVersion> Function(DisableSecretVersionRequest request)?
+    Future<SecretVersion> Function(
+      DisableSecretVersionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     disableSecretVersion,
-    Future<SecretVersion> Function(EnableSecretVersionRequest request)?
+    Future<SecretVersion> Function(
+      EnableSecretVersionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     enableSecretVersion,
-    Future<SecretVersion> Function(DestroySecretVersionRequest request)?
+    Future<SecretVersion> Function(
+      DestroySecretVersionRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     destroySecretVersion,
-    Future<Policy> Function(SetIamPolicyRequest request)? setIamPolicy,
-    Future<Policy> Function(GetIamPolicyRequest request)? getIamPolicy,
+    Future<Policy> Function(
+      SetIamPolicyRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    setIamPolicy,
+    Future<Policy> Function(
+      GetIamPolicyRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getIamPolicy,
     Future<TestIamPermissionsResponse> Function(
-      TestIamPermissionsRequest request,
-    )?
+      TestIamPermissionsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     testIamPermissions,
-    Future<ListLocationsResponse> Function(ListLocationsRequest request)?
+    Future<SecretVersion> Function(
+      EnableManagedRotationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    enableManagedRotation,
+    Future<SecretVersion> Function(
+      RotateSecretRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    rotateSecret,
+    Future<ListLocationsResponse> Function(
+      ListLocationsRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
     listLocations,
-    Future<Location> Function(GetLocationRequest request)? getLocation,
+    Future<Location> Function(
+      GetLocationRequest request, {
+      RetryRunner? retry,
+      Duration? timeout,
+    })?
+    getLocation,
   }) : _listSecrets = listSecrets,
        _createSecret = createSecret,
        _addSecretVersion = addSecretVersion,
@@ -480,6 +1055,8 @@ base class FakeSecretManagerService implements SecretManagerService {
        _setIamPolicy = setIamPolicy,
        _getIamPolicy = getIamPolicy,
        _testIamPermissions = testIamPermissions,
+       _enableManagedRotation = enableManagedRotation,
+       _rotateSecret = rotateSecret,
        _listLocations = listLocations,
        _getLocation = getLocation;
 
@@ -488,12 +1065,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<ListSecretsResponse> listSecrets(ListSecretsRequest request) async {
+  Future<ListSecretsResponse> listSecrets(
+    ListSecretsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listSecrets case final listSecrets?) {
-      return listSecrets(request);
+      return listSecrets(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listSecrets');
   }
@@ -504,12 +1097,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Secret> createSecret(CreateSecretRequest request) async {
+  Future<Secret> createSecret(
+    CreateSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_createSecret case final createSecret?) {
-      return createSecret(request);
+      return createSecret(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('createSecret');
   }
@@ -521,14 +1130,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<SecretVersion> addSecretVersion(
-    AddSecretVersionRequest request,
-  ) async {
+    AddSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_addSecretVersion case final addSecretVersion?) {
-      return addSecretVersion(request);
+      return addSecretVersion(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('addSecretVersion');
   }
@@ -538,12 +1161,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Secret> getSecret(GetSecretRequest request) async {
+  Future<Secret> getSecret(
+    GetSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getSecret case final getSecret?) {
-      return getSecret(request);
+      return getSecret(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getSecret');
   }
@@ -554,12 +1193,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Secret> updateSecret(UpdateSecretRequest request) async {
+  Future<Secret> updateSecret(
+    UpdateSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_updateSecret case final updateSecret?) {
-      return updateSecret(request);
+      return updateSecret(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('updateSecret');
   }
@@ -569,12 +1224,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<void> deleteSecret(DeleteSecretRequest request) async {
+  Future<void> deleteSecret(
+    DeleteSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_deleteSecret case final deleteSecret?) {
-      return deleteSecret(request);
+      return deleteSecret(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('deleteSecret');
   }
@@ -585,14 +1256,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListSecretVersionsResponse> listSecretVersions(
-    ListSecretVersionsRequest request,
-  ) async {
+    ListSecretVersionsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listSecretVersions case final listSecretVersions?) {
-      return listSecretVersions(request);
+      return listSecretVersions(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listSecretVersions');
   }
@@ -606,14 +1291,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<SecretVersion> getSecretVersion(
-    GetSecretVersionRequest request,
-  ) async {
+    GetSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getSecretVersion case final getSecretVersion?) {
-      return getSecretVersion(request);
+      return getSecretVersion(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getSecretVersion');
   }
@@ -627,14 +1326,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<AccessSecretVersionResponse> accessSecretVersion(
-    AccessSecretVersionRequest request,
-  ) async {
+    AccessSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_accessSecretVersion case final accessSecretVersion?) {
-      return accessSecretVersion(request);
+      return accessSecretVersion(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('accessSecretVersion');
   }
@@ -648,14 +1361,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<SecretVersion> disableSecretVersion(
-    DisableSecretVersionRequest request,
-  ) async {
+    DisableSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_disableSecretVersion case final disableSecretVersion?) {
-      return disableSecretVersion(request);
+      return disableSecretVersion(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('disableSecretVersion');
   }
@@ -669,14 +1396,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<SecretVersion> enableSecretVersion(
-    EnableSecretVersionRequest request,
-  ) async {
+    EnableSecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_enableSecretVersion case final enableSecretVersion?) {
-      return enableSecretVersion(request);
+      return enableSecretVersion(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('enableSecretVersion');
   }
@@ -691,14 +1432,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<SecretVersion> destroySecretVersion(
-    DestroySecretVersionRequest request,
-  ) async {
+    DestroySecretVersionRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_destroySecretVersion case final destroySecretVersion?) {
-      return destroySecretVersion(request);
+      return destroySecretVersion(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('destroySecretVersion');
   }
@@ -714,12 +1469,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Policy> setIamPolicy(SetIamPolicyRequest request) async {
+  Future<Policy> setIamPolicy(
+    SetIamPolicyRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_setIamPolicy case final setIamPolicy?) {
-      return setIamPolicy(request);
+      return setIamPolicy(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('setIamPolicy');
   }
@@ -730,12 +1501,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Policy> getIamPolicy(GetIamPolicyRequest request) async {
+  Future<Policy> getIamPolicy(
+    GetIamPolicyRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getIamPolicy case final getIamPolicy?) {
-      return getIamPolicy(request);
+      return getIamPolicy(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getIamPolicy');
   }
@@ -751,16 +1538,98 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<TestIamPermissionsResponse> testIamPermissions(
-    TestIamPermissionsRequest request,
-  ) async {
+    TestIamPermissionsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_testIamPermissions case final testIamPermissions?) {
-      return testIamPermissions(request);
+      return testIamPermissions(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('testIamPermissions');
+  }
+
+  /// Enables the managed rotation feature for a
+  /// `Secret`. This method can only be
+  /// triggered once for a secret. In order to do further rotations, RotateSecret
+  /// should be used. This method will add a secret version and update the
+  /// password in Cloud SQL.
+  ///
+  /// Throws a [http.ClientException] if there were problems communicating with
+  /// the API service. Throws a [ServiceException] if the API method failed for
+  /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  @override
+  Future<SecretVersion> enableManagedRotation(
+    EnableManagedRotationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
+    if (isClosed) throw StateError('Service is closed');
+
+    if (_enableManagedRotation case final enableManagedRotation?) {
+      return enableManagedRotation(request, retry: retry, timeout: timeout);
+    }
+    throw UnsupportedError('enableManagedRotation');
+  }
+
+  /// Do a managed rotation for a `Secret`.
+  /// This can only be triggered after Managed rotation has been enabled.
+  /// This method will add a secret version and update the password in Cloud SQL.
+  ///
+  /// Throws a [http.ClientException] if there were problems communicating with
+  /// the API service. Throws a [ServiceException] if the API method failed for
+  /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
+  @override
+  Future<SecretVersion> rotateSecret(
+    RotateSecretRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
+    if (isClosed) throw StateError('Service is closed');
+
+    if (_rotateSecret case final rotateSecret?) {
+      return rotateSecret(request, retry: retry, timeout: timeout);
+    }
+    throw UnsupportedError('rotateSecret');
   }
 
   /// Lists information about the supported locations for this service.
@@ -768,14 +1637,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
   Future<ListLocationsResponse> listLocations(
-    ListLocationsRequest request,
-  ) async {
+    ListLocationsRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_listLocations case final listLocations?) {
-      return listLocations(request);
+      return listLocations(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('listLocations');
   }
@@ -785,12 +1668,28 @@ base class FakeSecretManagerService implements SecretManagerService {
   /// Throws a [http.ClientException] if there were problems communicating with
   /// the API service. Throws a [ServiceException] if the API method failed for
   /// any reason.
+  ///
+  /// Failed requests are retried using [retry] if provided, and not retried
+  /// otherwise.
+  ///
+  /// If [timeout] is set, each request attempt must complete within [timeout]
+  /// or it will fail with a [TimeoutException]. The timeout applies to each
+  /// request attempt separately, and [retry] decides whether a request attempt
+  /// that timed out is retried. For example, [ExponentialRetry.onCodes] treats
+  /// a [TimeoutException] as [Code.deadlineExceeded].
+  ///
+  /// If the final attempt fails with a [TimeoutException], then there is no
+  /// guarantee that the server did not complete the request successfully.
   @override
-  Future<Location> getLocation(GetLocationRequest request) async {
+  Future<Location> getLocation(
+    GetLocationRequest request, {
+    RetryRunner? retry,
+    Duration? timeout,
+  }) async {
     if (isClosed) throw StateError('Service is closed');
 
     if (_getLocation case final getLocation?) {
-      return getLocation(request);
+      return getLocation(request, retry: retry, timeout: timeout);
     }
     throw UnsupportedError('getLocation');
   }
@@ -824,7 +1723,7 @@ final class Secret extends ProtoMessage {
 
   /// Output only. The time at which the
   /// `Secret` was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// The labels assigned to this Secret.
   ///
@@ -846,11 +1745,11 @@ final class Secret extends ProtoMessage {
   /// Optional. Timestamp in UTC when the
   /// `Secret` is scheduled to expire.
   /// This is always provided on output, regardless of what was sent on input.
-  final Timestamp? expireTime;
+  final WktTimestamp? expireTime;
 
   /// Input only. The TTL for the
   /// `Secret`.
-  final Duration? ttl;
+  final WktDuration? ttl;
 
   /// Optional. Etag of the currently stored
   /// `Secret`.
@@ -894,7 +1793,7 @@ final class Secret extends ProtoMessage {
   /// For secret with TTL>0, version destruction doesn't happen immediately
   /// on calling destroy instead the version goes to a disabled state and
   /// destruction happens after the TTL expires.
-  final Duration? versionDestroyTtl;
+  final WktDuration? versionDestroyTtl;
 
   /// Optional. The customer-managed encryption configuration of the regionalized
   /// secrets. If no configuration is provided, Google-managed default encryption
@@ -917,6 +1816,17 @@ final class Secret extends ProtoMessage {
   /// Tags can be used to control policy evaluation for the resource.
   final Map<String, String> tags;
 
+  /// Optional. Immutable. This defines the type of the secret.
+  /// Enforces certain structural requirements on the
+  /// `SecretVersions`.
+  /// For secret of type UNSPECIFIED, the SecretVersions can be of any type.
+  final Secret_SecretType secretType;
+
+  /// Output only. Defines the policy member for the secret.
+  /// This will be used to check if the caller has the permission to perform
+  /// certain operations on the typed secret.
+  final ResourcePolicyMember? policyMember;
+
   Secret({
     this.name = '',
     this.replication,
@@ -932,6 +1842,8 @@ final class Secret extends ProtoMessage {
     this.versionDestroyTtl,
     this.customerManagedEncryption,
     this.tags = const {},
+    this.secretType = Secret_SecretType.$default,
+    this.policyMember,
   }) : super(fullyQualifiedName);
 
   factory Secret.fromJson(Object? j) {
@@ -947,7 +1859,7 @@ final class Secret extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       labels: switch (json['labels']) {
         null => {},
@@ -964,11 +1876,11 @@ final class Secret extends ProtoMessage {
       },
       expireTime: switch (json['expireTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       ttl: switch (json['ttl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       etag: switch (json['etag']) {
         null => '',
@@ -995,7 +1907,7 @@ final class Secret extends ProtoMessage {
       },
       versionDestroyTtl: switch (json['versionDestroyTtl']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
       },
       customerManagedEncryption: switch (json['customerManagedEncryption']) {
         null => null,
@@ -1009,38 +1921,90 @@ final class Secret extends ProtoMessage {
         },
         _ => throw const FormatException('"tags" is not an object'),
       },
+      secretType: switch (json['secretType']) {
+        null => Secret_SecretType.$default,
+        Object $1 => Secret_SecretType.fromJson($1),
+      },
+      policyMember: switch (json['policyMember']) {
+        null => null,
+        Object $1 => ResourcePolicyMember.fromJson($1),
+      },
     );
   }
 
   @override
   Object toJson() => {
     if (name.isNotDefault) 'name': name,
-    if (replication case final replication?)
-      'replication': replication.toJson(),
-    if (createTime case final createTime?) 'createTime': createTime.toJson(),
+    'replication': ?replication?.toJson(),
+    'createTime': ?createTime?.toJson(),
     if (labels.isNotDefault) 'labels': labels,
     if (topics.isNotDefault) 'topics': [for (final i in topics) i.toJson()],
-    if (expireTime case final expireTime?) 'expireTime': expireTime.toJson(),
-    if (ttl case final ttl?) 'ttl': ttl.toJson(),
+    'expireTime': ?expireTime?.toJson(),
+    'ttl': ?ttl?.toJson(),
     if (etag.isNotDefault) 'etag': etag,
-    if (rotation case final rotation?) 'rotation': rotation.toJson(),
+    'rotation': ?rotation?.toJson(),
     if (versionAliases.isNotDefault)
       'versionAliases': {
         for (final e in versionAliases.entries) e.key: e.value.toString(),
       },
     if (annotations.isNotDefault) 'annotations': annotations,
-    if (versionDestroyTtl case final versionDestroyTtl?)
-      'versionDestroyTtl': versionDestroyTtl.toJson(),
-    if (customerManagedEncryption case final customerManagedEncryption?)
-      'customerManagedEncryption': customerManagedEncryption.toJson(),
+    'versionDestroyTtl': ?versionDestroyTtl?.toJson(),
+    'customerManagedEncryption': ?customerManagedEncryption?.toJson(),
     if (tags.isNotDefault) 'tags': tags,
+    if (secretType.isNotDefault) 'secretType': secretType.toJson(),
+    'policyMember': ?policyMember?.toJson(),
   };
 
   @override
   String toString() {
-    final $contents = ['name=$name', 'etag=$etag'].join(',');
+    final $contents = [
+      'name=$name',
+      'etag=$etag',
+      'secretType=$secretType',
+    ].join(',');
     return 'Secret(${$contents})';
   }
+}
+
+/// This defines the various values of the type of secret can be.
+final class Secret_SecretType extends ProtoEnum {
+  /// Applicable to all secrets which do not have any restriction on the
+  /// SecretVersions.
+  static const secretTypeUnspecified = Secret_SecretType(
+    'SECRET_TYPE_UNSPECIFIED',
+  );
+
+  /// Applicable to secrets which are used for the managed rotation feature
+  /// for Cloud SQL Single User.
+  static const cloudSqlDbCredentials = Secret_SecretType(
+    'CLOUD_SQL_DB_CREDENTIALS',
+  );
+
+  /// Applicable to secrets where the payload contains an access key.
+  static const accessKey = Secret_SecretType('ACCESS_KEY');
+
+  /// Applicable to secrets where the payload contains a certificate.
+  static const certificate = Secret_SecretType('CERTIFICATE');
+
+  /// Applicable to secrets where the payload contains database credentials.
+  static const otherDbCredentials = Secret_SecretType('OTHER_DB_CREDENTIALS');
+
+  /// Applicable to secrets whose type doesn't belong to any of the above
+  /// defined types.
+  static const other = Secret_SecretType('OTHER');
+
+  /// The default value for [Secret_SecretType].
+  static const $default = secretTypeUnspecified;
+
+  const Secret_SecretType(super.value);
+
+  factory Secret_SecretType.fromJson(Object? json) =>
+      Secret_SecretType(json as String);
+
+  bool get isNotDefault => this != $default;
+
+  @override
+  String toString() => 'SecretType.$value';
 }
 
 /// A secret version resource in the Secret Manager API.
@@ -1059,14 +2023,14 @@ final class SecretVersion extends ProtoMessage {
 
   /// Output only. The time at which the
   /// `SecretVersion` was created.
-  final Timestamp? createTime;
+  final WktTimestamp? createTime;
 
   /// Output only. The time this
   /// `SecretVersion` was destroyed.
   /// Only present if `state`
   /// is
   /// `DESTROYED`.
-  final Timestamp? destroyTime;
+  final WktTimestamp? destroyTime;
 
   /// Output only. The current state of the
   /// `SecretVersion`.
@@ -1093,7 +2057,7 @@ final class SecretVersion extends ProtoMessage {
   /// Secret with a valid version destroy TTL, when a secert version is
   /// destroyed, version is moved to disabled state and it is scheduled for
   /// destruction Version is destroyed only after the scheduled_destroy_time.
-  final Timestamp? scheduledDestroyTime;
+  final WktTimestamp? scheduledDestroyTime;
 
   /// Output only. The customer-managed encryption status of the
   /// `SecretVersion`. Only
@@ -1122,11 +2086,11 @@ final class SecretVersion extends ProtoMessage {
       },
       createTime: switch (json['createTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       destroyTime: switch (json['destroyTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       state: switch (json['state']) {
         null => SecretVersion_State.$default,
@@ -1147,7 +2111,7 @@ final class SecretVersion extends ProtoMessage {
           },
       scheduledDestroyTime: switch (json['scheduledDestroyTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       customerManagedEncryption: switch (json['customerManagedEncryption']) {
         null => null,
@@ -1159,19 +2123,15 @@ final class SecretVersion extends ProtoMessage {
   @override
   Object toJson() => {
     if (name.isNotDefault) 'name': name,
-    if (createTime case final createTime?) 'createTime': createTime.toJson(),
-    if (destroyTime case final destroyTime?)
-      'destroyTime': destroyTime.toJson(),
+    'createTime': ?createTime?.toJson(),
+    'destroyTime': ?destroyTime?.toJson(),
     if (state.isNotDefault) 'state': state.toJson(),
-    if (replicationStatus case final replicationStatus?)
-      'replicationStatus': replicationStatus.toJson(),
+    'replicationStatus': ?replicationStatus?.toJson(),
     if (etag.isNotDefault) 'etag': etag,
     if (clientSpecifiedPayloadChecksum.isNotDefault)
       'clientSpecifiedPayloadChecksum': clientSpecifiedPayloadChecksum,
-    if (scheduledDestroyTime case final scheduledDestroyTime?)
-      'scheduledDestroyTime': scheduledDestroyTime.toJson(),
-    if (customerManagedEncryption case final customerManagedEncryption?)
-      'customerManagedEncryption': customerManagedEncryption.toJson(),
+    'scheduledDestroyTime': ?scheduledDestroyTime?.toJson(),
+    'customerManagedEncryption': ?customerManagedEncryption?.toJson(),
   };
 
   @override
@@ -1254,9 +2214,8 @@ final class Replication extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (automatic case final automatic?) 'automatic': automatic.toJson(),
-    if (userManaged case final userManaged?)
-      'userManaged': userManaged.toJson(),
+    'automatic': ?automatic?.toJson(),
+    'userManaged': ?userManaged?.toJson(),
   };
 
   @override
@@ -1296,8 +2255,7 @@ final class Replication_Automatic extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (customerManagedEncryption case final customerManagedEncryption?)
-      'customerManagedEncryption': customerManagedEncryption.toJson(),
+    'customerManagedEncryption': ?customerManagedEncryption?.toJson(),
   };
 
   @override
@@ -1385,8 +2343,7 @@ final class Replication_UserManaged_Replica extends ProtoMessage {
   @override
   Object toJson() => {
     if (location.isNotDefault) 'location': location,
-    if (customerManagedEncryption case final customerManagedEncryption?)
-      'customerManagedEncryption': customerManagedEncryption.toJson(),
+    'customerManagedEncryption': ?customerManagedEncryption?.toJson(),
   };
 
   @override
@@ -1483,9 +2440,8 @@ final class ReplicationStatus extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (automatic case final automatic?) 'automatic': automatic.toJson(),
-    if (userManaged case final userManaged?)
-      'userManaged': userManaged.toJson(),
+    'automatic': ?automatic?.toJson(),
+    'userManaged': ?userManaged?.toJson(),
   };
 
   @override
@@ -1522,8 +2478,7 @@ final class ReplicationStatus_AutomaticStatus extends ProtoMessage {
 
   @override
   Object toJson() => {
-    if (customerManagedEncryption case final customerManagedEncryption?)
-      'customerManagedEncryption': customerManagedEncryption.toJson(),
+    'customerManagedEncryption': ?customerManagedEncryption?.toJson(),
   };
 
   @override
@@ -1611,8 +2566,7 @@ final class ReplicationStatus_UserManagedStatus_ReplicaStatus
   @override
   Object toJson() => {
     if (location.isNotDefault) 'location': location,
-    if (customerManagedEncryption case final customerManagedEncryption?)
-      'customerManagedEncryption': customerManagedEncryption.toJson(),
+    'customerManagedEncryption': ?customerManagedEncryption?.toJson(),
   };
 
   @override
@@ -1708,7 +2662,7 @@ final class Rotation extends ProtoMessage {
   /// MUST  be set if
   /// `rotation_period`
   /// is set.
-  final Timestamp? nextRotationTime;
+  final WktTimestamp? nextRotationTime;
 
   /// Input only. The Duration between rotation notifications. Must be in seconds
   /// and at least 3600s (1h) and at most 3153600000s (100 years).
@@ -1721,35 +2675,122 @@ final class Rotation extends ProtoMessage {
   /// `next_rotation_time`
   /// will be advanced by this period when the service automatically sends
   /// rotation notifications.
-  final Duration? rotationPeriod;
+  final WktDuration? rotationPeriod;
 
-  Rotation({this.nextRotationTime, this.rotationPeriod})
-    : super(fullyQualifiedName);
+  /// Output only. The current status of the managed rotation.
+  /// This field is only applicable to Typed Secrets.
+  /// This field is set by the service and cannot be set by the user.
+  final Rotation_ManagedRotationStatus? managedRotationStatus;
+
+  Rotation({
+    this.nextRotationTime,
+    this.rotationPeriod,
+    this.managedRotationStatus,
+  }) : super(fullyQualifiedName);
 
   factory Rotation.fromJson(Object? j) {
     final json = j as Map<String, Object?>;
     return Rotation(
       nextRotationTime: switch (json['nextRotationTime']) {
         null => null,
-        Object $1 => Timestamp.fromJson($1),
+        Object $1 => WktTimestamp.fromJson($1),
       },
       rotationPeriod: switch (json['rotationPeriod']) {
         null => null,
-        Object $1 => Duration.fromJson($1),
+        Object $1 => WktDuration.fromJson($1),
+      },
+      managedRotationStatus: switch (json['managedRotationStatus']) {
+        null => null,
+        Object $1 => Rotation_ManagedRotationStatus.fromJson($1),
       },
     );
   }
 
   @override
   Object toJson() => {
-    if (nextRotationTime case final nextRotationTime?)
-      'nextRotationTime': nextRotationTime.toJson(),
-    if (rotationPeriod case final rotationPeriod?)
-      'rotationPeriod': rotationPeriod.toJson(),
+    'nextRotationTime': ?nextRotationTime?.toJson(),
+    'rotationPeriod': ?rotationPeriod?.toJson(),
+    'managedRotationStatus': ?managedRotationStatus?.toJson(),
   };
 
   @override
   String toString() => 'Rotation()';
+}
+
+/// Represents the status of a managed rotation.
+///
+/// This is applicable only to Typed Secrets. It indicates whether the
+/// rotation is active and any errors that may have occurred during the
+/// asynchronous managed rotation.
+final class Rotation_ManagedRotationStatus extends ProtoMessage {
+  static const String fullyQualifiedName =
+      'google.cloud.secretmanager.v1.Rotation.ManagedRotationStatus';
+
+  /// Output only. Indicates whether the Managed Rotation is active or not.
+  final Rotation_ManagedRotationStatus_State state;
+
+  /// Output only. Displays customer-facing issues that occurred during an
+  /// asynchronous managed rotation. For example, if there are some permission
+  /// errors.
+  final Status? error;
+
+  Rotation_ManagedRotationStatus({
+    this.state = Rotation_ManagedRotationStatus_State.$default,
+    this.error,
+  }) : super(fullyQualifiedName);
+
+  factory Rotation_ManagedRotationStatus.fromJson(Object? j) {
+    final json = j as Map<String, Object?>;
+    return Rotation_ManagedRotationStatus(
+      state: switch (json['state']) {
+        null => Rotation_ManagedRotationStatus_State.$default,
+        Object $1 => Rotation_ManagedRotationStatus_State.fromJson($1),
+      },
+      error: switch (json['error']) {
+        null => null,
+        Object $1 => Status.fromJson($1),
+      },
+    );
+  }
+
+  @override
+  Object toJson() => {
+    if (state.isNotDefault) 'state': state.toJson(),
+    'error': ?error?.toJson(),
+  };
+
+  @override
+  String toString() {
+    final $contents = ['state=$state'].join(',');
+    return 'ManagedRotationStatus(${$contents})';
+  }
+}
+
+/// This defines the various states in which the managed rotation can be.
+final class Rotation_ManagedRotationStatus_State extends ProtoEnum {
+  /// Not specified. This value is unused and invalid.
+  static const stateUnspecified = Rotation_ManagedRotationStatus_State(
+    'STATE_UNSPECIFIED',
+  );
+
+  /// Indicates that the Managed rotation is ACTIVE.
+  static const active = Rotation_ManagedRotationStatus_State('ACTIVE');
+
+  /// Indicates that the Managed rotation is INACTIVE.
+  static const inactive = Rotation_ManagedRotationStatus_State('INACTIVE');
+
+  /// The default value for [Rotation_ManagedRotationStatus_State].
+  static const $default = stateUnspecified;
+
+  const Rotation_ManagedRotationStatus_State(super.value);
+
+  factory Rotation_ManagedRotationStatus_State.fromJson(Object? json) =>
+      Rotation_ManagedRotationStatus_State(json as String);
+
+  bool get isNotDefault => this != $default;
+
+  @override
+  String toString() => 'State.$value';
 }
 
 /// A secret payload resource in the Secret Manager API. This contains the
@@ -1801,7 +2842,7 @@ final class SecretPayload extends ProtoMessage {
   @override
   Object toJson() => {
     if (data.isNotDefault) 'data': encodeBytes(data),
-    if (dataCrc32C case final dataCrc32C?) 'dataCrc32c': dataCrc32C.toString(),
+    'dataCrc32c': ?dataCrc32C?.toString(),
   };
 
   @override
@@ -2003,7 +3044,7 @@ final class CreateSecretRequest extends ProtoMessage {
   Object toJson() => {
     'parent': parent,
     'secretId': secretId,
-    if (secret case final secret?) 'secret': secret.toJson(),
+    'secret': ?secret?.toJson(),
   };
 
   @override
@@ -2047,15 +3088,159 @@ final class AddSecretVersionRequest extends ProtoMessage {
   }
 
   @override
-  Object toJson() => {
-    'parent': parent,
-    if (payload case final payload?) 'payload': payload.toJson(),
-  };
+  Object toJson() => {'parent': parent, 'payload': ?payload?.toJson()};
 
   @override
   String toString() {
     final $contents = ['parent=$parent'].join(',');
     return 'AddSecretVersionRequest(${$contents})';
+  }
+}
+
+/// Request message for
+/// `SecretManagerService.EnableManagedRotation`.
+final class EnableManagedRotationRequest extends ProtoMessage {
+  static const String fullyQualifiedName =
+      'google.cloud.secretmanager.v1.EnableManagedRotationRequest';
+
+  /// Required. The resource name of the
+  /// `Secret` to associate with the
+  /// `SecretVersion` in the format
+  /// `projects/*/secrets/*` or `projects/*/locations/*/secrets/*`.
+  final String parent;
+
+  /// Credentials required for Cloud SQL DB for Single user Managed Rotation.
+  final EnableManagedRotationRequest_CloudSqlsingleUserCredentials?
+  cloudSqlSingleUserCredentials;
+
+  EnableManagedRotationRequest({
+    required this.parent,
+    this.cloudSqlSingleUserCredentials,
+  }) : super(fullyQualifiedName);
+
+  factory EnableManagedRotationRequest.fromJson(Object? j) {
+    final json = j as Map<String, Object?>;
+    return EnableManagedRotationRequest(
+      parent: switch (json['parent']) {
+        null => '',
+        Object $1 => decodeString($1),
+      },
+      cloudSqlSingleUserCredentials:
+          switch (json['cloudSqlSingleUserCredentials']) {
+            null => null,
+            Object $1 =>
+              EnableManagedRotationRequest_CloudSqlsingleUserCredentials.fromJson(
+                $1,
+              ),
+          },
+    );
+  }
+
+  @override
+  Object toJson() => {
+    'parent': parent,
+    'cloudSqlSingleUserCredentials': ?cloudSqlSingleUserCredentials?.toJson(),
+  };
+
+  @override
+  String toString() {
+    final $contents = ['parent=$parent'].join(',');
+    return 'EnableManagedRotationRequest(${$contents})';
+  }
+}
+
+/// These are the credentials required for Cloud SQL DB for Single user
+/// Managed Rotation.
+final class EnableManagedRotationRequest_CloudSqlsingleUserCredentials
+    extends ProtoMessage {
+  static const String fullyQualifiedName =
+      'google.cloud.secretmanager.v1.EnableManagedRotationRequest.CloudSQLSingleUserCredentials';
+
+  /// Required. Instance ID of the Cloud SQL instance.
+  final String instanceId;
+
+  /// Required. Username of the Cloud SQL instance.
+  final String username;
+
+  /// Optional. Password of the Cloud SQL instance. If this is not provided,
+  /// a random password will be generated.
+  final String password;
+
+  EnableManagedRotationRequest_CloudSqlsingleUserCredentials({
+    required this.instanceId,
+    required this.username,
+    this.password = '',
+  }) : super(fullyQualifiedName);
+
+  factory EnableManagedRotationRequest_CloudSqlsingleUserCredentials.fromJson(
+    Object? j,
+  ) {
+    final json = j as Map<String, Object?>;
+    return EnableManagedRotationRequest_CloudSqlsingleUserCredentials(
+      instanceId: switch (json['instanceId']) {
+        null => '',
+        Object $1 => decodeString($1),
+      },
+      username: switch (json['username']) {
+        null => '',
+        Object $1 => decodeString($1),
+      },
+      password: switch (json['password']) {
+        null => '',
+        Object $1 => decodeString($1),
+      },
+    );
+  }
+
+  @override
+  Object toJson() => {
+    'instanceId': instanceId,
+    'username': username,
+    if (password.isNotDefault) 'password': password,
+  };
+
+  @override
+  String toString() {
+    final $contents = [
+      'instanceId=$instanceId',
+      'username=$username',
+      'password=$password',
+    ].join(',');
+    return 'CloudSQLSingleUserCredentials(${$contents})';
+  }
+}
+
+/// Request message for
+/// `SecretManagerService.RotateSecret`.
+final class RotateSecretRequest extends ProtoMessage {
+  static const String fullyQualifiedName =
+      'google.cloud.secretmanager.v1.RotateSecretRequest';
+
+  /// Required. The resource name of the
+  /// `Secret` to associate with the
+  /// `SecretVersion` in the format
+  /// `projects/*/secrets/*` or `projects/*/locations/*/secrets/*`.
+  final String parent;
+
+  RotateSecretRequest({required this.parent}) : super(fullyQualifiedName);
+
+  factory RotateSecretRequest.fromJson(Object? j) {
+    final json = j as Map<String, Object?>;
+    return RotateSecretRequest(
+      parent: switch (json['parent']) {
+        null => '',
+        Object $1 => decodeString($1),
+      },
+    );
+  }
+
+  @override
+  Object toJson() => {'parent': parent};
+
+  @override
+  String toString() {
+    final $contents = ['parent=$parent'].join(',');
+    return 'RotateSecretRequest(${$contents})';
   }
 }
 
@@ -2284,7 +3469,7 @@ final class UpdateSecretRequest extends ProtoMessage {
   final Secret? secret;
 
   /// Required. Specifies the fields to be updated.
-  final FieldMask? updateMask;
+  final WktFieldMask? updateMask;
 
   UpdateSecretRequest({required this.secret, required this.updateMask})
     : super(fullyQualifiedName);
@@ -2298,15 +3483,15 @@ final class UpdateSecretRequest extends ProtoMessage {
       },
       updateMask: switch (json['updateMask']) {
         null => null,
-        Object $1 => FieldMask.fromJson($1),
+        Object $1 => WktFieldMask.fromJson($1),
       },
     );
   }
 
   @override
   Object toJson() => {
-    if (secret case final secret?) 'secret': secret.toJson(),
-    if (updateMask case final updateMask?) 'updateMask': updateMask.toJson(),
+    'secret': ?secret?.toJson(),
+    'updateMask': ?updateMask?.toJson(),
   };
 
   @override
@@ -2387,7 +3572,7 @@ final class AccessSecretVersionResponse extends ProtoMessage {
   @override
   Object toJson() => {
     if (name.isNotDefault) 'name': name,
-    if (payload case final payload?) 'payload': payload.toJson(),
+    'payload': ?payload?.toJson(),
   };
 
   @override

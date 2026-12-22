@@ -14,7 +14,7 @@
 
 import 'dart:convert';
 
-import 'package:google_cloud_protobuf/protobuf.dart' hide Duration;
+import 'package:google_cloud_protobuf/protobuf.dart';
 import 'package:google_cloud_storage/google_cloud_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -346,7 +346,7 @@ void main() async {
           utf8.encode('content'),
         );
 
-        final customTime = Timestamp(seconds: 1234567890);
+        final customTime = WktTimestamp(seconds: 1234567890);
         final patchMetadata = ObjectMetadataPatchBuilder()
           ..customTime = customTime;
 

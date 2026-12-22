@@ -1,0 +1,36 @@
+# Copyright 2026 Google LLC
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     https://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+# A CI configuration to write comments on PRs.
+
+name: Comment on the pull request
+permissions:
+  contents: read
+
+on:
+  # Trigger this workflow after the Health workflow completes. This workflow
+  # will have permissions to do things like create comments on the PR, even if
+  # the original workflow couldn't.
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows:
+      - Health
+    types:
+      - completed
+
+jobs:
+  upload:
+    if: ${{ github.repository_owner == 'googleapis' }}
+    uses: dart-lang/ecosystem/.github/workflows/post_summaries.yaml@9cbe56e48eb1a39b3bf9fac61455e90bfef6b306 # main
+    permissions:
+      pull-requests: write

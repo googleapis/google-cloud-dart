@@ -6,12 +6,13 @@ The Google Cloud client library for the Generative Language API.
 
 > [!TIP]
 > Flutter applications should use
-> [Firebase AI Logic](https://firebase.google.com/products/firebase-ai-logic).
+> [Firebase AI Logic](https://firebase.google.com/products/firebase-ai-logic),
+> which provides client-side access to the Gemini API and Vertex AI.
 >
-> The Generative Language API is meant for Dart command-line, cloud, and server applications.
-> For mobile and web applications, see instead
-> [Firebase AI Logic](https://firebase.google.com/products/firebase-ai-logic), which provides
-> client-side access to both the Gemini Developer API and Vertex AI.
+> Dart command-line, cloud, and server applications should use
+> [Genkit](https://pub.dev/packages/genkit), which provides access to
+> Gemini API, Vertex AI, and
+> [many others](https://genkit.dev/docs/js/integrations/model-providers/).
 
 > [!NOTE]
 > This package is currently experimental and published under the
@@ -38,6 +39,19 @@ across, and combine different types of information including language,
 images, audio, video, and code. You can use the Gemini API for use cases
 like reasoning across text and images, content generation, dialogue
 agents, summarization and classification systems, and more.
+
+## Agent Skills
+
+This package supports [Agent Skills](https://agentskills.io/home).
+
+To add this package to your application and install the skills for use by your
+Agent, run:
+
+```shell
+dart pub add google_cloud_ai_generativelanguage_v1beta
+dart pub get
+dart run skills@ get
+```
 
 ## Quickstart
 

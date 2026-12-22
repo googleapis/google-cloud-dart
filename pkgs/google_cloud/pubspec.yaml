@@ -1,12 +1,12 @@
 name: google_cloud
 description: >-
   Utilities for running Dart code correctly on the Google Cloud Platform.
-version: 0.5.0
+version: 0.5.1-wip
 repository: https://github.com/googleapis/google-cloud-dart/tree/main/pkgs/google_cloud
 
 resolution: workspace
 environment:
-  sdk: ^3.9.0
+  sdk: ^3.13.3
 
 dependencies:
   collection: ^1.19.0

@@ -74,12 +74,12 @@ Map<String, Object?>? objectAccessControlToJson(ObjectAccessControl? instance) {
   };
 }
 
-Timestamp? timestampFromJson(Object? json) {
+WktTimestamp? timestampFromJson(Object? json) {
   if (json == null) return null;
-  return Timestamp.fromJson(json);
+  return WktTimestamp.fromJson(json);
 }
 
-Object? timestampToJson(Timestamp? instance) {
+Object? timestampToJson(WktTimestamp? instance) {
   if (instance == null) return null;
   return instance.toJson();
 }

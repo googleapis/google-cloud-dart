@@ -16,8 +16,10 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:google_cloud_protobuf/protobuf.dart';
+import 'package:google_cloud_rpc/retry.dart';
 import 'package:google_cloud_rpc/service_client.dart';
 import 'package:http/http.dart' as http;
+import 'package:meta/meta.dart';
 
 import '../google_cloud_storage.dart';
 import 'bucket.dart';
@@ -37,6 +39,87 @@ import 'object_metadata_patch_builder.dart'
 import 'resumeable_upload.dart';
 import 'storage_emulator_host_web.dart'
     if (dart.library.io) 'storage_emulator_host_vm.dart';
+import 'version.dart';
+
+final _httpPattern = RegExp(r'^https?://');
+
+@internal
+@visibleForTesting
+FutureOr<http.Client> calculateClient(
+  FutureOr<http.Client>? client,
+  String? apiEndpoint,
+  bool useAuthWithCustomEndpoint,
+  String? emulatorHost, {
+  FutureOr<http.Client> Function() defaultClient = defaultHttpClient,
+  http.Client Function() unauthenticatedClient = http.Client.new,
+}) => switch ((client, apiEndpoint, useAuthWithCustomEndpoint, emulatorHost)) {
+  (final client?, _, _, _) => client,
+  (_, _?, false, _) => unauthenticatedClient(),
+  (_, _?, true, _) => defaultClient(),
+  (_, _, _, _?) => unauthenticatedClient(),
+  (null, null, _, null) => defaultClient(),
+};
+
+@internal
+@visibleForTesting
+FutureOr<String> calculateProjectId(
+  String? projectId,
+  String? apiEndpoint,
+  String? emulatorHost, {
+  FutureOr<String> Function() defaultProject = defaultProjectId,
+}) => switch ((projectId, apiEndpoint, emulatorHost)) {
+  (final String projectId, _, _) => projectId,
+  (_, _?, _) => defaultProject(),
+  // The project id is not meaningful when using the emulator.
+  // This is the default project ID used by the Python client:
+  // https://github.com/googleapis/python-storage/blob/4d98e32c82811b4925367d2fee134cb0b2c0dae7/google/cloud/storage/client.py#L152
+  (null, _, _?) => Storage.noProject,
+  (null, null, null) => defaultProject(),
+};
+
+/// Constructs a [Storage] the way the [Storage.new] factory does, with the
+/// environment and the default project ID lookup passed in.
+@internal
+@visibleForTesting
+Storage newStorage({
+  String? projectId,
+  String? apiEndpoint,
+  bool useAuthWithCustomEndpoint = true,
+  FutureOr<http.Client>? client,
+  String? emulatorHost,
+  FutureOr<String> Function() defaultProject = defaultProjectId,
+}) => Storage._(
+  () => calculateProjectId(
+    projectId,
+    apiEndpoint,
+    emulatorHost,
+    defaultProject: defaultProject,
+  ),
+  calculateBaseUrl(apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
+  calculateClient(client, apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
+);
+
+@internal
+@visibleForTesting
+Uri calculateBaseUrl(
+  String? apiEndpoint,
+  bool useAuthWithCustomEndpoint,
+  String? emulatorHost,
+) {
+  if (apiEndpoint != null) {
+    if (useAuthWithCustomEndpoint) return Uri.https(apiEndpoint);
+    return Uri.http(apiEndpoint);
+  }
+
+  if (emulatorHost case String host) {
+    if (_httpPattern.hasMatch(host)) {
+      return Uri.parse(host);
+    }
+    return Uri.http(host);
+  }
+
+  return Uri.https('storage.googleapis.com');
+}
 
 class _JsonEncodableWrapper implements JsonEncodable {
   final Object json;
@@ -53,7 +136,10 @@ class _JsonEncodableWrapper implements JsonEncodable {
 final class Storage {
   ServiceClient? _cachedServiceClient;
   final FutureOr<http.Client> _httpClient;
-  final FutureOr<String> _projectId;
+  final FutureOr<String> Function() _calculateProjectId;
+  // Calculated on first use, so that a client that only makes requests that
+  // don't need a project never looks one up.
+  FutureOr<String>? _projectId;
   final Uri _baseUrl;
 
   /// A value that can be passed as the `projectId` parameter to the [Storage]
@@ -63,61 +149,29 @@ final class Storage {
   // Valid project ids cannot contain '<' or '>' and must start with a letter.
   static const String noProject = '<none>';
 
-  static final _httpPattern = RegExp(r'^https?://');
-
   Future<String> get _requiredProjectId async {
-    final id = await _projectId;
+    final id = await (_projectId ??= _calculateProjectId());
     if (id == noProject) {
       throw StateError('a project ID is required');
     }
     return id;
   }
 
-  static FutureOr<http.Client> _calculateClient(
-    FutureOr<http.Client>? client,
-    String? emulatorHost,
-  ) => switch ((client, emulatorHost)) {
-    (final client?, _) => client,
-    (null, _?) => http.Client(),
-    (null, null) => defaultHttpClient(),
+  static Map<String, String> _headers(ServiceClient serviceClient) => {
+    'x-goog-api-client': serviceClient.clientHeader,
+    'user-agent': ?serviceClient.userAgentHeader,
   };
 
-  static FutureOr<String> _calculateProjectId(
-    String? projectId,
-    String? emulatorHost,
-  ) => switch ((projectId, emulatorHost)) {
-    (final String projectId, _) => projectId,
-    // The project id is not meaningful when using the emulator.
-    // This is the default project ID used by the Python client:
-    // https://github.com/googleapis/python-storage/blob/4d98e32c82811b4925367d2fee134cb0b2c0dae7/google/cloud/storage/client.py#L152
-    (null, _?) => '<none>',
-    (null, null) => defaultProjectId(),
-  };
+  FutureOr<ServiceClient> get _serviceClient {
+    final cached = _cachedServiceClient;
+    if (cached != null) return cached;
 
-  FutureOr<ServiceClient> get _serviceClient async =>
-      _cachedServiceClient ??= ServiceClient(client: await _httpClient);
-
-  static Uri _calculateBaseUrl(
-    String? apiEndpoint,
-    bool useAuthWithCustomEndpoint,
-    String? emulatorHost,
-  ) {
-    if (apiEndpoint != null) {
-      if (useAuthWithCustomEndpoint) return Uri.https(apiEndpoint);
-      return Uri.http(apiEndpoint);
-    }
-
-    if (emulatorHost case String host) {
-      if (_httpPattern.hasMatch(host)) {
-        return Uri.parse(host);
-      }
-      return Uri.http(host);
-    }
-
-    return Uri.https('storage.googleapis.com');
+    Future<ServiceClient> newServiceClient() async => _cachedServiceClient ??=
+        ServiceClient(client: await _httpClient, gcclVersion: packageVersion);
+    return newServiceClient();
   }
 
-  Storage._(this._projectId, this._baseUrl, this._httpClient);
+  Storage._(this._calculateProjectId, this._baseUrl, this._httpClient);
 
   /// Constructs a client used to communicate with [Google Cloud Storage][].
   ///
@@ -146,12 +200,26 @@ final class Storage {
   /// You can also change the API endpoint by passing [apiEndpoint]. For
   /// example, `'localhost:9199'`. If the endpoint does not require credentials
   /// or TLS (e.g. the emulator) then set [useAuthWithCustomEndpoint] to
-  /// `false`.
+  /// `false`. It is not meaningful to set [useAuthWithCustomEndpoint] if
+  /// [apiEndpoint] is not set. If the `STORAGE_EMULATOR_HOST` environment
+  /// variable and [apiEndpoint] are both set, [apiEndpoint] has priority.
   ///
+  /// > [!CAUTION]
+  /// > A [client] that you pass is always used, so any credentials that it
+  /// > adds are sent unencrypted when the URL is `http://`. That happens when
+  /// > [apiEndpoint] is used with [useAuthWithCustomEndpoint] set to `false`,
+  /// > and when `STORAGE_EMULATOR_HOST` is used without an `https://` prefix.
+
+  ///
+  /// Methods retry failed requests using [defaultRetry] if the operation is
+  /// [idempotent][], and don't retry them otherwise. Pass a `retry` argument
+  /// to a method to change how that call is retried. The documentation for
+  /// each method says when the operation is idempotent.
   ///
   /// [Google Cloud Storage]: https://cloud.google.com/storage
   /// [Cloud Storage for Firebase Emulator]: https://firebase.google.com/docs/emulator-suite/connect_storage
   /// [default application credentials]: https://docs.cloud.google.com/docs/authentication/application-default-credentials
+  /// [idempotent]: https://docs.cloud.google.com/storage/docs/retry-strategy#idempotency
   factory Storage({
     String? projectId,
     String? apiEndpoint,
@@ -161,10 +229,13 @@ final class Storage {
     // Ensure that the same value of `storageEmulatorHost` is used everywhere in
     // the constructor.
     final emulatorHost = storageEmulatorHost;
-    return Storage._(
-      _calculateProjectId(projectId, emulatorHost),
-      _calculateBaseUrl(apiEndpoint, useAuthWithCustomEndpoint, emulatorHost),
-      _calculateClient(client, emulatorHost),
+
+    return newStorage(
+      projectId: projectId,
+      apiEndpoint: apiEndpoint,
+      useAuthWithCustomEndpoint: useAuthWithCustomEndpoint,
+      client: client,
+      emulatorHost: emulatorHost,
     );
   }
 
@@ -175,6 +246,9 @@ final class Storage {
     pathSegments: pathSegments,
     queryParameters: queryParameters,
   );
+
+  RetryRunner _retryFor(RetryRunner? retry, {required bool idempotent}) =>
+      retry ?? (idempotent ? defaultRetry : noRetry);
 
   /// Closes the client and cleans up any resources associated with it.
   ///
@@ -212,6 +286,11 @@ final class Storage {
   ///
   /// This operation is read-only and always idempotent.
   ///
+  /// {@template storage_retry_idempotent}
+  /// Failed requests are retried using [retry], or [defaultRetry] if [retry] is
+  /// not set.
+  /// {@endtemplate}
+  ///
   /// Throws [NotFoundException] if the bucket does not exist.
   ///
   /// If non-null, [ifMetagenerationMatch] makes retrieving the bucket metadata
@@ -236,8 +315,8 @@ final class Storage {
     BigInt? ifMetagenerationMatch,
     String? userProject,
     String? projection,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: true).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(
       ['storage', 'v1', 'b', bucket],
@@ -249,12 +328,14 @@ final class Storage {
     );
     final j = await serviceClient.get(url);
     return bucketMetadataFromJson(j as Map<String, Object?>);
-  }, isIdempotent: true);
+  });
 
   /// Create a new [Google Cloud Storage bucket][].
   ///
   /// This operation is always idempotent. Throws [ConflictException] if the
   /// bucket already exists.
+  ///
+  /// {@macro storage_retry_idempotent}
   ///
   /// See [API reference docs](https://cloud.google.com/storage/docs/json_api/v1/buckets/insert).
   ///
@@ -262,8 +343,8 @@ final class Storage {
   Future<BucketMetadata> createBucket(
     BucketMetadata metadata, {
     bool enableObjectRetention = false,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: true).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(
       ['storage', 'v1', 'b'],
@@ -277,11 +358,13 @@ final class Storage {
       body: _JsonEncodableWrapper(bucketMetadataToJson(metadata)),
     );
     return bucketMetadataFromJson(j as Map<String, Object?>);
-  }, isIdempotent: true);
+  });
 
   /// Deletes an already-empty [Google Cloud Storage bucket][].
   ///
-  /// This operation is idempotent if `ifMetagenerationMatch` is set.
+  /// This operation is always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
   ///
   /// Throws [NotFoundException] if the bucket does not exist. Throws
   /// [ConflictException] if the bucket is not empty.
@@ -301,8 +384,8 @@ final class Storage {
     String bucket, {
     BigInt? ifMetagenerationMatch,
     String? userProject,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: true).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(
       ['storage', 'v1', 'b', bucket],
@@ -312,11 +395,15 @@ final class Storage {
       },
     );
     await serviceClient.delete(url);
-  }, isIdempotent: ifMetagenerationMatch != null);
+  });
 
   /// Deletes an ACL entry on the specified [Google Cloud Storage bucket].
   ///
   /// This operation is not idempotent.
+  ///
+  /// {@template storage_retry_not_idempotent}
+  /// Failed requests are only retried if [retry] is set.
+  /// {@endtemplate}
   ///
   /// If the bucket has uniform bucket-level access enabled, this operation
   /// will fail with [BadRequestException].
@@ -331,17 +418,19 @@ final class Storage {
   Future<void> deleteBucketAcl(
     String bucket,
     String entity, {
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: false).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(['storage', 'v1', 'b', bucket, 'acl', entity], {});
     await serviceClient.delete(url);
-  }, isIdempotent: false);
+  });
 
   /// Returns the ACL entry for the specified entity on the specified
   /// [Google Cloud Storage bucket].
   ///
   /// This operation is read-only and always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
   ///
   /// {@macro acl_entity_docs}
   ///
@@ -353,17 +442,19 @@ final class Storage {
   Future<BucketAccessControl> getBucketAcl(
     String bucket,
     String entity, {
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: true).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(['storage', 'v1', 'b', bucket, 'acl', entity], {});
     final j = await serviceClient.get(url);
     return bucketAccessControlFromJson(j as Map<String, Object?>)!;
-  }, isIdempotent: true);
+  });
 
   /// Creates a new ACL entry on the specified [Google Cloud Storage bucket].
   ///
   /// This operation is not idempotent.
+  ///
+  /// {@macro storage_retry_not_idempotent}
   ///
   /// If the bucket has uniform bucket-level access enabled, this operation
   /// will fail with [BadRequestException].
@@ -391,8 +482,8 @@ final class Storage {
     String bucket,
     String entity,
     String role, {
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: false).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(['storage', 'v1', 'b', bucket, 'acl'], {});
     final j = await serviceClient.post(
@@ -400,12 +491,14 @@ final class Storage {
       body: _JsonEncodableWrapper({'entity': entity, 'role': role}),
     );
     return bucketAccessControlFromJson(j as Map<String, Object?>)!;
-  }, isIdempotent: false);
+  });
 
   /// A list of Access Control List (ACL) entries on the specified
   /// [Google Cloud Storage bucket].
   ///
   /// This operation is read-only and always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
   ///
   /// Throws [NotFoundException] if the bucket does not exist.
   ///
@@ -414,8 +507,8 @@ final class Storage {
   /// [Google Cloud Storage bucket]: https://docs.cloud.google.com/storage/docs/buckets
   Future<List<BucketAccessControl>> listBucketAcl(
     String bucket, {
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: true).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(['storage', 'v1', 'b', bucket, 'acl'], {});
     final j = await serviceClient.get(url);
@@ -424,9 +517,18 @@ final class Storage {
       for (final item in items)
         bucketAccessControlFromJson(item as Map<String, Object?>)!,
     ];
-  }, isIdempotent: true);
+  });
 
   /// A stream of buckets in the project in lexicographical order by name.
+  ///
+  /// This operation is read-only and always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
+  ///
+  /// {@template storage_list_retry}
+  /// Each page of results is requested, and retried, separately. So a failed
+  /// request doesn't repeat the pages that have already been received.
+  /// {@endtemplate}
   ///
   /// [prefix] filters the returned buckets to those whose names begin with the
   /// specified prefix.
@@ -453,7 +555,9 @@ final class Storage {
     String? projection,
     bool? softDeleted,
     int? maxResults,
+    RetryRunner? retry,
   }) async* {
+    final pageRetry = _retryFor(retry, idempotent: true);
     String? nextPageToken;
 
     do {
@@ -469,7 +573,7 @@ final class Storage {
           'softDeleted': ?softDeleted?.toString(),
         },
       );
-      final json = await serviceClient.get(url);
+      final json = await serviceClient.get(url, retry: pageRetry);
       nextPageToken = json['nextPageToken'] as String?;
 
       for (final bucket in json['items'] as List<Object?>? ?? const []) {
@@ -482,10 +586,21 @@ final class Storage {
   ///
   /// This operation is idempotent if [ifMetagenerationMatch] is set.
   ///
+  /// {@template storage_retry_sometimes_idempotent}
+  /// If [retry] is set, failed requests are retried using it, even if the
+  /// operation is not idempotent. Otherwise, failed requests are retried using
+  /// [defaultRetry], but only if the operation is idempotent.
+  /// {@endtemplate}
+  ///
   /// If set, [ifMetagenerationMatch] makes updating the bucket metadata
   /// conditional on whether the bucket's metageneration matches the provided
   /// value. If the metageneration does not match, a
   /// [PreconditionFailedException] is thrown.
+  ///
+  /// If set, [ifMetagenerationNotMatch] makes updating the bucket metadata
+  /// conditional on whether the bucket's metageneration does *not* match the
+  /// provided value. If the metageneration does match, the bucket is left
+  /// unchanged and a [NotModifiedException] is thrown.
   ///
   /// If set, [predefinedAcl] applies a predefined set of access controls to the
   /// bucket, such as `"publicRead"`. If [UniformBucketLevelAccess.enabled] is
@@ -519,40 +634,39 @@ final class Storage {
     String bucket,
     BucketMetadataPatchBuilder metadata, {
     BigInt? ifMetagenerationMatch,
-    // TODO(https://github.com/googleapis/google-cloud-dart/issues/115):
-    // support ifMetagenerationNotMatch.
-    //
-    // If `ifMetagenerationNotMatch` is set, the server will respond with a 304
-    // status code and an empty body. This will cause `buckets.patch` to throw
-    // `TypeError` during JSON deserialization.
+    BigInt? ifMetagenerationNotMatch,
     String? predefinedAcl,
     String? predefinedDefaultObjectAcl,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
-    final serviceClient = await _serviceClient;
-    final url = _requestUrl(
-      ['storage', 'v1', 'b', bucket],
-      {
-        'ifMetagenerationMatch': ?ifMetagenerationMatch?.toString(),
-        'predefinedAcl': ?predefinedAcl,
-        'predefinedDefaultObjectAcl': ?predefinedDefaultObjectAcl,
-        'projection': ?projection,
-        'userProject': ?userProject,
-      },
-    );
-    final j = await serviceClient.patch(
-      url,
-      body: BucketMetadataPatchBuilderJsonEncodable(metadata),
-    );
-    return bucketMetadataFromJson(j as Map<String, Object?>);
-  }, isIdempotent: ifMetagenerationMatch != null);
+    RetryRunner? retry,
+  }) =>
+      _retryFor(retry, idempotent: ifMetagenerationMatch != null).run(() async {
+        final serviceClient = await _serviceClient;
+        final url = _requestUrl(
+          ['storage', 'v1', 'b', bucket],
+          {
+            'ifMetagenerationMatch': ?ifMetagenerationMatch?.toString(),
+            'ifMetagenerationNotMatch': ?ifMetagenerationNotMatch?.toString(),
+            'predefinedAcl': ?predefinedAcl,
+            'predefinedDefaultObjectAcl': ?predefinedDefaultObjectAcl,
+            'projection': ?projection,
+            'userProject': ?userProject,
+          },
+        );
+        final j = await serviceClient.patch(
+          url,
+          body: BucketMetadataPatchBuilderJsonEncodable(metadata),
+        );
+        return bucketMetadataFromJson(j as Map<String, Object?>);
+      });
 
   /// Patches an Access Control List (ACL) entry on the specified
   /// [Google Cloud Storage bucket].
   ///
   /// This operation is not idempotent.
+  ///
+  /// {@macro storage_retry_not_idempotent}
   ///
   /// If the bucket has uniform bucket-level access enabled, this operation
   /// will fail with [BadRequestException].
@@ -570,8 +684,8 @@ final class Storage {
     String bucket,
     String entity,
     String role, {
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: false).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(['storage', 'v1', 'b', bucket, 'acl', entity], {});
     final j = await serviceClient.patch(
@@ -579,12 +693,14 @@ final class Storage {
       body: _JsonEncodableWrapper({'entity': entity, 'role': role}),
     );
     return bucketAccessControlFromJson(j as Map<String, Object?>)!;
-  }, isIdempotent: false);
+  });
 
   /// Updates an Access Control List (ACL) entry on the specified
   /// [Google Cloud Storage bucket].
   ///
   /// This operation is not idempotent.
+  ///
+  /// {@macro storage_retry_not_idempotent}
   ///
   /// If the bucket has uniform bucket-level access enabled, this operation
   /// will fail with [BadRequestException].
@@ -602,8 +718,8 @@ final class Storage {
     String bucket,
     String entity,
     String role, {
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: false).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(['storage', 'v1', 'b', bucket, 'acl', entity], {});
     final j = await serviceClient.put(
@@ -611,7 +727,7 @@ final class Storage {
       body: _JsonEncodableWrapper({'entity': entity, 'role': role}),
     );
     return bucketAccessControlFromJson(j as Map<String, Object?>)!;
-  }, isIdempotent: false);
+  });
 
   // Object-related methods, keep alphabetized.
 
@@ -619,6 +735,8 @@ final class Storage {
   ///
   /// This operation is idempotent if `generation` or `ifGenerationMatch` is
   /// set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
   ///
   /// Throws [NotFoundException] if the object does not exist.
   ///
@@ -642,23 +760,29 @@ final class Storage {
     BigInt? generation,
     BigInt? ifGenerationMatch,
     BigInt? ifMetagenerationMatch,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
-    final serviceClient = await _serviceClient;
-    final url = _requestUrl(
-      ['storage', 'v1', 'b', bucket, 'o', object],
-      {
-        'generation': ?generation?.toString(),
-        'ifGenerationMatch': ?ifGenerationMatch?.toString(),
-        'ifMetagenerationMatch': ?ifMetagenerationMatch?.toString(),
-      },
-    );
-    await serviceClient.delete(url);
-  }, isIdempotent: ifGenerationMatch != null || generation != null);
+    RetryRunner? retry,
+  }) =>
+      _retryFor(
+        retry,
+        idempotent: ifGenerationMatch != null || generation != null,
+      ).run(() async {
+        final serviceClient = await _serviceClient;
+        final url = _requestUrl(
+          ['storage', 'v1', 'b', bucket, 'o', object],
+          {
+            'generation': ?generation?.toString(),
+            'ifGenerationMatch': ?ifGenerationMatch?.toString(),
+            'ifMetagenerationMatch': ?ifMetagenerationMatch?.toString(),
+          },
+        );
+        await serviceClient.delete(url);
+      });
 
   /// Deletes an ACL entry on the specified [Google Cloud Storage object].
   ///
-  /// This operation is idempotent if [generation] is set.
+  /// This operation is not idempotent.
+  ///
+  /// {@macro storage_retry_not_idempotent}
   ///
   /// Throws [NotFoundException] if the object or ACL does not exist.
   ///
@@ -690,19 +814,21 @@ final class Storage {
     String object,
     String entity, {
     BigInt? generation,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: false).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(
       ['storage', 'v1', 'b', bucket, 'o', object, 'acl', entity],
       {'generation': ?generation?.toString()},
     );
     await serviceClient.delete(url);
-  }, isIdempotent: generation != null);
+  });
 
   /// Download the content of a [Google Cloud Storage object][] as bytes.
   ///
   /// This operation is read-only and always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
   ///
   /// If non-null, [generation] downloads a specific version of the object
   /// instead of the latest version.
@@ -731,9 +857,10 @@ final class Storage {
     BigInt? ifGenerationMatch,
     BigInt? ifMetagenerationMatch,
     String? userProject,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(
-    () async => downloadFile(
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: true).run(() async {
+    final serviceClient = await _serviceClient;
+    return downloadFile(
       await _httpClient,
       _requestUrl(
         ['storage', 'v1', 'b', bucket, 'o', object],
@@ -745,14 +872,16 @@ final class Storage {
           'userProject': ?userProject,
         },
       ),
-    ),
-    isIdempotent: true,
-  );
+      headers: _headers(serviceClient),
+    );
+  });
 
   /// Returns the ACL entry for the specified entity on the specified
   /// [Google Cloud Storage object].
   ///
   /// This operation is read-only and always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
   ///
   /// {@macro acl_entity_docs}
   ///
@@ -770,8 +899,8 @@ final class Storage {
     String object,
     String entity, {
     BigInt? generation,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: true).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(
       ['storage', 'v1', 'b', bucket, 'o', object, 'acl', entity],
@@ -779,11 +908,13 @@ final class Storage {
     );
     final j = await serviceClient.get(url);
     return objectAccessControlFromJson(j as Map<String, Object?>)!;
-  }, isIdempotent: true);
+  });
 
   /// Creates a new ACL entry on the specified [Google Cloud Storage object].
   ///
   /// This operation is not idempotent.
+  ///
+  /// {@macro storage_retry_not_idempotent}
   ///
   /// If the bucket has uniform bucket-level access enabled, this operation
   /// will fail with [BadRequestException].
@@ -808,8 +939,8 @@ final class Storage {
     String object,
     String entity,
     String role, {
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: false).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl([
       'storage',
@@ -825,12 +956,14 @@ final class Storage {
       body: _JsonEncodableWrapper({'entity': entity, 'role': role}),
     );
     return objectAccessControlFromJson(j as Map<String, Object?>)!;
-  }, isIdempotent: false);
+  });
 
   /// A list of Access Control List (ACL) entries on the specified
   /// [Google Cloud Storage object].
   ///
   /// This operation is read-only and always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
   ///
   /// Throws [NotFoundException] if the object does not exist.
   ///
@@ -845,8 +978,8 @@ final class Storage {
     String bucket,
     String object, {
     BigInt? generation,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: true).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(
       ['storage', 'v1', 'b', bucket, 'o', object, 'acl'],
@@ -858,10 +991,42 @@ final class Storage {
       for (final item in items)
         objectAccessControlFromJson(item as Map<String, Object?>)!,
     ];
-  }, isIdempotent: true);
+  });
 
   /// A stream of objects contained in [bucket] in lexicographical order by
   /// name.
+  ///
+  /// This operation is read-only and always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
+  ///
+  /// {@macro storage_list_retry}
+  ///
+  /// If [delimiter] is set, returns results in a directory-like mode, with
+  /// `'/'` being a common value for the delimiter. The result will only
+  /// include objects whose names do not contain `delimiter`, or whose names
+  /// only have instances of `delimiter` in their `prefix`. Note that common
+  /// prefixes (directories) returned by the API are not included in the
+  /// returned stream.
+  ///
+  /// For example, if a bucket contains the following objects:
+  /// * `foo/bar.txt`
+  /// * `foo/bar/baz.txt`
+  /// * `foo/qux.txt`
+  /// * `other.txt`
+  ///
+  /// ```dart
+  /// // Returns: 'foo/bar.txt' and 'foo/qux.txt'
+  /// await storage
+  ///     .listObjects('my-bucket', prefix: 'foo/', delimiter: '/')
+  ///     .toList();
+  /// ```
+  ///
+  /// If [includeTrailingDelimiter] is `true`, then objects that end in the
+  /// [delimiter] will be returned in the items list.
+  ///
+  /// If [prefix] is set, filters results to objects whose names begin with
+  /// this prefix.
   ///
   /// If [softDeleted] is `true`, then the stream will include **only**
   /// [soft-deleted objects][]. If `false`, then the stream will not include
@@ -888,12 +1053,17 @@ final class Storage {
   /// [Requester Pays]: https://docs.cloud.google.com/storage/docs/requester-pays
   Stream<ObjectMetadata> listObjects(
     String bucket, {
-    bool? softDeleted,
-    bool? versions,
-    String? projection,
-    String? userProject,
+    String? delimiter,
+    bool? includeTrailingDelimiter,
     int? maxResults,
+    String? prefix,
+    String? projection,
+    bool? softDeleted,
+    String? userProject,
+    bool? versions,
+    RetryRunner? retry,
   }) async* {
+    final pageRetry = _retryFor(retry, idempotent: true);
     String? nextPageToken;
 
     do {
@@ -901,15 +1071,18 @@ final class Storage {
       final url = _requestUrl(
         ['storage', 'v1', 'b', bucket, 'o'],
         {
-          'softDeleted': ?softDeleted?.toString(),
-          'versions': ?versions?.toString(),
+          'delimiter': ?delimiter,
+          'includeTrailingDelimiter': ?includeTrailingDelimiter?.toString(),
           'maxResults': ?maxResults?.toString(),
           'pageToken': ?nextPageToken,
+          'prefix': ?prefix,
           'projection': ?projection,
+          'softDeleted': ?softDeleted?.toString(),
           'userProject': ?userProject,
+          'versions': ?versions?.toString(),
         },
       );
-      final json = await serviceClient.get(url);
+      final json = await serviceClient.get(url, retry: pageRetry);
       nextPageToken = json['nextPageToken'] as String?;
 
       for (final object in json['items'] as List<Object?>? ?? const []) {
@@ -922,6 +1095,8 @@ final class Storage {
   ///
   /// This operation is not idempotent.
   ///
+  /// {@macro storage_retry_not_idempotent}
+  ///
   /// If the bucket has uniform bucket-level access enabled, this operation
   /// will fail with [BadRequestException].
   ///
@@ -931,12 +1106,14 @@ final class Storage {
   Future<void> makeObjectPublic(
     String bucket,
     String object, {
-    RetryRunner retry = defaultRetry,
+    RetryRunner? retry,
   }) => insertObjectAcl(bucket, object, 'allUsers', 'READER', retry: retry);
 
   /// Information about a [Google Cloud Storage object].
   ///
   /// This operation is read-only and always idempotent.
+  ///
+  /// {@macro storage_retry_idempotent}
   ///
   /// Throws [NotFoundException] if the object does not exist.
   ///
@@ -972,8 +1149,8 @@ final class Storage {
     BigInt? ifMetagenerationMatch,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: true).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(
       ['storage', 'v1', 'b', bucket, 'o', object],
@@ -987,12 +1164,14 @@ final class Storage {
     );
     final j = await serviceClient.get(url);
     return objectMetadataFromJson(j as Map<String, Object?>);
-  }, isIdempotent: true);
+  });
 
   /// Moves an object from one name to another in the same bucket.
   ///
   /// This operation is atomic and idempotent if [ifSourceGenerationMatch] or
   /// [ifGenerationMatch] is set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
   ///
   /// Throws [NotFoundException] if the source object does not exist.
   ///
@@ -1022,38 +1201,42 @@ final class Storage {
     BigInt? ifGenerationMatch,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(
-    () async {
-      final serviceClient = await _serviceClient;
-      final url = _requestUrl(
-        [
-          'storage',
-          'v1',
-          'b',
-          bucket,
-          'o',
-          sourceObject,
-          'moveTo',
-          'o',
-          destinationObject,
-        ],
-        {
-          'ifSourceGenerationMatch': ?ifSourceGenerationMatch?.toString(),
-          'ifGenerationMatch': ?ifGenerationMatch?.toString(),
-          'projection': ?projection,
-          'userProject': ?userProject,
-        },
-      );
-      final j = await serviceClient.post(url);
-      return objectMetadataFromJson(j as Map<String, Object?>);
-    },
-    isIdempotent: ifSourceGenerationMatch != null || ifGenerationMatch != null,
-  );
+    RetryRunner? retry,
+  }) =>
+      _retryFor(
+        retry,
+        idempotent:
+            ifSourceGenerationMatch != null || ifGenerationMatch != null,
+      ).run(() async {
+        final serviceClient = await _serviceClient;
+        final url = _requestUrl(
+          [
+            'storage',
+            'v1',
+            'b',
+            bucket,
+            'o',
+            sourceObject,
+            'moveTo',
+            'o',
+            destinationObject,
+          ],
+          {
+            'ifSourceGenerationMatch': ?ifSourceGenerationMatch?.toString(),
+            'ifGenerationMatch': ?ifGenerationMatch?.toString(),
+            'projection': ?projection,
+            'userProject': ?userProject,
+          },
+        );
+        final j = await serviceClient.post(url);
+        return objectMetadataFromJson(j as Map<String, Object?>);
+      });
 
   /// Updates the metadata associated with a [Google Cloud Storage object][].
   ///
   /// This operation is idempotent if [ifMetagenerationMatch] is set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
   ///
   /// If set, [generation] selects a specific revision of this object (as
   /// opposed to the latest version) to patch.
@@ -1105,31 +1288,34 @@ final class Storage {
     String? predefinedAcl,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
-    final serviceClient = await _serviceClient;
-    final url = _requestUrl(
-      ['storage', 'v1', 'b', bucket, 'o', name],
-      {
-        'generation': ?generation?.toString(),
-        'ifGenerationMatch': ?ifGenerationMatch?.toString(),
-        'ifMetagenerationMatch': ?ifMetagenerationMatch?.toString(),
-        'predefinedAcl': ?predefinedAcl,
-        'projection': ?projection,
-        'userProject': ?userProject,
-      },
-    );
-    final j = await serviceClient.patch(
-      url,
-      body: ObjectMetadataPatchBuilderJsonEncodable(metadata),
-    );
-    return objectMetadataFromJson(j as Map<String, Object?>);
-  }, isIdempotent: ifMetagenerationMatch != null);
+    RetryRunner? retry,
+  }) =>
+      _retryFor(retry, idempotent: ifMetagenerationMatch != null).run(() async {
+        final serviceClient = await _serviceClient;
+        final url = _requestUrl(
+          ['storage', 'v1', 'b', bucket, 'o', name],
+          {
+            'generation': ?generation?.toString(),
+            'ifGenerationMatch': ?ifGenerationMatch?.toString(),
+            'ifMetagenerationMatch': ?ifMetagenerationMatch?.toString(),
+            'predefinedAcl': ?predefinedAcl,
+            'projection': ?projection,
+            'userProject': ?userProject,
+          },
+        );
+        final j = await serviceClient.patch(
+          url,
+          body: ObjectMetadataPatchBuilderJsonEncodable(metadata),
+        );
+        return objectMetadataFromJson(j as Map<String, Object?>);
+      });
 
   /// Patches an Access Control List (ACL) entry on the specified
   /// [Google Cloud Storage object].
   ///
-  /// This operation is idempotent if [generation] is set.
+  /// This operation is not idempotent.
+  ///
+  /// {@macro storage_retry_not_idempotent}
   ///
   /// If the bucket has uniform bucket-level access enabled, this operation
   /// will fail with [BadRequestException].
@@ -1154,8 +1340,8 @@ final class Storage {
     String entity,
     String role, {
     BigInt? generation,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: false).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(
       ['storage', 'v1', 'b', bucket, 'o', object, 'acl', entity],
@@ -1166,12 +1352,127 @@ final class Storage {
       body: _JsonEncodableWrapper({'entity': entity, 'role': role}),
     );
     return objectAccessControlFromJson(j as Map<String, Object?>)!;
-  }, isIdempotent: generation != null);
+  });
+
+  /// Rewrites an object from a source to a destination.
+  ///
+  /// This operation is executed entirely on Google Cloud Storage servers and
+  /// can handle objects of any size by automatically rewriting them in chunks
+  /// if necessary.
+  ///
+  /// This operation is idempotent if [ifGenerationMatch] is set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
+  ///
+  /// Throws [NotFoundException] if the source object does not exist.
+  ///
+  /// [sourceBucket] is the bucket containing the source object.
+  /// [sourceObject] is the name of the source object.
+  /// [destinationBucket] is the bucket where the rewritten object will be
+  /// placed.
+  /// [destinationObject] is the name of the destination object.
+  ///
+  /// If set, [metadata] will be applied to the destination object, overriding
+  /// any metadata copied from the source object.
+  ///
+  /// If set, [sourceGeneration] selects a specific revision of the source
+  /// object to rewrite.
+  ///
+  /// If set, [ifSourceGenerationMatch] makes the operation conditional on
+  /// whether the source object's current generation matches the given value.
+  /// If the generation does not match, a [PreconditionFailedException] is
+  /// thrown.
+  ///
+  /// If set, [ifGenerationMatch] makes the operation conditional on whether
+  /// the destination object's current generation matches the given value.
+  /// A value of [BigInt.zero] indicates that the destination object must not
+  /// already exist. If the generation does not match, a
+  /// [PreconditionFailedException] is thrown.
+  ///
+  /// [destinationPredefinedAcl] applies a predefined set of access controls
+  /// to the destination object, such as `"publicRead"`.
+  ///
+  /// [projection] controls the level of detail returned in the response. A
+  /// value of `"full"` returns all object properties, while a value of
+  /// `"noAcl"` (the default) omits the `owner` and `acl` properties.
+  ///
+  /// If set, [userProject] is the project to be billed for this request. This
+  /// argument must be set for [Requester Pays] buckets.
+  ///
+  /// If set, [maxBytesRewrittenPerCall] limits the number of bytes rewritten
+  /// in a single call. If specified the value must be an integral multiple of
+  /// 1 MiB (`1048576`).
+  ///
+  /// See [API reference docs](https://cloud.google.com/storage/docs/json_api/v1/objects/rewrite).
+  ///
+  /// [Requester Pays]: https://docs.cloud.google.com/storage/docs/requester-pays
+  Future<ObjectMetadata> rewriteObject(
+    String sourceBucket,
+    String sourceObject,
+    String destinationBucket,
+    String destinationObject, {
+    ObjectMetadata? metadata,
+    BigInt? sourceGeneration,
+    BigInt? ifSourceGenerationMatch,
+    BigInt? ifGenerationMatch,
+    String? destinationPredefinedAcl,
+    String? projection,
+    String? userProject,
+    BigInt? maxBytesRewrittenPerCall,
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: ifGenerationMatch != null).run(() async {
+    final serviceClient = await _serviceClient;
+    String? rewriteToken;
+    ObjectMetadata? result;
+    var body = metadata == null
+        ? null
+        : _JsonEncodableWrapper(objectMetadataToJson(metadata));
+
+    do {
+      final url = _requestUrl(
+        [
+          'storage',
+          'v1',
+          'b',
+          sourceBucket,
+          'o',
+          sourceObject,
+          'rewriteTo',
+          'b',
+          destinationBucket,
+          'o',
+          destinationObject,
+        ],
+        {
+          'rewriteToken': ?rewriteToken,
+          'sourceGeneration': ?sourceGeneration?.toString(),
+          'ifSourceGenerationMatch': ?ifSourceGenerationMatch?.toString(),
+          'ifGenerationMatch': ?ifGenerationMatch?.toString(),
+          'destinationPredefinedAcl': ?destinationPredefinedAcl,
+          'projection': ?projection,
+          'userProject': ?userProject,
+          'maxBytesRewrittenPerCall': ?maxBytesRewrittenPerCall?.toString(),
+        },
+      );
+      final j =
+          await serviceClient.post(url, body: body) as Map<String, Object?>;
+      final done = j['done'] as bool;
+      rewriteToken = j['rewriteToken'] as String?;
+      if (done) {
+        result = objectMetadataFromJson(j['resource'] as Map<String, Object?>);
+      }
+      body = null;
+    } while (result == null);
+
+    return result;
+  });
 
   /// Updates an Access Control List (ACL) entry on the specified
   /// [Google Cloud Storage object].
   ///
-  /// This operation is idempotent if [generation] is set.
+  /// This operation is not idempotent.
+  ///
+  /// {@macro storage_retry_not_idempotent}
   ///
   /// If the bucket has uniform bucket-level access enabled, this operation
   /// will fail with [BadRequestException].
@@ -1196,8 +1497,8 @@ final class Storage {
     String entity,
     String role, {
     BigInt? generation,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(() async {
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: false).run(() async {
     final serviceClient = await _serviceClient;
     final url = _requestUrl(
       ['storage', 'v1', 'b', bucket, 'o', object, 'acl', entity],
@@ -1208,11 +1509,13 @@ final class Storage {
       body: _JsonEncodableWrapper({'entity': entity, 'role': role}),
     );
     return objectAccessControlFromJson(j as Map<String, Object?>)!;
-  }, isIdempotent: generation != null);
+  });
 
   /// Creates or updates the content of a [Google Cloud Storage object][].
   ///
   /// This operation is idempotent if `ifGenerationMatch` is set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
   ///
   /// If [metadata] is non-null, it will be used as the object's metadata. If
   /// `metadata.name` does not match [name], a [BadRequestException] is thrown.
@@ -1221,6 +1524,11 @@ final class Storage {
   /// on whether the object's generation matches the provided value. If the
   /// generation does not match, a [PreconditionFailedException] is thrown.
   /// A value of [BigInt.zero] indicates that the object must not already exist.
+  ///
+  /// If set, [ifMetagenerationNotMatch] makes updating the object content
+  /// conditional on whether the object's metageneration does *not* match the
+  /// provided value. If the metageneration does match, the object is left
+  /// unchanged and a [NotModifiedException] is thrown.
   ///
   /// If set, `predefinedAcl` applies a predefined set of access controls to the
   /// object, such as `"publicRead"`. If [UniformBucketLevelAccess.enabled] is
@@ -1255,18 +1563,14 @@ final class Storage {
     List<int> content, {
     ObjectMetadata? metadata,
     BigInt? ifGenerationMatch,
-    // TODO(https://github.com/googleapis/google-cloud-dart/issues/115):
-    // support ifMetagenerationNotMatch.
-    //
-    // If `ifMetagenerationNotMatch` is set, the server will respond with a 304
-    // status code and an empty body. This will cause `objects.insert` to throw
-    // `TypeError` during JSON deserialization.
+    BigInt? ifMetagenerationNotMatch,
     String? predefinedAcl,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
-  }) => retry.run(
-    () async => uploadFile(
+    RetryRunner? retry,
+  }) => _retryFor(retry, idempotent: ifGenerationMatch != null).run(() async {
+    final serviceClient = await _serviceClient;
+    return uploadFile(
       await _httpClient,
       _requestUrl(
         ['upload', 'storage', 'v1', 'b', bucket, 'o'],
@@ -1274,6 +1578,7 @@ final class Storage {
           'uploadType': 'multipart',
           'name': name,
           'ifGenerationMatch': ?ifGenerationMatch?.toString(),
+          'ifMetagenerationNotMatch': ?ifMetagenerationNotMatch?.toString(),
           'predefinedAcl': ?predefinedAcl,
           'projection': ?projection,
           'userProject': ?userProject,
@@ -1281,14 +1586,21 @@ final class Storage {
       ),
       content,
       metadata: metadata,
-    ),
-    isIdempotent: ifGenerationMatch != null,
-  );
+      headers: _headers(serviceClient),
+    );
+  });
 
   /// Creates or updates the content of a [Google Cloud Storage object][] using
   /// a [StreamSink].
   ///
   /// This operation is idempotent if `ifGenerationMatch` is set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
+  ///
+  /// That only applies to the request that starts the upload. Once the upload
+  /// has started, failed requests are always retried, using [retry] or
+  /// [defaultRetry], because the upload resumes from the last byte that Google
+  /// Cloud Storage received.
   ///
   /// If [metadata] is non-null, it will be used as the object's metadata. If
   /// [metadata] is `null` or `metadata.contentType` is `null`, the content type
@@ -1320,7 +1632,7 @@ final class Storage {
     String name, {
     ObjectMetadata? metadata,
     BigInt? ifGenerationMatch,
-    RetryRunner retry = defaultRetry,
+    RetryRunner? retry,
   }) => uploadFileStream(
     _httpClient,
     _requestUrl(
@@ -1331,14 +1643,20 @@ final class Storage {
         'uploadType': 'resumable',
       },
     ),
-    isIdempotent: ifGenerationMatch != null,
     metadata: metadata,
-    retry: retry,
+    headers: switch (_serviceClient) {
+      final Future<ServiceClient> f => f.then(_headers),
+      final ServiceClient sc => _headers(sc),
+    },
+    startRetry: _retryFor(retry, idempotent: ifGenerationMatch != null),
+    chunkRetry: retry ?? defaultRetry,
   );
 
   /// Creates or updates the content of a [Google Cloud Storage object][].
   ///
   /// This operation is idempotent if `ifGenerationMatch` is set.
+  ///
+  /// {@macro storage_retry_sometimes_idempotent}
   ///
   /// If [metadata] is non-null, it will be used as the object's metadata. If
   /// [metadata] is `null` or `metadata.contentType` is `null`, the content type
@@ -1349,6 +1667,11 @@ final class Storage {
   /// on whether the object's generation matches the provided value. If the
   /// generation does not match, a [PreconditionFailedException] is thrown.
   /// A value of `0` indicates that the object must not already exist.
+  ///
+  /// If set, [ifMetagenerationNotMatch] makes updating the object content
+  /// conditional on whether the object's metageneration does *not* match the
+  /// provided value. If the metageneration does match, the object is left
+  /// unchanged and a [NotModifiedException] is thrown.
   ///
   /// If set, `predefinedAcl` applies a predefined set of access controls to the
   /// object, such as `"publicRead"`. If [UniformBucketLevelAccess.enabled] is
@@ -1383,16 +1706,11 @@ final class Storage {
     String content, {
     ObjectMetadata? metadata,
     BigInt? ifGenerationMatch,
-    // TODO(https://github.com/googleapis/google-cloud-dart/issues/115):
-    // support ifMetagenerationNotMatch.
-    //
-    // If `ifMetagenerationNotMatch` is set, the server will respond with a 304
-    // status code and an empty body. This will cause `objects.insert` to throw
-    // `TypeError` during JSON deserialization.
+    BigInt? ifMetagenerationNotMatch,
     String? predefinedAcl,
     String? projection,
     String? userProject,
-    RetryRunner retry = defaultRetry,
+    RetryRunner? retry,
   }) {
     final md = switch (metadata) {
       ObjectMetadata(contentType: _?) => metadata,
@@ -1405,6 +1723,7 @@ final class Storage {
       utf8.encode(content),
       metadata: md,
       ifGenerationMatch: ifGenerationMatch,
+      ifMetagenerationNotMatch: ifMetagenerationNotMatch,
       predefinedAcl: predefinedAcl,
       projection: projection,
       userProject: userProject,

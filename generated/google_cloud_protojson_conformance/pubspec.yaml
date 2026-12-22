@@ -1,4 +1,4 @@
-# Copyright  Google LLC
+# Copyright 2025 Google LLC
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -22,12 +22,12 @@ issue_tracker: https://github.com/googleapis/google-cloud-dart/issues
 publish_to: none
 
 environment:
-  sdk: ^3.9.0
+  sdk: ^3.13.3
 
 resolution: workspace
 
 dependencies:
-  google_cloud_protobuf: ^0.5.3
+  google_cloud_protobuf: ^0.6.0
 
 dev_dependencies:
   path: any

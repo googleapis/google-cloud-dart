@@ -102,11 +102,11 @@ void main() {
             autoclass: BucketAutoclass(
               enabled: true,
               terminalStorageClass: 'NEARLINE',
-              terminalStorageClassUpdateTime: Timestamp(
+              terminalStorageClassUpdateTime: WktTimestamp(
                 seconds: 1000,
                 nanos: 0,
               ),
-              toggleTime: Timestamp(seconds: 2000, nanos: 0),
+              toggleTime: WktTimestamp(seconds: 2000, nanos: 0),
             ),
           ),
         );
@@ -357,7 +357,7 @@ void main() {
     group('hardDeleteTime', () {
       test('to json', () {
         final json = bucketMetadataToJson(
-          BucketMetadata(hardDeleteTime: Timestamp(seconds: 1000, nanos: 0)),
+          BucketMetadata(hardDeleteTime: WktTimestamp(seconds: 1000, nanos: 0)),
         );
         expect(json['hardDeleteTime'], '1970-01-01T00:16:40Z');
       });
@@ -394,7 +394,7 @@ void main() {
               publicAccessPrevention: 'enforced',
               uniformBucketLevelAccess: UniformBucketLevelAccess(
                 enabled: true,
-                lockedTime: Timestamp(seconds: 1000, nanos: 0),
+                lockedTime: WktTimestamp(seconds: 1000, nanos: 0),
               ),
             ),
           ),
@@ -758,7 +758,7 @@ void main() {
         final json = bucketMetadataToJson(
           BucketMetadata(
             retentionPolicy: BucketRetentionPolicy(
-              effectiveTime: Timestamp(seconds: 1000, nanos: 0),
+              effectiveTime: WktTimestamp(seconds: 1000, nanos: 0),
               isLocked: true,
               retentionPeriod: 100,
             ),
@@ -815,7 +815,7 @@ void main() {
         final json = bucketMetadataToJson(
           BucketMetadata(
             softDeletePolicy: BucketSoftDeletePolicy(
-              effectiveTime: Timestamp(seconds: 1000, nanos: 0),
+              effectiveTime: WktTimestamp(seconds: 1000, nanos: 0),
               retentionDurationSeconds: 100,
             ),
           ),
@@ -840,7 +840,7 @@ void main() {
     group('softDeleteTime', () {
       test('to json', () {
         final json = bucketMetadataToJson(
-          BucketMetadata(softDeleteTime: Timestamp(seconds: 1000, nanos: 0)),
+          BucketMetadata(softDeleteTime: WktTimestamp(seconds: 1000, nanos: 0)),
         );
         expect(json['softDeleteTime'], '1970-01-01T00:16:40Z');
       });
@@ -868,7 +868,7 @@ void main() {
     group('timeCreated', () {
       test('to json', () {
         final json = bucketMetadataToJson(
-          BucketMetadata(timeCreated: Timestamp(seconds: 1000, nanos: 0)),
+          BucketMetadata(timeCreated: WktTimestamp(seconds: 1000, nanos: 0)),
         );
         expect(json['timeCreated'], '1970-01-01T00:16:40Z');
       });
@@ -883,7 +883,7 @@ void main() {
     group('updated', () {
       test('to json', () {
         final json = bucketMetadataToJson(
-          BucketMetadata(updated: Timestamp(seconds: 1000, nanos: 0)),
+          BucketMetadata(updated: WktTimestamp(seconds: 1000, nanos: 0)),
         );
         expect(json['updated'], '1970-01-01T00:16:40Z');
       });

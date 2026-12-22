@@ -26,9 +26,22 @@ Defines types and an abstract service to handle long-running operations.
 
 [Long-running operations] are a common pattern to handle methods that may take
 a significant amount of time to execute. Many Google APIs return an `Operation`
-message (defined in this package) that are roughly analogous to a Future. The
+message (defined in this package) that are roughly analogous to a future. The
 operation will eventually complete, though it may still return an error on
 completion. The client libraries provide helpers to simplify polling of these
 operations.
 
 [Long-running operations]: https://google.aip.dev/151
+
+## Agent Skills
+
+This package supports [Agent Skills](https://agentskills.io/home).
+
+To add this package to your application and install the skills for use by your
+Agent, run:
+
+```shell
+dart pub add google_cloud_longrunning
+dart pub get
+dart run skills@ get
+```

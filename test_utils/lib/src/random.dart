@@ -17,6 +17,6 @@ import 'dart:math';
 const _chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
 final _random = Random();
 
-String randomAlphaNumString(int length) => [
-  for (int i = 0; i < length; i++) _chars[_random.nextInt(_chars.length)],
-].join();
+String randomAlphaNumString(int length) =>
+    [for (int i = 0; i < length; i++) _chars[_random.nextInt(_chars.length)]]
+        .join();

@@ -17,48 +17,48 @@ import 'package:test/test.dart';
 
 void main() {
   test('encode null', () {
-    expect(Value(nullValue: NullValue.nullValue).toJson(), null);
+    expect(WktValue(nullValue: WktNullValue.nullValue).toJson(), null);
   });
 
   test('decode null', () {
-    expect(Value.fromJson(null).nullValue, NullValue.nullValue);
+    expect(WktValue.fromJson(null).nullValue, WktNullValue.nullValue);
   });
 
   test('encode number', () {
-    expect(Value(numberValue: 1.5).toJson(), 1.5);
+    expect(WktValue(numberValue: 1.5).toJson(), 1.5);
   });
 
   test('decode number', () {
-    expect(Value.fromJson(1.5).numberValue, 1.5);
+    expect(WktValue.fromJson(1.5).numberValue, 1.5);
   });
 
   test('decode int', () {
-    expect(Value.fromJson(1).numberValue, 1.0);
+    expect(WktValue.fromJson(1).numberValue, 1.0);
   });
 
   test('encode string', () {
-    expect(Value(stringValue: 'foo').toJson(), 'foo');
+    expect(WktValue(stringValue: 'foo').toJson(), 'foo');
   });
 
   test('decode string', () {
-    expect(Value.fromJson('foo').stringValue, 'foo');
+    expect(WktValue.fromJson('foo').stringValue, 'foo');
   });
 
   test('encode bool', () {
-    expect(Value(boolValue: true).toJson(), true);
+    expect(WktValue(boolValue: true).toJson(), true);
   });
 
   test('decode bool', () {
-    expect(Value.fromJson(true).boolValue, true);
+    expect(WktValue.fromJson(true).boolValue, true);
   });
 
   test('encode list', () {
     expect(
-      Value(
-        listValue: ListValue(
+      WktValue(
+        listValue: WktListValue(
           values: [
-            Value(stringValue: 'foo'),
-            Value(nullValue: NullValue.nullValue),
+            WktValue(stringValue: 'foo'),
+            WktValue(nullValue: WktNullValue.nullValue),
           ],
         ),
       ).toJson(),
@@ -68,13 +68,13 @@ void main() {
 
   test('decode list', () {
     expect(
-      Value.fromJson(['foo', null]).listValue?.values,
+      WktValue.fromJson(['foo', null]).listValue?.values,
       containsAllInOrder([
-        isA<Value>().having((e) => e.stringValue, 'stringValue', 'foo'),
-        isA<Value>().having(
+        isA<WktValue>().having((e) => e.stringValue, 'stringValue', 'foo'),
+        isA<WktValue>().having(
           (e) => e.nullValue,
           'nullValue',
-          NullValue.nullValue,
+          WktNullValue.nullValue,
         ),
       ]),
     );
@@ -82,8 +82,8 @@ void main() {
 
   test('encode struct', () {
     expect(
-      Value(
-        structValue: Struct(fields: {'foo': Value(stringValue: 'bar')}),
+      WktValue(
+        structValue: WktStruct(fields: {'foo': WktValue(stringValue: 'bar')}),
       ).toJson(),
       {'foo': 'bar'},
     );
@@ -91,19 +91,23 @@ void main() {
 
   test('decode struct', () {
     expect(
-      Value.fromJson({'foo': 'bar', 'baz': null}).structValue?.fields,
+      WktValue.fromJson({'foo': 'bar', 'baz': null}).structValue?.fields,
       equals({
-        'foo': isA<Value>().having((e) => e.stringValue, 'stringValue', 'bar'),
-        'baz': isA<Value>().having(
+        'foo': isA<WktValue>().having(
+          (e) => e.stringValue,
+          'stringValue',
+          'bar',
+        ),
+        'baz': isA<WktValue>().having(
           (e) => e.nullValue,
           'nullValue',
-          NullValue.nullValue,
+          WktNullValue.nullValue,
         ),
       }),
     );
   });
 
   test('decode invalid', () {
-    expect(() => Value.fromJson(DateTime.now()), throwsFormatException);
+    expect(() => WktValue.fromJson(DateTime.now()), throwsFormatException);
   });
 }
