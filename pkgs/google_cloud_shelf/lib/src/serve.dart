@@ -22,18 +22,21 @@ import 'bad_configuration_exception.dart';
 import 'constants.dart';
 import 'terminate.dart';
 
-/// Serves [handler] on [InternetAddress.anyIPv4] using the port returned by
-/// [listenPortFromEnvironment].
+/// Serves [handler] on [InternetAddress.anyIPv4].
+///
+/// [port] is the TCP port that the server should listen on. If [port] is `0`,
+/// an ephemeral port is chosen by the system. If [port] is `null`,
+/// [listenPortFromEnvironment] is used to select a port.
 ///
 /// The returned [Future] will complete using [waitForTerminate] after
 /// closing the server.
-Future<void> serveHandler(Handler handler) async {
-  final port = listenPortFromEnvironment();
+Future<void> serveHandler(Handler handler, {int? port}) async {
+  final listenPort = port ?? listenPortFromEnvironment();
 
   final server = await serve(
     handler,
     InternetAddress.anyIPv4, // Allows external connections
-    port,
+    listenPort,
   );
   print('Serving at http://${server.address.host}:${server.port}');
 
