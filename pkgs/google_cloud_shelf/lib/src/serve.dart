@@ -24,9 +24,9 @@ import 'terminate.dart';
 
 /// Serves [handler] on [InternetAddress.anyIPv4].
 ///
-/// [port] is the TPC port that the server should listen on. If [port] has the
-/// value `0` an ephemeral port will be chosen by the system. If [port] is
-/// `null` then [listenPortFromEnvironment] will be used to select a port.
+/// [port] is the TCP port that the server should listen on. If [port] is `0`,
+/// an ephemeral port is chosen by the system. If [port] is `null`,
+/// [listenPortFromEnvironment] is used to select a port.
 ///
 /// The returned [Future] will complete using [waitForTerminate] after
 /// closing the server.

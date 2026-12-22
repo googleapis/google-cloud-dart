@@ -1,3 +1,7 @@
+## 0.6.2-wip
+
+- Added an optional `port` parameter to `serveHandler`.
+
 ## 0.6.1
 
 - Require Dart 3.13.3.

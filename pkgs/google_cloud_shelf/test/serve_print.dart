@@ -15,9 +15,10 @@
 import 'package:google_cloud_shelf/google_cloud_shelf.dart';
 import 'package:shelf/shelf.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   Response handler(Request request) => Response.ok('Hello from serveHandler!');
 
-  await serveHandler(handler);
+  final port = args.isEmpty ? null : int.parse(args.single);
+  await serveHandler(handler, port: port);
   print('done!');
 }
