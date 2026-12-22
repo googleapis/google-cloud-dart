@@ -468,7 +468,8 @@ final class JwtVerifier {
     );
   }
 
-  /// Discards the cached public keys and fetches a new set.
+  /// Fetches the public keys and, if the fetch succeeds, replaces any cached
+  /// keys.
   ///
   /// Calling this every time [verify] throws [UnknownJwtKeyIdException]
   /// would let anyone force a request to [jwksUri] for each token they send,
@@ -476,6 +477,6 @@ final class JwtVerifier {
   /// instead.
   ///
   /// Throws [JwtKeyFetchException] if the public keys cannot be fetched or
-  /// parsed.
+  /// parsed, in which case any cached keys are unchanged.
   Future<void> refreshKeys() => _jwksCache.refresh();
 }
