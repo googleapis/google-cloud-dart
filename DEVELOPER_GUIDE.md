@@ -196,6 +196,21 @@ $ firebase emulators:exec \
 
 See the [Firebase emulator configuration](firestore_emulators/).
 
+### Coverage
+
+The `Coverage` job in the
+[Dart Checks workflow](.github/workflows/dart_checks.yaml) runs the VM unit
+tests with coverage and uploads the report to
+[Codecov](https://app.codecov.io/gh/googleapis/google-cloud-dart). Tests that
+are not run by default (see above) do not count towards coverage, and
+[`codecov.yml`](codecov.yml) excludes generated code.
+
+To produce the same report locally:
+
+```bash
+$ dart test -p vm --coverage-path=/tmp/lcov.info .
+```
+
 ## Pull Requests
 
 * PRs should follow [Conventional Commits][]
