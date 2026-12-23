@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-/// Tests [TokenVerifier] against the RSA JSON Web Signature test vectors from
+/// Tests [JwtVerifier] against the RSA JSON Web Signature test vectors from
 /// [Project Wycheproof](https://github.com/C2SP/wycheproof).
 library;
 
@@ -36,8 +36,10 @@ void main() {
   group('Wycheproof JSON Web Signature', () {
     var testCount = 0;
     for (final group in groups) {
-      final verifier = TokenVerifier(
+      final verifier = JwtVerifier(
         jwksUri: Uri.https('example.com', '/certs'),
+        issuers: null,
+        audiences: null,
         clientFactory: () => MockClient(
           (_) async => http.Response(
             jsonEncode({
@@ -56,24 +58,26 @@ void main() {
         // as "foo" or random bytes) are never JWT claims sets.
         //
         // But `verify` only parses the claims after verifying the signature,
-        // so the reason it throws shows whether the signature was accepted:
-        // - A valid vector must be rejected because its payload is not a JWT
+        // so the thrown exception shows whether the signature was accepted:
+        // - A valid vector must be rejected with a
+        //   MalformedJwtClaimsException because its payload is not a JWT
         //   claims set, i.e. only after its signature was accepted.
-        // - An invalid vector must be rejected for any other reason, such as
-        //   a malformed token, an unusable key or a bad signature, before
-        //   its claims are parsed.
+        // - An invalid vector must be rejected before claims are parsed (for
+        //   example, as an invalid signature, unusable key, or malformed JWS).
         final isValid = vector['result'] == 'valid';
         test('tcId $tcId: ${vector['comment']}', () async {
           await expectLater(
             verifier.verify(vector['jws']! as String),
             throwsA(
-              isA<TokenVerificationException>().having(
-                (e) => e.message,
-                'message',
-                isValid
-                    ? contains('not a JWT claims set')
-                    : isNot(contains('not a JWT claims set')),
-              ),
+              isValid
+                  ? isA<MalformedJwtClaimsException>()
+                  : anyOf(
+                      isA<InvalidJwtSignatureException>(),
+                      isA<JwtKeyFetchException>(),
+                      isA<UnsupportedJwtException>(),
+                      isA<UnknownJwtKeyIdException>(),
+                      isA<MalformedJwtException>(),
+                    ),
             ),
           );
         });
