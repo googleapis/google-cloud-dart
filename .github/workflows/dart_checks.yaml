@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: ${{ env.FORMAT_DART_VERSION }}
       - name: Cache Pub Dependencies
@@ -61,7 +61,7 @@ jobs:
         sdk: [*MINIMUM_DART_TEST_VERSION, stable]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: ${{ matrix.sdk }}
       - name: Cache Pub Dependencies
@@ -107,7 +107,7 @@ jobs:
             ~/Library/Caches/go-build
             ~/AppData/Local/go-build
           key: ${{ runner.os }}-go-showcase-${{ env.GO_VERSION }}
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: ${{ matrix.sdk }}
       - run: dart pub get
@@ -122,7 +122,7 @@ jobs:
         sdk: [*MINIMUM_DART_TEST_VERSION, stable]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: ${{ matrix.sdk }}
       - run: dart pub get
@@ -142,7 +142,7 @@ jobs:
         sdk: [*MINIMUM_DART_TEST_VERSION, stable]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: ${{ matrix.sdk }}
       - run: dart pub get
@@ -159,7 +159,7 @@ jobs:
         sdk: [*MINIMUM_DART_TEST_VERSION, stable]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: ${{ matrix.sdk }}
       - run: dart pub get
@@ -180,7 +180,7 @@ jobs:
         with:
           distribution: 'zulu'
           java-version: '25'
-      - uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+      - uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: ${{ matrix.sdk }}
       - run: dart pub get
@@ -197,12 +197,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       # Version of librarian is pulled from librarian.yaml,
       # action is pinned to commit SHA to satisfy blanket security policy.
-      - uses: googleapis/librarian@c64d384f6491692955a63dee64ee65bc354eb177 # v0.58.0
+      - uses: googleapis/librarian@b20d5aacda59661432a57ef0e626edfdec07a39b # v1.0.1
         with:
           protoc-version: '28.3'
           protoc-checksum: 'e602ec25bdf351965db652e37fbe7897d5c98a84fe54225ed5a394bc1e3217ab68b008c55d58363d1afe0a24300acf02c80da62da9141a12cb8b3b4ddd43b157'
       - name: Install Dart  # The generator uses "dart format".
-        uses: dart-lang/setup-dart@2286a0c042b44434fe26d292bbce8d34f7ec662b
+        uses: dart-lang/setup-dart@cee4e449d4fea02e63936d7de06aebedcd436e91
         with:
           sdk: ${{ env.FORMAT_DART_VERSION }}
       - run: dart pub get
